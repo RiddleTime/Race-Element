@@ -33,8 +33,8 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
 
         // add columns for the color picker and RGB inputs
         // inputs take what they need, color picker takes all remaining space
-        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
         _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = GridLength.Auto });
+        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
 
         ColorPicker colorPicker = new()
         {
@@ -45,13 +45,13 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         colorPicker.Color = Color.FromArgb(loadedColor.A, loadedColor.R, loadedColor.G, loadedColor.B);
 
         _grid.Children.Add(colorPicker);
-        Grid.SetColumn(colorPicker, 0);
+        Grid.SetColumn(colorPicker, 1);
 
         RgbInputPanel rgbInput = new();
         rgbInput.SetColor(colorPicker.Color);
 
         _grid.Children.Add(rgbInput);
-        Grid.SetColumn(rgbInput, 1);
+        Grid.SetColumn(rgbInput, 0);
 
         // apply the entered RGB values to the color picker and save them, picker alpha stays unchanged
         rgbInput.RgbEntered += (r, g, b) =>
