@@ -19,21 +19,20 @@ export const routeMeta: RouteMeta = {
 };
 
 @Component({
-    selector: 'app-news',
-    imports: [RouterLink, DatePipe],
-    template: `
+  selector: 'app-news',
+  imports: [RouterLink, DatePipe],
+  template: `
   <div class="mx-auto rounded-lg shadow-lg select-none container max-w-4xl px-3">
     <div class="container mx-auto flex-wrap">
       <div class="flex flex-col items-center gap-2 py-2 sm:flex-row sm:justify-between">
-        <label class="font-['Conthrax'] text-xs uppercase tracking-wide text-white/70" for="news-search">Search News</label>
         <input id="news-search"
                aria-label="Search news articles by title and content"
                [value]="query()"
                (input)="query.set($event.target?.value ?? '')"
                placeholder="Search news..."
                class="w-full max-w-xs rounded-md border border-white/15 bg-black/40 px-3 py-1.5 text-sm text-white placeholder-white/40 focus:border-[orangered] focus:outline-none">
-      </div>
       <p class="py-1 text-xs text-white/50">Showing {{ filteredPosts().length }} of {{ posts.length }} news article{{ posts.length === 1 ? '' : 's' }}</p>
+      </div>
       @for (post of filteredPosts();track post.attributes.slug) {
         <a [routerLink]="['/news/', post.attributes.slug]"
            class="block border-b border-white/10 border-l-[3px] border-l-transparent hover:border-l-[orangered] hover:bg-white/5 py-3 px-3 transition-colors">
@@ -51,8 +50,8 @@ export const routeMeta: RouteMeta = {
     </div>
   </div>
   `,
-    styles: [
-        `
+  styles: [
+    `
 
     `]
 })
