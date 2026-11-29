@@ -23,6 +23,7 @@
 @font-face {
   font-family: 'Conthrax';
   font-style: normal;
+  font-display: swap;
   src: url(./fonts/ConthraxSb.ttf);
 }
 
