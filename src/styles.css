@@ -321,7 +321,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(ellipse 100% 75% at 50% 32%, #43180f 0%, #391414 78%);
+  background-image: radial-gradient(ellipse 100% 75% at 50% 32%, #34180f 0%, #391414 78%);
   background-repeat: no-repeat;
   animation: bg-glow 14s ease-in-out infinite alternate;
 }
