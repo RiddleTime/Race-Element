@@ -46,7 +46,7 @@
 
 - [ ] **Improve the guide list ordering.** Guides are sorted alphabetically. Sort by importance/relevance instead (e.g., "Get Started" first, "Features" second, then the rest), or add a pinned "Getting Started" card at the top.
 
-- [ ] **Add a "Latest News" highlight to the home page.** If a landing page is created, feature the most recent 2–3 news items with a distinct card layout.
+- [X] **Add a "Latest News" highlight to the home page.** If a landing page is created, feature the most recent 2–3 news items with a distinct card layout.
 
 - [ ] **Add a reading time estimate to articles.** Compute approximate reading time from word count and display it in the article header or list cards.
 
