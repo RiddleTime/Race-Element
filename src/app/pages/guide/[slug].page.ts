@@ -41,6 +41,9 @@ export default class GuideSlugComponent implements OnInit {
       this.meta.updateTag({ name: `og:title`, content: `Race Element - Guide | ${x.attributes.title}` })
       this.meta.updateTag({ name: `og:description`, content: `${x.attributes.description}` })
       this.meta.updateTag({ name: `twitter:title`, content: `Race Element - Guide | ${x.attributes.title}` })
+      this.meta.updateTag({ name: `twitter:description`, content: `${x.attributes.description}` })
+      this.meta.updateTag({ name: `og:image`, content: `https://race.elementfuture.com/og-image.png` })
+      this.meta.updateTag({ name: `twitter:image`, content: `https://race.elementfuture.com/og-image.png` })
     });
   }
 }

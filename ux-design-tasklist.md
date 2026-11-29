@@ -194,11 +194,11 @@
 
 ### P0 — Critical
 
-- [ ] **Add `og:image` meta tags.** All pages are missing `og:image`. Add a default site image (e.g., a logo/OG card) to root and article pages. This is critical for social sharing.
+- [X] **Add `og:image` meta tags.** All pages are missing `og:image`. Add a default site image (e.g., a logo/OG card) to root and article pages. This is critical for social sharing.
 
-- [ ] **Add `twitter:description` meta tags.** Only `twitter:title` is set. Add `twitter:description` to all pages.
+- [X] **Add `twitter:description` meta tags.** Only `twitter:title` is set. Add `twitter:description` to all pages.
 
-- [ ] **Add `twitter:image` meta tags.** Same as og:image, for Twitter/X sharing.
+- [X] **Add `twitter:image` meta tags.** Same as og:image, for Twitter/X sharing.
 
 ### P1 — High
 
