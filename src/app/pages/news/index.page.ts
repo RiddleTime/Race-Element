@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { injectContentFiles } from '@analogjs/content';
 import PostAttributes from '../../post-attributes';
@@ -24,7 +24,17 @@ export const routeMeta: RouteMeta = {
     template: `
   <div class="mx-auto rounded-lg shadow-lg select-none container max-w-4xl px-3">
     <div class="container mx-auto flex-wrap">
-      @for (post of posts;track post.attributes.slug) {
+      <div class="flex flex-col items-center gap-2 py-2 sm:flex-row sm:justify-between">
+        <label class="font-['Conthrax'] text-xs uppercase tracking-wide text-white/70" for="news-search">Search News</label>
+        <input id="news-search"
+               aria-label="Search news articles by title and content"
+               [value]="query()"
+               (input)="query.set($event.target?.value ?? '')"
+               placeholder="Search news..."
+               class="w-full max-w-xs rounded-md border border-white/15 bg-black/40 px-3 py-1.5 text-sm text-white placeholder-white/40 focus:border-[orangered] focus:outline-none">
+      </div>
+      <p class="py-1 text-xs text-white/50">Showing {{ filteredPosts().length }} of {{ posts.length }} news article{{ posts.length === 1 ? '' : 's' }}</p>
+      @for (post of filteredPosts();track post.attributes.slug) {
         <a [routerLink]="['/news/', post.attributes.slug]"
            class="block border-b border-white/10 border-l-[3px] border-l-transparent hover:border-l-[orangered] hover:bg-white/5 py-3 px-3 transition-colors">
           <p class="text-xs text-[orangered]">{{ post.attributes.date | date:'longDate' }}</p>
@@ -32,14 +42,19 @@ export const routeMeta: RouteMeta = {
           <p class="text-sm text-white/70 mt-1">{{ post.attributes.description }}</p>
         </a>
       }
+      @if (filteredPosts().length === 0) {
+        <div class="px-3 py-4">
+          <p class="text-sm text-white/60">No news articles match "<span class="text-white">{{ query() }}</span>".</p>
+          <button type="button" (click)="query.set('')" class="mt-1 text-sm text-[orangered] hover:underline focus-visible:underline">Clear search</button>
+        </div>
+      }
     </div>
   </div>
   `,
     styles: [
         `
 
-    `,
-    ]
+    `]
 })
 export default class NewsIndexComponent {
   readonly posts = injectContentFiles<PostAttributes>((contentFile) => {
@@ -54,5 +69,24 @@ export default class NewsIndexComponent {
     }
 
     return a.attributes.date < b.attributes.date ? 1 : -1;
+  });
+
+  readonly query = signal('');
+
+  readonly filteredPosts = computed(() => {
+    const needle = this.query().trim().toLowerCase();
+    if (needle === '') {
+      return this.posts;
+    }
+
+    return this.posts.filter((post) => {
+      const haystack = [
+        post.attributes.title ?? '',
+        post.attributes.description ?? '',
+        typeof post.content === 'string' ? post.content : (post.content ? JSON.stringify(post.content) : ''),
+      ].join(' ').toLowerCase();
+
+      return haystack.includes(needle);
+    });
   });
 }
