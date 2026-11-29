@@ -39,9 +39,6 @@ export const routeMeta: RouteMeta = {
     </div>
 
     <div class="mt-8 md:mt-12">
-      <h2 class="font-['Conthrax'] text-xl md:text-2xl text-white text-center mb-4">
-        Key Features
-      </h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Custom HUDs &amp; Plugins</h3>
@@ -71,9 +68,6 @@ export const routeMeta: RouteMeta = {
     </div>
 
     <div class="mt-8 md:mt-12">
-      <h2 class="font-['Conthrax'] text-xl md:text-2xl text-white text-center mb-4">
-        Recent News
-      </h2>
       <div class="container mx-auto flex-wrap">
         @for (post of recentPosts; track post.attributes.slug) {
           <a [routerLink]="['/news/', post.attributes.slug]"
