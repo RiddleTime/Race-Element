@@ -1,1 +1,0 @@
-import{kt as e}from"./_debug_node-chunk-CDc-sL9k.js";var t,n=class{};t=n,t.ɵfac=function(e){return new(e||t)},t.ɵcmp=e({type:t,selectors:[[`app-not-found`]],decls:0,vars:0,template:function(e,t){},encapsulation:2});export{n as default};
