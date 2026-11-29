@@ -22,7 +22,7 @@
 
 - [X] **Create a dedicated landing page (`/`).** Currently `/` silently redirects to `/news`. A proper landing page should feature the product name, a clear value proposition, a hero section with a CTA (download), key features preview, and recent news. Add a new `src/app/pages/index.page.ts` that does NOT redirect, with a rich layout.
 
-- [ ] **Add a search feature.** There is no way to search the 24 content articles. Implement a search input in the header (or a dedicated `/search` page) that filters across guides and news by title and content.
+- [X] **Add a search feature.** There is no way to search the 24 content articles. Implement a search input in the header (or a dedicated `/search` page) that filters across guides and news by title and content.
 
 - [ ] **Add a 404 page.** The `[...not-found].page.ts` is an empty template. It should display a user-friendly "Page Not Found" message with a link back to the home page and a search suggestion.
 
