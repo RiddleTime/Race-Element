@@ -18,6 +18,23 @@ import { Meta } from '@angular/platform-browser';
         <analog-markdown [content]="post.content" />
       </div>
     </article>
+    } @else {
+    <div class="rounded-lg container mx-auto max-w-4xl px-3" aria-busy="true">
+      <div class="flex justify-center py-4">
+        <div class="h-8 w-8 rounded-full border-2 border-[orangered] border-t-transparent animate-spin"></div>
+      </div>
+      <div class="animate-pulse bg-white/10 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800 h-10"></div>
+      <div class="container dark:bg-[#050505] pl-3 pr-[1em] pt-2 rounded-br-xl">
+        <div class="h-3 bg-white/10 rounded w-32 mb-2 animate-pulse"></div>
+        <div class="animate-pulse bg-white/5 space-y-3 py-3">
+          <div class="h-4 bg-white/10 rounded w-3/4"></div>
+          <div class="h-4 bg-white/10 rounded w-full"></div>
+          <div class="h-4 bg-white/10 rounded w-5/6"></div>
+          <div class="h-4 bg-white/10 rounded w-4/6"></div>
+          <div class="h-4 bg-white/10 rounded w-full"></div>
+        </div>
+      </div>
+    </div>
     }
   `,
     styles: [

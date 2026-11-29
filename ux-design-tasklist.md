@@ -80,7 +80,7 @@
 
 - [ ] **Reduce the brand text-shadow intensity.** The `.hud-title` uses 4 layers of text-shadow, which is heavy. Reduce to 2 layers or use a single `text-shadow` with `filter: drop-shadow()` for cleaner rendering.
 
-- [ ] **Add loading/skeleton states for async content.** Article pages use `@if (post | async)` — while loading, the page is blank. Add a skeleton placeholder or spinner that appears while content is loading.
+- [X] **Add loading/skeleton states for async content.** Article pages use `@if (post | async)` — while loading, the page is blank. Add a skeleton placeholder or spinner that appears while content is loading.
 
 ### P2 — Medium
 
