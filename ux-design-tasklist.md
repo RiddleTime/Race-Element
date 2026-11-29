@@ -68,7 +68,7 @@
 
 ### P1 — High
 
-- [ ] **Add visual depth and texture to the background.** The page is a flat `#141414`. Add a subtle gradient, noise texture, or radial glow behind the content area to create atmosphere. Consider a dark radial gradient from `#1a1a2e` at center to `#141414` at edges.
+- [X] **Add visual depth and texture to the background.** The page is a flat `#141414`. Add a subtle gradient, noise texture, or radial glow behind the content area to create atmosphere. Consider a dark radial gradient from `#1a1a2e` at center to `#141414` at edges.
 
 - [ ] **Add a hero section with a visual element.** The landing page (once created) should have a hero with a branded visual — e.g., a HUD-style speed graphic, a screenshot of the app in action, or an animated telemetry readout. This makes the site memorable.
 
