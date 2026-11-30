@@ -375,6 +375,18 @@ button:focus-visible {
   padding: 2em;
 }
 
+/* Frosted glass panel (dark mode only): a translucent dark surface with
+   backdrop blur, a thin light border and a soft shadow so the page glow
+   behind the article shows through softly, like a sheet of glass. */
+@media (prefers-color-scheme: dark) {
+  .glass {
+    background: rgba(8, 8, 8, 0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+
 .logo {
   @apply box-content;
 }

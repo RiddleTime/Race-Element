@@ -40,27 +40,27 @@ export const routeMeta: RouteMeta = {
 
     <div class="mt-8 md:mt-12">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Custom HUDs &amp; Plugins</h3>
           <p class="text-sm text-white/70 mt-1">Speedometers, lap deltas, shift bars, input traces. Freely configurable.</p>
         </div>
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Multi-Sim</h3>
           <p class="text-sm text-white/70 mt-1">Support 21 simulators including ACC, iRacing, FH5/FH6, LMU, MSFS 2020 &amp; 2024.</p>
         </div>
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Adaptive Triggers</h3>
           <p class="text-sm text-white/70 mt-1">DSX support for many of your simulators.</p>
         </div>
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Setups</h3>
           <p class="text-sm text-white/70 mt-1">Share and compare car setups with SetupLinks for Assetto Corsa Competizione.</p>
         </div>
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Liveries</h3>
           <p class="text-sm text-white/70 mt-1">Apply custom liveries to your cars with full texture support, for Assetto Corsa Competizione.</p>
         </div>
-        <div class="rounded-lg bg-white/5 border border-white/10 p-4 hover:border-[orangered] transition-colors">
+        <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Open Source</h3>
           <p class="text-sm text-white/70 mt-1">Free, lightweight, privacy-focused. No registration, no data collection. Just 1 single exe.</p>
         </div>

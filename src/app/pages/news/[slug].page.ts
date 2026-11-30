@@ -9,22 +9,22 @@ import { Meta } from '@angular/platform-browser';
     imports: [AsyncPipe, MarkdownComponent, DatePipe],
     template: `
     @if (post | async; as post) {
-    <article class="rounded-lg container mx-auto max-w-4xl px-3">
-      <h1 class="text-xl md:text-3xl font-['Conthrax'] select-none dark:text-gray-300 dark:bg-black rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800">
+    <article class="container mx-auto max-w-4xl px-3 glass rounded-xl">
+      <h1 class="text-xl md:text-3xl font-['Conthrax'] select-none dark:text-gray-300 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800">
         <a href="/news">News</a> > {{post.attributes.title}}
       </h1>
-      <div class="container dark:bg-[#050505] pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
         <p class="select-none text-sm mb-3">{{post.attributes.date !== undefined? (post.attributes.date | date:'longDate') : ''}}</p>
         <analog-markdown [content]="post.content" />
       </div>
     </article>
     } @else {
-    <div class="rounded-lg container mx-auto max-w-4xl px-3" aria-busy="true">
+    <div class="container mx-auto max-w-4xl px-3 glass rounded-xl" aria-busy="true">
       <div class="flex justify-center py-4">
         <div class="h-8 w-8 rounded-full border-2 border-[orangered] border-t-transparent animate-spin"></div>
       </div>
       <div class="animate-pulse bg-white/10 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800 h-10"></div>
-      <div class="container dark:bg-[#050505] pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
         <div class="h-3 bg-white/10 rounded w-32 mb-2 animate-pulse"></div>
         <div class="animate-pulse bg-white/5 space-y-3 py-3">
           <div class="h-4 bg-white/10 rounded w-3/4"></div>
