@@ -33,9 +33,22 @@ export const routeMeta: RouteMeta = {
   <div class="mx-auto container max-w-4xl px-3">
     <div class="text-center py-2 md:py-3">
       <a routerLink="/guide/how-to-get-started"
-         class="inline-block mt-6 px-6 py-3 bg-[orangered] text-white font-['Conthrax'] rounded-lg hover:bg-orange transition-colors select-none">
+         class="group relative inline-flex items-center justify-center gap-2.5 mt-6 px-7 py-3.5 text-white font-['Conthrax'] rounded-xl select-none
+                bg-gradient-to-r from-[#ff4d1f] to-[#ff3300]
+                ring-1 ring-white/10
+                shadow-[0_0_22px_rgba(255,69,0,0.35)]
+                transition-all duration-200 ease-out
+                hover:from-[#ff5c2b] hover:to-[#00009] hover:shadow-[0_0_34px_rgba(255,69,0,0.55)] hover:-translate-y-0.5
+                active:translate-y-0 active:shadow-[0_0_18px_rgba(255,69,0,0.45)]
+                focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff4d1f]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11"/>
+          <path d="m7 13 5 5 5-5"/>
+          <path d="M5 21h14"/>
+        </svg>
         Download
       </a>
+      <p class="text-xs uppercase tracking-wider text-white/55 mt-2.5 py-2">Free &amp; Open Source &middot; Windows &middot; One Single EXE</p>
     </div>
 
     <div class="mt-8 md:mt-12">
