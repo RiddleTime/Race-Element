@@ -42,15 +42,15 @@ export const routeMeta: RouteMeta = {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Custom HUDs &amp; Plugins</h3>
-          <p class="text-sm text-white/70 mt-1">Speedometers, lap deltas, shift bars, input traces. Freely configurable.</p>
+          <p class="text-sm text-white/70 mt-1">Speedometers, Altimeters, Lap Delta, Input Trace, Accelerometer. All Freely configurable.</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
-          <h3 class="font-['Conthrax'] text-white text-lg">Multi-Sim</h3>
-          <p class="text-sm text-white/70 mt-1">Support 21 simulators including ACC, iRacing, FH5/FH6, LMU, MSFS 2020 &amp; 2024.</p>
+          <h3 class="font-['Conthrax'] text-white text-lg">21 Simulators Supported</h3>
+          <p class="text-sm text-white/70 mt-1">Assetto Corsa Series, iRacing, Forza Series, Le Mans Ultimate, Microsoft Flight Simulator and a lot more!</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Adaptive Triggers</h3>
-          <p class="text-sm text-white/70 mt-1">DSX support for many of your simulators.</p>
+          <p class="text-sm text-white/70 mt-1">DSX support for many of your simulators. Based on game Telemetry. Bring your DualSense Alive and Enhance the Way Your Play!</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Setups</h3>
