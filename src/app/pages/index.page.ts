@@ -50,7 +50,7 @@ export const routeMeta: RouteMeta = {
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Adaptive Triggers</h3>
-          <p class="text-sm text-white/70 mt-1">DSX support for many of your simulators. Based on game Telemetry. Bring your DualSense Alive and Enhance the Way Your Play!</p>
+          <p class="text-sm text-white/70 mt-1">DSX support for many of your simulators. Based on game Telemetry. Bring your DualSense alive like never before!</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
           <h3 class="font-['Conthrax'] text-white text-lg">Setups</h3>
