@@ -41,11 +41,11 @@ export const routeMeta: RouteMeta = {
     <div class="mt-8 md:mt-12">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
-          <h3 class="font-['Conthrax'] text-white text-lg">Custom HUDs &amp; Plugins</h3>
+          <h3 class="font-['Conthrax'] text-white text-lg">HUDs &amp; Plugins</h3>
           <p class="text-sm text-white/70 mt-1">Speedometers, Altimeters, Lap Delta, Input Trace, Accelerometer. All Freely configurable.</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
-          <h3 class="font-['Conthrax'] text-white text-lg">21 Simulators Supported</h3>
+          <h3 class="font-['Conthrax'] text-white text-lg">21 Simulators</h3>
           <p class="text-sm text-white/70 mt-1">Assetto Corsa Series, iRacing, Forza Series, Le Mans Ultimate, Microsoft Flight Simulator and a lot more!</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
