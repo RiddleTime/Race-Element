@@ -39,7 +39,7 @@ export const routeMeta: RouteMeta = {
         <nav class="font-['Conthrax'] text-xs sm:text-sm md:text-base uppercase tracking-wide flex flex-wrap justify-center gap-x-2 sm:gap-x-3 md:gap-x-4 gap-y-1">
           <a routerLink="/news" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">News</a>
           <a routerLink="/guide" routerLinkActive="border-b-2 border-[#00E000]" [routerLinkActiveOptions]="{exact:true}" class="text-white/80 hover:text-[white]">Guides</a>
-          <a routerLink="/guide/features" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">Features</a>
+          <a routerLink="/features" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">Features</a>
           <a routerLink="/guide/how-to-get-started" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">Download</a>
         </nav>
         <app-socials />

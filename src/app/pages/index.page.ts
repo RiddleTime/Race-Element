@@ -78,6 +78,9 @@ export const routeMeta: RouteMeta = {
           <p class="text-sm text-white/70 mt-1">Free, lightweight, privacy-focused. No registration, no data collection. Just 1 single exe.</p>
         </div>
       </div>
+      <div class="text-center mt-4">
+        <a routerLink="/features" class="text-[orangered] hover:text-orange text-sm font-['Conthrax']">See all features &rarr;</a>
+      </div>
     </div>
 
     <div class="mt-8 md:mt-12">
