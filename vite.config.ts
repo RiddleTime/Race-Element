@@ -20,6 +20,7 @@ export default defineConfig(() => ({
       prerender: {
         routes: [
           '/',
+          '/features',
           '/setup',
           '/news',
           {
