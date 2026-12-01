@@ -16,12 +16,40 @@ export const routeMeta: RouteMeta = {
       content: 'Solutions for Sim Racing | HUDs, Setups, Liveries, Streaming, Open Source',
     },
     {
-      property: 'twitter:title',
+      property: 'og:url',
+      content: 'https://race.elementfuture.com/',
+    },
+    {
+      property: 'og:image',
+      content: 'https://race.elementfuture.com/og-image.png',
+    },
+    {
+      property: 'og:image:width',
+      content: '512',
+    },
+    {
+      property: 'og:image:height',
+      content: '512',
+    },
+    {
+      property: 'og:type',
+      content: 'website',
+    },
+    {
+      name: 'twitter:card',
+      content: 'summary_large_image',
+    },
+    {
+      name: 'twitter:title',
       content: 'Race Element',
     },
     {
-      property: 'twitter:description',
+      name: 'twitter:description',
       content: 'Solutions for Sim Racing | HUDs, Setups, Liveries, Streaming, Open Source',
+    },
+    {
+      name: 'twitter:image',
+      content: 'https://race.elementfuture.com/og-image.png',
     },
   ],
 };
@@ -48,13 +76,13 @@ export const routeMeta: RouteMeta = {
         </svg>
         Download
       </a>
-      <p class="text-xs uppercase tracking-wider text-white/55 mt-2.5 py-2">Free &amp; Open Source &middot; Windows &middot; One Single EXE</p>
+      <p class="text-xs uppercase tracking-wider text-white/55 mt-2.5 py-2">Free & Open Source &middot; Windows &middot; One Single EXE</p>
     </div>
 
     <div class="mt-8 md:mt-12">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
-          <h3 class="font-['Conthrax'] text-white text-lg">HUDs &amp; Plugins</h3>
+          <h3 class="font-['Conthrax'] text-white text-lg">HUDs & Plugins</h3>
           <p class="text-sm text-white/70 mt-1">Speedometers, Altimeters, Lap Delta, Input Trace, Accelerometer. All Freely configurable.</p>
         </div>
         <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">

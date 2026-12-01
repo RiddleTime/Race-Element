@@ -15,13 +15,41 @@ export const routeMeta: RouteMeta = {
         'Race Element key capabilities: 21 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
     },
     {
-      property: 'twitter:title',
+      property: 'og:url',
+      content: 'https://race.elementfuture.com/features',
+    },
+    {
+      property: 'og:image',
+      content: 'https://race.elementfuture.com/og-image.png',
+    },
+    {
+      property: 'og:image:width',
+      content: '512',
+    },
+    {
+      property: 'og:image:height',
+      content: '512',
+    },
+    {
+      property: 'og:type',
+      content: 'website',
+    },
+    {
+      name: 'twitter:card',
+      content: 'summary_large_image',
+    },
+    {
+      name: 'twitter:title',
       content: 'Race Element - Features',
     },
     {
-      property: 'twitter:description',
+      name: 'twitter:description',
       content:
         'Race Element key capabilities: 21 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
+    },
+    {
+      name: 'twitter:image',
+      content: 'https://race.elementfuture.com/og-image.png',
     },
   ],
 };
