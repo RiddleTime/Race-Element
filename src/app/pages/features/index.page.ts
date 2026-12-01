@@ -104,9 +104,6 @@ export interface Feature {
 
     <div class="glass rounded-xl p-4 md:p-6 mt-6">
       <h2 class="font-['Conthrax'] text-white text-xl md:text-2xl text-center select-none">21 Simulators</h2>
-      <p class="text-sm text-white/70 mt-2 text-center max-w-2xl mx-auto select-none">
-        Assetto Corsa Series, iRacing, Forza Series, Le Mans Ultimate, Microsoft Flight Simulator and a lot more!
-      </p>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mt-5">
         @for (sim of simulators; track sim.name) {
           <div class="glass rounded-lg p-3 flex flex-col items-center hover:border-[orangered] transition-colors">
