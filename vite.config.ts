@@ -19,7 +19,7 @@ export default defineConfig(() => ({
       content: { highlighter: 'prism' },
       prerender: {
         routes: [
-          '/',
+          '',
           '/features',
           '/setup',
           '/news',
