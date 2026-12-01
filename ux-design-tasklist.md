@@ -36,7 +36,7 @@
 
 - [ ] **Add related articles section to post pages.** At the bottom of each guide/news article, show 2–3 related articles (same section or topically similar).
 
-- [ ] **Separate the "Features" page from the guide list.** The nav links "Features" to `/guide/features` but it's just one of the guides. Create a dedicated `/features` page that showcases the product's key capabilities with a distinct layout (grid of feature cards, etc.).
+- [X] **Separate the "Features" page from the guide list.** The nav links "Features" to `/guide/features` but it's just one of the guides. Create a dedicated `/features` page that showcases the product's key capabilities with a distinct layout (grid of feature cards, etc.).
 
 - [ ] **Add a table of contents to long guide articles.** Several guides are long-form. Add a TOC sidebar or inline TOC at the top of articles that have 3+ headings, generated from the markdown headings.
 
