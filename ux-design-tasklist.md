@@ -254,7 +254,7 @@
 
 ### P1 — High
 
-- [\u2705] **Optimize the Conthrax font loading.** The custom font is loaded via `@font-face`. Add `font-display: swap` (or `optional`) to prevent blocking render. Consider also providing a `woff2` version for smaller file size.
+- [✅] **Optimize the Conthrax font loading.** The custom font is loaded via `@font-face`. Add `font-display: swap` (or `optional`) to prevent blocking render. Consider also providing a `woff2` version for smaller file size.
 
 - [ ] **Add `preconnect` hints for external domains.** Add `<link rel="preconnect" href="https://img.shields.io">` in `index.html` for external domains.
 
