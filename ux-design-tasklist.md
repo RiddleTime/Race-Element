@@ -122,7 +122,7 @@
 
 - [ ] **Add `<title>` tag management for article pages.** Currently only `og:title` and `twitter:title` are set. Add `Title` injection to set the document `<title>` for SEO (e.g., "Race Element — Guide: Get Started").
 
-- [ ] **Add `<meta name="description">` tag to article pages.** The og:description is set, but the standard `<meta name="description">` is not. Add it for SEO.
+- [✅] **Add `<meta name="description">` tag to article pages.** The og:description is set, but the standard `<meta name="description">` is not. Add it for SEO.
 
 - [ ] **Remove `select-none` from article content.** The h1 and article content use `select-none`, preventing users from selecting/copying text. This is a UX anti-pattern for a content site. Remove `select-none` from article content elements.
 
