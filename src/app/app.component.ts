@@ -36,7 +36,7 @@ export const routeMeta: RouteMeta = {
       </div>
 
       <div class="flex flex-col items-center gap-2 mt-3">
-        <nav class="font-['Conthrax'] text-xs sm:text-sm md:text-base uppercase tracking-wide flex flex-wrap justify-center gap-x-2 sm:gap-x-3 md:gap-x-4 gap-y-1">
+        <nav aria-label="Main navigation" class="font-['Conthrax'] text-xs sm:text-sm md:text-base uppercase tracking-wide flex flex-wrap justify-center gap-x-2 sm:gap-x-3 md:gap-x-4 gap-y-1">
           <a routerLink="/news" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">News</a>
           <a routerLink="/guide" routerLinkActive="border-b-2 border-[#00E000]" [routerLinkActiveOptions]="{exact:true}" class="text-white/80 hover:text-[white]">Guides</a>
           <a routerLink="/features" routerLinkActive="border-b-2 border-[#00E000]" class="text-white/80 hover:text-[white]">Features</a>
