@@ -55,6 +55,7 @@ export default class GuideSlugComponent implements OnInit {
     this.post.forEach(x => {
       this.meta.updateTag({ name: `og:url`, content: `https://race.elementfuture.com/guide/${x.attributes.slug}` })
       this.meta.updateTag({ name: `og:title`, content: `Race Element - Guide | ${x.attributes.title}` })
+      this.meta.updateTag({ name: `description`, content: `${x.attributes.description}` })
       this.meta.updateTag({ name: `og:description`, content: `${x.attributes.description}` })
       this.meta.updateTag({ name: `twitter:title`, content: `Race Element - Guide | ${x.attributes.title}` })
       this.meta.updateTag({ name: `twitter:description`, content: `${x.attributes.description}` })
