@@ -218,7 +218,7 @@
 ### P3 — Low
 
 - [✅] **Add Open Graph `og:type` meta.** Set `og:type: website` or `og:type: article` appropriately.
-- [ ] **Add `og:locale` meta.** Set `og:locale: en_US`.
+- [✅] **Add `og:locale` meta.** Set `og:locale: en_US`.
 - [ ] **Add `robots` meta for the analytics page.** The `/analytics` page is a functional stub — add `<meta name="robots" content="noindex">` to prevent it from being indexed.
 - [ ] **Add `robots` meta for the setup page.** The `/setup` page is a redirect bridge — add `<meta name="robots" content="noindex">`.
 
