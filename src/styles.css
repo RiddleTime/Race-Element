@@ -379,6 +379,10 @@ button:focus-visible {
    backdrop blur, a thin light border and a soft shadow so the page glow
    behind the article shows through softly, like a sheet of glass. */
 @media (prefers-color-scheme: dark) {
+  :root {
+    font-palette: dark;
+  }
+
   .glass {
     background: rgba(8, 8, 8, 0.55);
     backdrop-filter: blur(14px);

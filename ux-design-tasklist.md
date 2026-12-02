@@ -272,7 +272,7 @@
 
 - [ ] **Add `speculative` hints for navigation.** Use `<link rel="prefetch">` for nav links to pre-fetch the next page.
 
-- [ ] **Add `font-palette: dark` to dark mode.** Modern browsers support `font-palette` for automatic font color adjustment.
+- [✅] **Add `font-palette: dark` to dark mode.** Modern browsers support `font-palette` for automatic font color adjustment.
 
 ---
 
