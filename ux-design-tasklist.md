@@ -300,7 +300,9 @@
 
 ### P3 — Low
 
-- [ ] **Add a `.editorconfig` for consistent code style.**
+- [✅] **Add a `.editorconfig` for consistent code style.**
+
+- [ ] **Apply `.editorconfig` throughout all code files for the app, ensure all files have been neat formatted and match the rules.**
 
 - [ ] **Add ESLint configuration** if not already present.
 
