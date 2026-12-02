@@ -35,8 +35,19 @@ yes/no gate until I answer. Work Synchronously. Do not work in a seperate worksp
 - **HARD CONSTRAINT:** do NOT create a full C# project/solution (`.csproj`, `.sln`, folders, `obj/`, `bin/`). The ENTIRE program must live in a **SINGLE `.cs` file**, runnable as a script (e.g. `dotnet run Program.cs` or script-mode `dotnet X.cs`).
 - Before writing any C# program, confirm with me: **"Do you want me to write a C# program for this, and why? (yes / no)"**. State clearly why a program is needed (e.g. no simple CLI/npm step exists for the conversion) and exactly what it will do.
 
-### 3) WRAP-UP
-- Ensure you have ran `npx eslint -fix`.
+### 3) QUALITY GATES (eslint + prettier + build)
+- **During development:** after writing or modifying any code, run these quickly to catch errors early — it is often much faster than debugging by hand:
+  - `npx eslint --fix` — lint and auto-fix.
+  - `npx prettier --write .` — format to match `.prettierrc`.
+  - `npm run build` — a full build will surface type errors, broken imports, and template errors that linters won't catch. If the build fails, fix the reported errors and re-run until clean.
+- **In the wrap-up (mandatory):** re-run all three one final time so the final state is verified:
+  - `npx eslint --fix` → must exit 0.
+  - `npx prettier --check .` → must pass (exit 0).
+  - `npm run build` → must succeed with no errors.
+- If any gate fails, fix the issues and re-run before summarizing.
+
+### 4) WRAP-UP
+- All quality gates from section 3 must pass as a final gate before finishing.
 - Summarize what changed, where, and how to view it.
 - Make sure your work is on the pages branch, ready to commit not staged yet so I can check it out, but prepare commit notes in your summary
 - Make sure any dev servers you have started which are still running are shut down.
