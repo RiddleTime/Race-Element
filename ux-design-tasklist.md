@@ -126,7 +126,7 @@
 
 - [ ] **Remove `select-none` from article content.** The h1 and article content use `select-none`, preventing users from selecting/copying text. This is a UX anti-pattern for a content site. Remove `select-none` from article content elements.
 
-- [ ] **Add `aria-label` to the navigation.** The `<nav>` element in `app.component.ts` has no `aria-label`. Add `aria-label="Main navigation"`.
+- [\u2705] **Add `aria-label` to the navigation.** The `<nav>` element in `app.component.ts` has no `aria-label`. Add `aria-label="Main navigation"`.
 
 ### P2 — Medium
 
