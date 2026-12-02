@@ -61,7 +61,7 @@ export const routeMeta: RouteMeta = {
   <div class="mx-auto container max-w-4xl px-3">
     <div class="text-center py-2 md:py-3">
       <a routerLink="/guide/how-to-get-started"
-         class="group relative inline-flex items-center justify-center gap-2.5 mt-6 px-7 py-3.5 text-white font-['Conthrax'] rounded-xl select-none
+         class="group relative inline-flex items-center justify-center gap-2 mt-6 px-6 py-3 text-white font-['Conthrax'] rounded-xl select-none
                 bg-gradient-to-r from-[#ff4d1f] to-[#ff3300]
                 ring-1 ring-white/10
                 shadow-[0_0_22px_rgba(255,69,0,0.35)]
@@ -76,7 +76,7 @@ export const routeMeta: RouteMeta = {
         </svg>
         Download
       </a>
-      <p class="text-xs uppercase tracking-wider text-white/55 mt-2.5 py-2">Free & Open Source &middot; Windows &middot; One Single EXE</p>
+      <p class="text-xs uppercase tracking-wider text-white/55 mt-3 py-2">Free & Open Source &middot; Windows &middot; One Single EXE</p>
     </div>
 
     <div class="mt-8 md:mt-12">
@@ -117,7 +117,7 @@ export const routeMeta: RouteMeta = {
           <a [routerLink]="['/news/', post.attributes.slug]"
              class="block border-b border-white/10 border-l-[3px] border-l-transparent hover:border-l-[orangered] hover:bg-white/5 py-3 px-3 transition-colors">
             <p class="text-xs text-[orangered]">{{ post.attributes.date | date:'longDate' }}</p>
-            <h3 class="font-['Conthrax'] text-lg md:text-xl text-white mt-0.5">{{ post.attributes.title }}</h3>
+            <h3 class="font-['Conthrax'] text-lg md:text-xl text-white mt-1">{{ post.attributes.title }}</h3>
             <p class="text-sm text-white/70 mt-1">{{ post.attributes.description }}</p>
           </a>
         }

@@ -91,7 +91,7 @@ export interface Feature {
             <span class="h-9 w-9 shrink-0 text-[orangered]" [innerHTML]="feature.icon" aria-hidden="true"></span>
           </div> -->
           <h2 class="font-['Conthrax'] text-white text-lg mt-3 select-none">{{ feature.title }}</h2>
-          <p class="text-sm text-white/70 mt-1.5 select-none">{{ feature.description }}</p>
+          <p class="text-sm text-white/70 mt-2 select-none">{{ feature.description }}</p>
           @if (feature.link) {
             <a [routerLink]="feature.link"
                class="mt-auto pt-3 inline-flex items-center text-xs font-['Conthrax'] text-[orangered] hover:underline">
@@ -117,7 +117,7 @@ export interface Feature {
 
     <div class="text-center mt-8 pb-4">
       <a routerLink="/guide/how-to-get-started"
-         class="group relative inline-flex items-center justify-center gap-2 px-6 py-2.5 text-white font-['Conthrax'] rounded-xl select-none
+         class="group relative inline-flex items-center justify-center gap-2 px-6 py-3 text-white font-['Conthrax'] rounded-xl select-none
                 bg-gradient-to-r from-[#ff4d1f] to-[#ff3300]
                 ring-1 ring-white/10
                 shadow-[0_0_22px_rgba(255,69,0,0.35)]

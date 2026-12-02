@@ -13,7 +13,7 @@ import { Meta } from '@angular/platform-browser';
       <h1 class="text-xl md:text-3xl font-['Conthrax'] select-none dark:text-gray-300 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800">
         <a href="/news">News</a> > {{post.attributes.title}}
       </h1>
-      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-4 pt-2 rounded-br-xl">
         <p class="select-none text-sm mb-3">{{post.attributes.date !== undefined? (post.attributes.date | date:'longDate') : ''}}</p>
         <analog-markdown [content]="post.content" />
       </div>
@@ -24,7 +24,7 @@ import { Meta } from '@angular/platform-browser';
         <div class="h-8 w-8 rounded-full border-2 border-[orangered] border-t-transparent animate-spin"></div>
       </div>
       <div class="animate-pulse bg-white/10 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800 h-10"></div>
-      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-4 pt-2 rounded-br-xl">
         <div class="h-3 bg-white/10 rounded w-32 mb-2 animate-pulse"></div>
         <div class="animate-pulse bg-white/5 space-y-3 py-3">
           <div class="h-4 bg-white/10 rounded w-3/4"></div>

@@ -16,7 +16,7 @@ import { Meta } from '@angular/platform-browser';
         }
          {{post.attributes.title}}
       </h1>
-      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-4 pt-2 rounded-br-xl">
         <analog-markdown [content]="post.content" />
       </div>
     </article>
@@ -26,7 +26,7 @@ import { Meta } from '@angular/platform-browser';
         <div class="h-8 w-8 rounded-full border-2 border-[orangered] border-t-transparent animate-spin"></div>
       </div>
       <div class="animate-pulse bg-white/10 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800 h-10"></div>
-      <div class="container pl-3 pr-[1em] pt-2 rounded-br-xl">
+      <div class="container pl-3 pr-4 pt-2 rounded-br-xl">
         <div class="animate-pulse bg-white/5 space-y-3 py-3">
           <div class="h-4 bg-white/10 rounded w-3/4"></div>
           <div class="h-4 bg-white/10 rounded w-full"></div>

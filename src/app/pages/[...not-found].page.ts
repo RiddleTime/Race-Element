@@ -27,7 +27,7 @@ export const routeMeta: RouteMeta = {
   selector: 'app-not-found',
   imports: [RouterLink],
   template: `
-  <div class="mx-auto container max-w-4xl px-3 py-10 md:py-14 text-center select-none">
+  <div class="mx-auto container max-w-4xl px-3 py-8 text-center select-none">
     <p class="font-['Conthrax'] text-6xl md:text-7xl text-[orangered] leading-none">404</p>
     <h1 class="font-['Conthrax'] text-2xl md:text-3xl text-white mt-3">Page Not Found</h1>
     <p class="mt-3 text-sm text-white/70">
@@ -38,11 +38,11 @@ export const routeMeta: RouteMeta = {
     </p>
     <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
       <a routerLink="/"
-         class="inline-block px-6 py-2.5 bg-[orangered] text-white font-['Conthrax'] rounded-lg hover:bg-orange transition-colors">
+         class="inline-block px-6 py-3 bg-[orangered] text-white font-['Conthrax'] rounded-lg hover:bg-orange transition-colors">
         Back to Home
       </a>
       <a routerLink="/guide"
-         class="inline-block px-6 py-2.5 border border-white/15 text-white/80 font-['Conthrax'] rounded-lg hover:text-white hover:border-[orangered] transition-colors">
+         class="inline-block px-6 py-3 border border-white/15 text-white/80 font-['Conthrax'] rounded-lg hover:text-white hover:border-[orangered] transition-colors">
         Search Guides
       </a>
     </div>
