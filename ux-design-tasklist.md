@@ -256,7 +256,7 @@
 
 - [✅] **Optimize the Conthrax font loading.** The custom font is loaded via `@font-face`. Add `font-display: swap` (or `optional`) to prevent blocking render. Consider also providing a `woff2` version for smaller file size.
 
-- [ ] **Convert the Conthrax font from TTF to WOFF2.** The current `src/fonts/ConthraxSb.ttf` is ~159 KB. Convert it to `.woff2` (expected ~60–80 KB). Update the `@font-face` rule in `src/styles.css` to reference the WOFF2 file instead. This directly reduces the initial page-load asset by ~50%.
+- [✅] **Convert the Conthrax font from TTF to WOFF2.** The current `src/fonts/ConthraxSb.ttf` is ~159 KB. Convert it to `.woff2` (expected ~60–80 KB). Update the `@font-face` rule in `src/styles.css` to reference the WOFF2 file instead. This directly reduces the initial page-load asset by ~50%.
 
 - [ ] **Add `preconnect` hints for external domains.** Add `<link rel="preconnect" href="https://img.shields.io">` in `index.html` for external domains.
 
