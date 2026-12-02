@@ -120,7 +120,7 @@
 
 - [ ] **Fix meta tag management pattern.** Both `guide/[slug].page.ts` and `news/[slug].page.ts` use `this.post.forEach(...)` inside `ngOnInit` to set meta tags. This should use the correct `injectContent` API to access the single content object directly. Fix to avoid the `forEach` pattern.
 
-- [ ] **Add `<title>` tag management for article pages.** Currently only `og:title` and `twitter:title` are set. Add `Title` injection to set the document `<title>` for SEO (e.g., "Race Element — Guide: Get Started").
+- [✅] **Add `<title>` tag management for article pages.** Currently only `og:title` and `twitter:title` are set. Add `Title` injection to set the document `<title>` for SEO (e.g., "Race Element — Guide: Get Started").
 
 - [✅] **Add `<meta name="description">` tag to article pages.** The og:description is set, but the standard `<meta name="description">` is not. Add it for SEO.
 

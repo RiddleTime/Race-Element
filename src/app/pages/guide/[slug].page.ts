@@ -2,7 +2,7 @@ import { Component, inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { injectContent, MarkdownComponent } from '@analogjs/content';
 import { AsyncPipe } from '@angular/common';
 import PostAttributes from '../../post-attributes';
-import { Meta } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 
 @Component({
     selector: 'app-guides-post',
@@ -46,6 +46,7 @@ import { Meta } from '@angular/platform-browser';
 })
 export default class GuideSlugComponent implements OnInit {
   private readonly meta = inject(Meta);
+  private readonly title = inject(Title);
   readonly post = injectContent<PostAttributes>({
     param: 'slug',
     subdirectory: 'guide',
@@ -55,6 +56,7 @@ export default class GuideSlugComponent implements OnInit {
     this.post.forEach(x => {
       this.meta.updateTag({ name: `og:url`, content: `https://race.elementfuture.com/guide/${x.attributes.slug}` })
       this.meta.updateTag({ name: `og:title`, content: `Race Element - Guide | ${x.attributes.title}` })
+      this.title.setTitle(`Race Element - Guide | ${x.attributes.title}`)
       this.meta.updateTag({ name: `description`, content: `${x.attributes.description}` })
       this.meta.updateTag({ name: `og:description`, content: `${x.attributes.description}` })
       this.meta.updateTag({ name: `twitter:title`, content: `Race Element - Guide | ${x.attributes.title}` })
