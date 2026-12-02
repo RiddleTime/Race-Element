@@ -74,7 +74,7 @@
 
 - [ ] **Improve typographic contrast between headings and body.** Currently h1–h4 all use similar weights and Conthrax. Differentiate: keep Conthrax for h1 (brand), use a cleaner sans-serif for h2/h3 to reduce visual noise. Or increase size/weight gaps between levels.
 
-- [ ] **Add a consistent spacing scale.** Spacing is ad-hoc (`py-3 px-3`, `pt-2`, `pl-3`, `pr-[1em]`). Define a spacing scale (4px base: 1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px) and apply consistently across components.
+- [\u2705] **Add a consistent spacing scale.** Spacing is ad-hoc (`py-3 px-3`, `pt-2`, `pl-3`, `pr-[1em]`). Define a spacing scale (4px base: 1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px) and apply consistently across components.
 
 - [ ] **Unify border-radius values.** Currently mixes `rounded-lg`, `rounded-tl-xl`, `rounded-br-xl`, `0.3rem`, `0.5rem`, `0.75rem`. Pick 1–2 values (e.g., `rounded-md` for cards, `rounded-lg` for large containers) and apply consistently.
 
