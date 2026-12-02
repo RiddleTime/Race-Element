@@ -10,7 +10,7 @@ describe('SocialsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SocialsComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(SocialsComponent);
     component = fixture.componentInstance;

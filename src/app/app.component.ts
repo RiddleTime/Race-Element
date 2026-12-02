@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { SocialsComponent } from "./components/socials/socials.component";
+import { SocialsComponent } from './components/socials/socials.component';
 import { RouteMeta } from '@analogjs/router';
 
 
@@ -22,8 +22,8 @@ export const routeMeta: RouteMeta = {
 };
 
 @Component({
-    selector: 'app-root',
-    template: `
+  selector: 'app-root',
+  template: `
     <div class="h-1 w-full bg-[orangered]"></div>
     <div class="container mx-auto flex flex-col self-center pt-2 select-none">
 
@@ -53,11 +53,11 @@ export const routeMeta: RouteMeta = {
       </footer>
     </div>
   `,
-    styles: [
-        `
+  styles: [
+    `
     `,
-    ],
-    imports: [RouterOutlet, RouterLink, RouterLinkActive, SocialsComponent]
+  ],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SocialsComponent]
 })
 export class AppComponent {
   private readonly router = inject(Router);

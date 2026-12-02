@@ -20,12 +20,12 @@ export const routeMeta: RouteMeta = {
 };
 
 @Component({
-    template: `
+  template: `
   <div class="container mx-auto text-center select-none">
     <h2>Trying to Open Race Element's Setup Importer</h2>
   </div>
   `,
-    imports: []
+  imports: []
 })
 export default class SetupLinkPage implements OnInit {
   private readonly route = inject(ActivatedRoute);

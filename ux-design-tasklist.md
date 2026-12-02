@@ -302,9 +302,9 @@
 
 - [✅] **Add a `.editorconfig` for consistent code style.**
 
-- [ ] **Apply `.editorconfig` throughout all code files for the app, ensure all files have been neat formatted and match the rules.**
+- [✅] **Apply `.editorconfig` throughout all code files for the app, ensure all files have been neat formatted and match the rules.**
 
-- [ ] **Add ESLint configuration** if not already present.
+- [✅] **Add ESLint configuration** if not already present.
 
 - [ ] **Add a `.prettierrc` for consistent formatting.**
 

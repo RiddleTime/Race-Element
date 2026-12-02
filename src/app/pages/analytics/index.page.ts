@@ -13,12 +13,12 @@ export const routeMeta: RouteMeta = {
 };
 
 @Component({
-    template: `
+  template: `
   <div class="container mx-auto text-center select-none">
     <h2>.</h2>
   </div>
     `,
-    imports: []
+  imports: []
 })
 export default class AnalyticsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -28,7 +28,7 @@ export default class AnalyticsComponent implements OnInit {
     this.route.queryParams.subscribe((params: { [x: string]: any; }) => {
       let version = params['version'];
       if (version !== undefined) {
-        this.title.setTitle("Race Element Startup " + version)
+        this.title.setTitle('Race Element Startup ' + version)
       }
     });
   }

@@ -5,9 +5,9 @@ import PostAttributes from '../../post-attributes';
 import { Meta, Title } from '@angular/platform-browser';
 
 @Component({
-    selector: 'app-guides-post',
-    imports: [AsyncPipe, MarkdownComponent],
-    template: `
+  selector: 'app-guides-post',
+  imports: [AsyncPipe, MarkdownComponent],
+  template: `
     @if (post | async; as post) {
     <article class="container mx-auto max-w-4xl px-3 glass rounded-xl">
       <h1 class="text-xl md:text-3xl font-['Conthrax'] select-none dark:text-gray-300 rounded-tl-xl border-l-2 pl-2 pr-2 pt-1 pb-1 border-red-800">
@@ -38,11 +38,11 @@ import { Meta, Title } from '@angular/platform-browser';
     </div>
     }
   `,
-    styles: [
-        `
+  styles: [
+    `
     `,
-    ],
-    encapsulation: ViewEncapsulation.None
+  ],
+  encapsulation: ViewEncapsulation.None
 })
 export default class GuideSlugComponent implements OnInit {
   private readonly meta = inject(Meta);
