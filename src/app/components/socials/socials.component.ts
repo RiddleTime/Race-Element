@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'app-socials',
   imports: [],
   templateUrl: './socials.component.html',
-  styleUrl: './socials.component.css'
+  styleUrl: './socials.component.css',
 })
 export class SocialsComponent {
   SocialItems: ISocialItem[] = [

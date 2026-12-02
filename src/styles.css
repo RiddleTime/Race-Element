@@ -316,7 +316,7 @@ body {
    gradient, slowly pulsing in intensity for subtle atmosphere. Sits
    behind all page content (z-index: -1). */
 body::before {
-  content: "";
+  content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -327,14 +327,18 @@ body::before {
 }
 
 @keyframes bg-glow {
-  0%   { opacity: 0.55; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 /* Subtle film-grain texture: a faint tiled SVG noise overlay, painted
    just above the glow layer and below all page content. */
 body::after {
-  content: "";
+  content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -444,8 +448,12 @@ button:focus-visible {
 }
 
 @media (min-width: 768px) {
-  .analog-markdown > h1 { font-size: 1.5rem; }
-  .analog-markdown > h2 { font-size: 1.2rem; }
+  .analog-markdown > h1 {
+    font-size: 1.5rem;
+  }
+  .analog-markdown > h2 {
+    font-size: 1.2rem;
+  }
 }
 
 @media (prefers-color-scheme: light) {

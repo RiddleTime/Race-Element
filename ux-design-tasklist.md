@@ -306,7 +306,7 @@
 
 - [✅] **Add ESLint configuration** if not already present.
 
-- [ ] **Add a `.prettierrc` for consistent formatting.**
+- [✅] **Add a `.prettierrc` for consistent formatting.**
 
 ---
 

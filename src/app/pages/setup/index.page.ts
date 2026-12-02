@@ -21,11 +21,11 @@ export const routeMeta: RouteMeta = {
 
 @Component({
   template: `
-  <div class="container mx-auto text-center select-none">
-    <h2>Trying to Open Race Element's Setup Importer</h2>
-  </div>
+    <div class="container mx-auto text-center select-none">
+      <h2>Trying to Open Race Element's Setup Importer</h2>
+    </div>
   `,
-  imports: []
+  imports: [],
 })
 export default class SetupLinkPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -35,7 +35,7 @@ export default class SetupLinkPage implements OnInit {
   setupLink: string = '';
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params: { [x: string]: any; }) => {
+    this.route.queryParams.subscribe((params: { [x: string]: any }) => {
       let link = params['link'];
       if (link !== undefined) {
         this.setupLink = link;

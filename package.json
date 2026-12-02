@@ -12,7 +12,9 @@
     "start": "npm run dev",
     "build": "ng build",
     "watch": "ng build --watch",
-    "test": "ng test"
+    "test": "ng test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@analogjs/content": "3.0.0",
@@ -47,6 +49,7 @@
     "eslint": "^10.16.0",
     "jsdom": "^22.1.0",
     "postcss": "^8.4.47",
+    "prettier": "^3.10.1",
     "tailwindcss": "^3.4.14",
     "typescript": "~6.0.0",
     "vite": "^8.0.0",

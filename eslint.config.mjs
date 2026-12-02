@@ -11,11 +11,9 @@ export default [
       },
     },
     rules: {
-      'quotes': ['error', 'single', { allowTemplateLiterals: true }],
-      'indent': ['error', 2],
+      quotes: ['error', 'single', { allowTemplateLiterals: true }],
+      indent: ['error', 2],
       'no-trailing-spaces': 'error',
     },
   },
 ];
-
-

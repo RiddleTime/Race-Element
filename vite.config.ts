@@ -51,7 +51,7 @@ export default defineConfig(() => ({
         ],
         sitemap: {
           host: 'https://race.elementfuture.com/',
-        }
+        },
       },
     }),
     angular(),

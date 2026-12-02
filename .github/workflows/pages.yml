@@ -38,5 +38,3 @@ jobs:
           git config user.email "reinierklarenberg@gmail.com"
           git config user.name "Reinier Klarenberg"
           npx angular-cli-ghpages --no-silent --dir="${{env.TARGET_DIR}}" $CNAME_OPTION $DRY_RUN_OPTION
-
-
