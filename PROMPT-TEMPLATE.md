@@ -4,7 +4,9 @@
 > into the TASK field below (taken from `ux-design-tasklist.md`). The whole
 > workflow is mandatory for every task.
 
-## TASK (specify from `ux-design-tasklist.md`)
+
+## TASK (specified from `ux-design-tasklist.md`)
+
 ```
 TASK: <describe or quote the exact task from ux-design-tasklist.md>
      # e.g. "the Conthrax font loading task under Performance (P1 — High)"
@@ -14,8 +16,8 @@ TASK: <describe or quote the exact task from ux-design-tasklist.md>
 ---
 
 Spawn a TEAM OF AGENTS to complete exactly ONE task from the
-task list above. Follow this workflow, and STOP at every
-yes/no gate until I answer.
+task list above. Find it in the ux-design-tasklist and treat it as the goal you're going to complete. Follow this workflow, and STOP at every
+yes/no gate until I answer. Work Synchronously. Do not work in a seperate workspace but work on the local pages branch. DO NOT USE GIT WORKTREES.
 
 ### 1) LOCATE & CONFIRM (blocking)
 - Read `ux-design-tasklist.md` and find the ONE task that matches the TASK field above.
@@ -23,6 +25,7 @@ yes/no gate until I answer.
   - a) the exact task text you'll do (quoted verbatim from the list),
   - b) which files you expect to change,
   - c) any script/tool you intend to use.
+- Triple check if the work hasn't been done already, and if so make sure it could be better and then proceed as it were the actual TASK.
 - Ask me: **"May I proceed? (yes / no)"**
 - Do NOT start work until I say yes.
 
@@ -32,20 +35,13 @@ yes/no gate until I answer.
 - **HARD CONSTRAINT:** do NOT create a full C# project/solution (`.csproj`, `.sln`, folders, `obj/`, `bin/`). The ENTIRE program must live in a **SINGLE `.cs` file**, runnable as a script (e.g. `dotnet run Program.cs` or script-mode `dotnet X.cs`).
 - Before writing any C# program, confirm with me: **"Do you want me to write a C# program for this, and why? (yes / no)"**. State clearly why a program is needed (e.g. no simple CLI/npm step exists for the conversion) and exactly what it will do.
 
-### 3) LIVE PREVIEW (I own the server)
-- Boot a **PowerShell** window in the repo root and run `npm run dev` so I can preview live.
-- I can close that window myself. I handle restarting it.
-- Present your work **WHILE you work** — show each change as you make it, not only at the end.
-- Give me a **SIMPLE PowerShell one-liner** that shows my changes (e.g. `git status` / `git diff` / list changed files). No logging is required. If you want richer logging, spin up your OWN local viewer/server — don't make me log.
-
-### 4) RESTART LOOP (only when a change requires it)
-I handle the restart; you orchestrate the confirmation:
-1. If an important file change needs the dev server restarted, you MUST ask me: **"Please shut down the running `npm run dev`."**
-2. Then ask me: **"Did you shut it down? (yes / no)"**
-3. You **VERIFY** it is actually stopped (check the process).
-4. If it's STILL running, ask me: **"Please run `npm run dev` again."**
-5. Repeat until confirmed. After each confirmation, **WAIT for me**.
-
-### 5) WRAP-UP
+### 3) WRAP-UP
+- Ensure you have ran `npx eslint -fix`.
 - Summarize what changed, where, and how to view it.
+- Make sure your work is on the pages branch, ready to commit not staged yet so I can check it out, but prepare commit notes in your summary
+- Make sure any dev servers you have started which are still running are shut down.
+- Make sure your changes are not on a seperate workspace but on the pages branch.
+- Update the tasklist to mark this task with a checkmark.
 - Stop when the task is done.
+
+Use npm run dev and use the default port
