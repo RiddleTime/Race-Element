@@ -12,6 +12,10 @@ export const routeMeta: RouteMeta = {
       property: 'twitter:title',
       content: 'Race Element - SetupLink',
     },
+    {
+      name: 'robots',
+      content: 'noindex',
+    },
   ],
 };
 
