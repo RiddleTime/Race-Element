@@ -40,10 +40,12 @@ yes/no gate until I answer. Work Synchronously. Do not work in a seperate worksp
   - `npx eslint --fix` — lint and auto-fix.
   - `npx prettier --write .` — format to match `.prettierrc`.
   - `npm run build` — a full build will surface type errors, broken imports, and template errors that linters won't catch. If the build fails, fix the reported errors and re-run until clean.
+  - `npm run test:integration` - an integration test that tests various behavior on the website, present your changes when adjusting or adding new behavior.
 - **In the wrap-up (mandatory):** re-run all three one final time so the final state is verified:
   - `npx eslint --fix` → must exit 0.
   - `npx prettier --check .` → must pass (exit 0).
   - `npm run build` → must succeed with no errors.
+  - `npm run test:integration` - an integration test that tests various behavior on the website, present your changes when adjusting or adding new behavior.
 - If any gate fails, fix the issues and re-run before summarizing.
 
 ### 4) WRAP-UP
