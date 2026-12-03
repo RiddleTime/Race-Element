@@ -29,10 +29,10 @@ jobs:
         run: npm ci
       - name: Run Tests
         run: npm test -- --no-watch
-      - name: Lint (ESLint)
-        run: npm run lint
-      - name: Prettier Check
-        run: npx prettier --check .
+      - name: Check Prettier
+        run: npm run format:check
+      - name: Check ESLint
+        run: npx eslint . --max-warnings=0
       - name: Build
         run: npm run build
       - name: Deploy Website (gh-pages branch)
