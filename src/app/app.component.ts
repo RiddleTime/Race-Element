@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { SocialsComponent } from './components/socials/socials.component';
 import { RouteMeta } from '@analogjs/router';
 
@@ -82,14 +82,5 @@ export const routeMeta: RouteMeta = {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, SocialsComponent],
 })
 export class AppComponent {
-  private readonly router = inject(Router);
   ThisYear: number = new Date().getFullYear();
-
-  ngOnInit(): void {
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd && typeof window !== 'undefined') {
-        window.scrollTo(0, 0);
-      }
-    });
-  }
 }
