@@ -27,6 +27,12 @@ jobs:
           fi
       - name: Install
         run: npm ci
+      - name: Run Tests
+        run: npm test -- --bail --no-watch
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Prettier Check
+        run: npx prettier --check .
       - name: Build
         run: npm run build
       - name: Deploy Website (gh-pages branch)
