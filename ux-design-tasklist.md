@@ -296,7 +296,7 @@
 
 - [ ] **Add unit tests for components.** Currently only `app.component.spec.ts` and `socials.component.spec.ts` exist. Add tests for all page components.
 
-- [ ] **Add integration tests for content loading.** Test that `injectContent` and `injectContentFiles` return expected data.
+- [✅] **Add integration tests for content loading.** Test that `injectContent` and `injectContentFiles` return expected data.
 
 ### P3 — Low
 
