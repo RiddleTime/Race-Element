@@ -28,7 +28,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Run Tests
-        run: npm test -- --no-watch
+        run: npm run test
       - name: Check Prettier
         run: npm run format:check
       - name: Check ESLint
