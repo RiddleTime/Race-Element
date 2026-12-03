@@ -13,7 +13,6 @@
     "build": "ng build",
     "watch": "ng build --watch",
     "test": "ng test",
-    "test:integration": "ng test --include=**/*.integration.spec.ts --watch=false",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
