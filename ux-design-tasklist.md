@@ -286,7 +286,7 @@
 
 - [ ] **Create a shared `ArticleHeaderComponent`.** The h1 breadcrumb + title pattern is duplicated in guide and news article pages. Extract into a component.
 
-- [ ] **Create a shared `MetaService`.** Meta tag management is duplicated across article pages. Create a service that handles `og:title`, `og:description`, `og:url`, `twitter:title`, `twitter:description`, `title`, `description`, `canonical`.
+- [✅] **Create a shared `MetaService`.** Meta tag management is duplicated across article pages. Create a service that handles `og:title`, `og:description`, `og:url`, `twitter:title`, `twitter:description`, `title`, `description`, `canonical`.
 
 ### P2 — Medium
 
