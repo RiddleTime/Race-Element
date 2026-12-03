@@ -38,10 +38,12 @@ yes/no gate until I answer. Work Synchronously. Do not work in a seperate worksp
 ### 3) QUALITY GATES (eslint + prettier + build)
 - **During development:** after writing or modifying any code, run these quickly to catch errors early — it is often much faster than debugging by hand:
   - `npx eslint --fix` — lint and auto-fix.
+  - `npm run test` - if the test fails, fix your code or ASK to rewrite the behavior(yes/ no).
   - `npx prettier --write .` — format to match `.prettierrc`.
   - `npm run build` — a full build will surface type errors, broken imports, and template errors that linters won't catch. If the build fails, fix the reported errors and re-run until clean.
 - **In the wrap-up (mandatory):** re-run all three one final time so the final state is verified:
   - `npx eslint --fix` → must exit 0.
+  - `npm run test` - if the test fails, fix your code or ASK to rewrite the behavior(yes/ no).
   - `npx prettier --check .` → must pass (exit 0).
   - `npm run build` → must succeed with no errors.
 - If any gate fails, fix the issues and re-run before summarizing.
