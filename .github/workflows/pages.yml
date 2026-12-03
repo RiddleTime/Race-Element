@@ -30,7 +30,7 @@ jobs:
       - name: Run Tests
         run: npm run test
       - name: Check Prettier
-        run: npm run format:check
+        run: npm run format:check -- --single-quote
       - name: Check ESLint
         run: npx eslint . --max-warnings=0
       - name: Build
