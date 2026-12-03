@@ -30,7 +30,9 @@ jobs:
       - name: Run Tests
         run: npm run test
       - name: Check Prettier
-        run: npm run format:check -- --single-quote
+        # .prettierrc uses endOfLine=crlf. On ubuntu-latest the checkout is LF,
+        # so without this override format:check fails even when local Windows is clean.
+        run: npm run format:check -- --end-of-line auto
       - name: Check ESLint
         run: npx eslint . --max-warnings=0
       - name: Build
