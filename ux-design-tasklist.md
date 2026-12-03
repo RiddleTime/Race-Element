@@ -282,7 +282,7 @@
 
 ### P1 — High
 
-- [ ] **Create a shared `PostCardComponent`.** Extract the duplicated post card template from guide and news index pages into a reusable component with `@Input` properties.
+- [✅] **Create a shared `PostCardComponent`.** Extract the duplicated post card template from guide and news index pages into a reusable component with `@Input` properties.
 
 - [ ] **Create a shared `ArticleHeaderComponent`.** The h1 breadcrumb + title pattern is duplicated in guide and news article pages. Extract into a component.
 

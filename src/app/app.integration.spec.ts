@@ -30,7 +30,9 @@ describe('AppComponent integration', () => {
     const navLinks = Array.from(el.querySelectorAll('nav a')).map((a) => a.textContent?.trim());
     expect(navLinks).toEqual(['News', 'Guides', 'Features', 'Download']);
 
-    const socials = Array.from(el.querySelectorAll('app-socials a')).map((a) => a.textContent?.trim());
+    const socials = Array.from(el.querySelectorAll('app-socials a')).map((a) =>
+      a.textContent?.trim(),
+    );
     expect(socials).toEqual(['GitHub', 'Discord', 'X', 'Donate']);
   });
 

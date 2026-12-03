@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { injectContentFiles } from '@analogjs/content';
 import PostAttributes from '../post-attributes';
+import { PostCardComponent } from '../components/post-card/post-card.component';
 import { RouterLink } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
 
@@ -56,7 +56,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
   selector: 'app-index',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, PostCardComponent],
   template: `
     <div class="mx-auto container max-w-4xl px-3">
       <div class="text-center py-2 md:py-3">
@@ -148,16 +148,13 @@ export const routeMeta: RouteMeta = {
       <div class="mt-8 md:mt-12">
         <div class="container mx-auto flex-wrap">
           @for (post of recentPosts; track post.attributes.slug) {
-            <a
-              [routerLink]="['/news/', post.attributes.slug]"
-              class="block border-b border-white/10 border-l-[3px] border-l-transparent hover:border-l-[orangered] hover:bg-white/5 py-3 px-3 transition-colors"
-            >
-              <p class="text-xs text-[orangered]">{{ post.attributes.date | date: 'longDate' }}</p>
-              <h3 class="font-['Conthrax'] text-lg md:text-xl text-white mt-1">
-                {{ post.attributes.title }}
-              </h3>
-              <p class="text-sm text-white/70 mt-1">{{ post.attributes.description }}</p>
-            </a>
+            <app-post-card
+              [title]="post.attributes.title"
+              [description]="post.attributes.description"
+              [date]="post.attributes.date"
+              [link]="['/news/', post.attributes.slug]"
+              [type]="'news'"
+            />
           }
         </div>
         <div class="text-center mt-4">

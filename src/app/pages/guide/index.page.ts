@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { injectContentFiles } from '@analogjs/content';
 import PostAttributes from '../../post-attributes';
-import { RouterLink } from '@angular/router';
+import { PostCardComponent } from '../../components/post-card/post-card.component';
 import { RouteMeta } from '@analogjs/router';
 
 export const routeMeta: RouteMeta = {
@@ -19,7 +19,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
   selector: 'app-guides',
-  imports: [RouterLink],
+  imports: [PostCardComponent],
   template: `
     <div class="mx-auto rounded-lg shadow-lg select-none container max-w-4xl px-3">
       <div class="container mx-auto flex-wrap">
@@ -39,15 +39,12 @@ export const routeMeta: RouteMeta = {
           </p>
         </div>
         @for (post of filteredPosts(); track post.attributes.slug) {
-          <a
-            [routerLink]="['/guide/', post.attributes.slug]"
-            class="block border-b border-white/10 border-l-[3px] border-l-transparent hover:border-l-[orangered] hover:bg-white/5 py-3 px-3 transition-colors"
-          >
-            <h2 class="font-['Conthrax'] text-lg md:text-xl text-white mt-1">
-              {{ post.attributes.title }}
-            </h2>
-            <p class="text-sm text-white/70 mt-1">{{ post.attributes.description }}</p>
-          </a>
+          <app-post-card
+            [title]="post.attributes.title"
+            [description]="post.attributes.description"
+            [link]="['/guide/', post.attributes.slug]"
+            [type]="'guide'"
+          />
         }
         @if (filteredPosts().length === 0) {
           <div class="px-3 py-4">
