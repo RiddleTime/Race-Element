@@ -37,6 +37,18 @@ jobs:
         run: npx eslint . --max-warnings=0
       - name: Build
         run: npm run build
+      - name: Verify sitemap.xml and robots.txt
+        # Analog writes sitemap.xml only during the production build, into
+        # dist/analog/public. npm run dev does not serve it. Fail here if the
+        # build output is missing it, is HTML (the 404 catch-all), or if
+        # robots.txt was not copied from public/.
+        run: |
+          test -f "${{ env.TARGET_DIR }}/sitemap.xml"
+          test -f "${{ env.TARGET_DIR }}/robots.txt"
+          grep -q '<urlset' "${{ env.TARGET_DIR }}/sitemap.xml"
+          grep -q '<loc>https://race.elementfuture.com/' "${{ env.TARGET_DIR }}/sitemap.xml"
+          grep -q 'Sitemap: https://race.elementfuture.com/sitemap.xml' "${{ env.TARGET_DIR }}/robots.txt"
+          ! grep -qi 'Page Not Found' "${{ env.TARGET_DIR }}/sitemap.xml"
       - name: Deploy Website (gh-pages branch)
         env:
           GH_TOKEN: ${{ secrets.CUSTOM_GITHUB_TOKEN }} # A token must be created to be able to deploy on the gh-pages branch

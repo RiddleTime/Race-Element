@@ -49,6 +49,8 @@ export default defineConfig(() => ({
             },
           },
         ],
+        // Build-only. Analog writes dist/analog/public/sitemap.xml during
+        // `ng build`. The dev server does not generate or serve it.
         sitemap: {
           host: 'https://race.elementfuture.com/',
         },
