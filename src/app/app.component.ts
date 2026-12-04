@@ -67,7 +67,9 @@ export const routeMeta: RouteMeta = {
         <app-socials />
       </div>
 
-      <router-outlet class="mt-4 md:mt-4"></router-outlet>
+      <main role="main">
+        <router-outlet class="mt-4 md:mt-4"></router-outlet>
+      </main>
 
       <footer class="text-sm select-none mx-auto mt-2">
         <img

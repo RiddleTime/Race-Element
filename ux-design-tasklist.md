@@ -169,7 +169,7 @@
   - h4: `rgba(255,255,255,0.62)` — verify contrast.
   - If any fail, increase opacity or use a lighter color.
 
-- [ ] **Add `role="main"` to the content area.** Wrap the `<router-outlet>` in a `<main>` element for screen reader navigation.
+- [✅] **Add `role="main"` to the content area.** Wrap the `<router-outlet>` in a `<main>` element for screen reader navigation.
 
 - [ ] **Add `aria-current="page"` to the active nav link.** The `routerLinkActive` class adds a visual style but no ARIA attribute. Add `[attr.aria-current]="isActive ? 'page' : null"`.
 
