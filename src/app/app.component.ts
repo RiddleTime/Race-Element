@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { SocialsComponent } from './components/socials/socials.component';
 import { RouteMeta } from '@analogjs/router';
 
@@ -41,12 +41,14 @@ export const routeMeta: RouteMeta = {
           <a
             routerLink="/news"
             routerLinkActive="border-b-2 border-[#00E000]"
+            [attr.aria-current]="isActive('/news') ? 'page' : null"
             class="text-white/80 hover:text-[white]"
             >News</a
           >
           <a
             routerLink="/guide"
             routerLinkActive="border-b-2 border-[#00E000]"
+            [attr.aria-current]="isActive('/guide', true) ? 'page' : null"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white/80 hover:text-[white]"
             >Guides</a
@@ -54,12 +56,14 @@ export const routeMeta: RouteMeta = {
           <a
             routerLink="/features"
             routerLinkActive="border-b-2 border-[#00E000]"
+            [attr.aria-current]="isActive('/features') ? 'page' : null"
             class="text-white/80 hover:text-[white]"
             >Features</a
           >
           <a
             routerLink="/guide/how-to-get-started"
             routerLinkActive="border-b-2 border-[#00E000]"
+            [attr.aria-current]="isActive('/guide/how-to-get-started') ? 'page' : null"
             class="text-white/80 hover:text-[white]"
             >Download</a
           >
@@ -84,5 +88,10 @@ export const routeMeta: RouteMeta = {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, SocialsComponent],
 })
 export class AppComponent {
+  readonly router = inject(Router);
   ThisYear: number = new Date().getFullYear();
+
+  isActive(url: string, exact = false): boolean {
+    return this.router.isActive(url, { paths: exact ? 'exact' : 'subset' });
+  }
 }

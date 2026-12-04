@@ -171,7 +171,7 @@
 
 - [✅] **Add `role="main"` to the content area.** Wrap the `<router-outlet>` in a `<main>` element for screen reader navigation.
 
-- [ ] **Add `aria-current="page"` to the active nav link.** The `routerLinkActive` class adds a visual style but no ARIA attribute. Add `[attr.aria-current]="isActive ? 'page' : null"`.
+- [✅] **Add `aria-current="page"` to the active nav link.** The `routerLinkActive` class adds a visual style but no ARIA attribute. Add `[attr.aria-current]="isActive ? 'page' : null"`.
 
 - [ ] **Add a skip-to-content link.** Add a visually-hidden `<a class="sr-only" href="#main-content">Skip to content</a>` at the top of the page.
 
