@@ -142,7 +142,7 @@
 
 ### P3 — Low
 
-- [ ] **Add a `noscript` fallback message.** For users with JavaScript disabled, the SPA shows nothing. Add a `<noscript>` block in `index.html` with basic content and links.
+- [✅] **Add a `noscript` fallback message.** For users with JavaScript disabled, the SPA shows nothing. Add a `<noscript>` block in `index.html` with basic content and links.
 
 - [ ] **Add `content-visibility: auto` to below-fold content.** For performance, add `content-visibility: auto` to article sections that are below the fold.
 
