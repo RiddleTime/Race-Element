@@ -156,7 +156,7 @@
 
 ### P0 — Critical
 
-- [ ] **Add `aria-label` to the main navigation.** `<nav>` without a label is an accessibility gap.
+- [✅] **Add `aria-label` to the main navigation.** `<nav>` without a label is an accessibility gap.
 - [ ] **Ensure all interactive elements have visible focus states.** Add `:focus-visible` outlines to nav links, social links, and post cards. Currently only buttons have focus outlines.
 - [ ] **Add `lang="en"` to the `<html>` element in `index.html`.**
 
