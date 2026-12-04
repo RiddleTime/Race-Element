@@ -136,7 +136,7 @@
 
 - [ ] **Use CSS custom properties (variables) for the color palette.** Define `--color-accent: orangered`, `--color-bg: #141414`, `--color-text: rgba(255,255,255,0.87)` etc. in `:root` and reference them in Tailwind/CSS instead of repeating hex/rgba values.
 
-- [ ] **Add `loading="lazy"` to the GitHub badge image in the footer.** The `img` tag for the shield badge should use `loading="lazy"` to defer loading.
+- [✅] **Add `loading="lazy"` to the GitHub badge image in the footer.** The `img` tag for the shield badge should use `loading="lazy"` to defer loading.
 
 - [ ] **Add `preconnect` hints for external domains.** Add `<link rel="preconnect" href="https://img.shields.io">` in `index.html` for external domains.
 

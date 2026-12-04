@@ -77,6 +77,7 @@ export const routeMeta: RouteMeta = {
 
       <footer class="text-sm select-none mx-auto mt-2">
         <img
+          loading="lazy"
           alt="GitHub Downloads (specific asset, all releases)"
           src="https://img.shields.io/github/downloads/riddletime/race-element/RaceElement.exe?style=flat&label=Downloads&color=%23FF4500"
         />
