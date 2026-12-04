@@ -20,11 +20,11 @@
 
 ### P0 — Critical
 
-- [\u2705] **Create a dedicated landing page (`/`).** Currently `/` silently redirects to `/news`. A proper landing page should feature the product name, a clear value proposition, a hero section with a CTA (download), key features preview, and recent news. Add a new `src/app/pages/index.page.ts` that does NOT redirect, with a rich layout.
+- [✅] **Create a dedicated landing page (`/`).** Currently `/` silently redirects to `/news`. A proper landing page should feature the product name, a clear value proposition, a hero section with a CTA (download), key features preview, and recent news. Add a new `src/app/pages/index.page.ts` that does NOT redirect, with a rich layout.
 
-- [\u2705] **Add a search feature.** There is no way to search the 24 content articles. Implement a search input in the header (or a dedicated `/search` page) that filters across guides and news by title and content.
+- [✅] **Add a search feature.** There is no way to search the 24 content articles. Implement a search input in the header (or a dedicated `/search` page) that filters across guides and news by title and content.
 
-- [\u2705] **Add a 404 page.** The `[...not-found].page.ts` is an empty template. It should display a user-friendly "Page Not Found" message with a link back to the home page and a search suggestion.
+- [✅] **Add a 404 page.** The `[...not-found].page.ts` is an empty template. It should display a user-friendly "Page Not Found" message with a link back to the home page and a search suggestion.
 
 ### P1 — High
 
@@ -36,7 +36,7 @@
 
 - [ ] **Add related articles section to post pages.** At the bottom of each guide/news article, show 2–3 related articles (same section or topically similar).
 
-- [\u2705] **Separate the "Features" page from the guide list.** The nav links "Features" to `/guide/features` but it's just one of the guides. Create a dedicated `/features` page that showcases the product's key capabilities with a distinct layout (grid of feature cards, etc.).
+- [✅] **Separate the "Features" page from the guide list.** The nav links "Features" to `/guide/features` but it's just one of the guides. Create a dedicated `/features` page that showcases the product's key capabilities with a distinct layout (grid of feature cards, etc.).
 
 - [ ] **Add a table of contents to long guide articles.** Several guides are long-form. Add a TOC sidebar or inline TOC at the top of articles that have 3+ headings, generated from the markdown headings.
 
@@ -46,7 +46,7 @@
 
 - [ ] **Improve the guide list ordering.** Guides are sorted alphabetically. Sort by importance/relevance instead (e.g., "Get Started" first, "Features" second, then the rest), or add a pinned "Getting Started" card at the top.
 
-- [\u2705] **Add a "Latest News" highlight to the home page.** If a landing page is created, feature the most recent 2–3 news items with a distinct card layout.
+- [✅] **Add a "Latest News" highlight to the home page.** If a landing page is created, feature the most recent 2–3 news items with a distinct card layout.
 
 - [ ] **Add a reading time estimate to articles.** Compute approximate reading time from word count and display it in the article header or list cards.
 
@@ -68,19 +68,19 @@
 
 ### P1 — High
 
-- [\u2705] **Add visual depth and texture to the background.** The page is a flat `#141414`. Add a subtle gradient, noise texture, or radial glow behind the content area to create atmosphere. Consider a dark radial gradient from `#1a1a2e` at center to `#141414` at edges.
+- [✅] **Add visual depth and texture to the background.** The page is a flat `#141414`. Add a subtle gradient, noise texture, or radial glow behind the content area to create atmosphere. Consider a dark radial gradient from `#1a1a2e` at center to `#141414` at edges.
 
 - [ ] **Add a hero section with a visual element.** The landing page (once created) should have a hero with a branded visual — e.g., a HUD-style speed graphic, a screenshot of the app in action, or an animated telemetry readout. This makes the site memorable.
 
 - [ ] **Improve typographic contrast between headings and body.** Currently h1–h4 all use similar weights and Conthrax. Differentiate: keep Conthrax for h1 (brand), use a cleaner sans-serif for h2/h3 to reduce visual noise. Or increase size/weight gaps between levels.
 
-- [\u2705] **Add a consistent spacing scale.** Spacing is ad-hoc (`py-3 px-3`, `pt-2`, `pl-3`, `pr-[1em]`). Define a spacing scale (4px base: 1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px) and apply consistently across components.
+- [✅] **Add a consistent spacing scale.** Spacing is ad-hoc (`py-3 px-3`, `pt-2`, `pl-3`, `pr-[1em]`). Define a spacing scale (4px base: 1=4px, 2=8px, 3=12px, 4=16px, 6=24px, 8=32px) and apply consistently across components.
 
 - [ ] **Unify border-radius values.** Currently mixes `rounded-lg`, `rounded-tl-xl`, `rounded-br-xl`, `0.3rem`, `0.5rem`, `0.75rem`. Pick 1–2 values (e.g., `rounded-md` for cards, `rounded-lg` for large containers) and apply consistently.
 
 - [ ] **Reduce the brand text-shadow intensity.** The `.hud-title` uses 4 layers of text-shadow, which is heavy. Reduce to 2 layers or use a single `text-shadow` with `filter: drop-shadow()` for cleaner rendering.
 
-- [\u2705] **Add loading/skeleton states for async content.** Article pages use `@if (post | async)` — while loading, the page is blank. Add a skeleton placeholder or spinner that appears while content is loading.
+- [✅] **Add loading/skeleton states for async content.** Article pages use `@if (post | async)` — while loading, the page is blank. Add a skeleton placeholder or spinner that appears while content is loading.
 
 ### P2 — Medium
 
@@ -194,11 +194,11 @@
 
 ### P0 — Critical
 
-- [\u2705] **Add `og:image` meta tags.** All pages are missing `og:image`. Add a default site image (e.g., a logo/OG card) to root and article pages. This is critical for social sharing.
+- [✅] **Add `og:image` meta tags.** All pages are missing `og:image`. Add a default site image (e.g., a logo/OG card) to root and article pages. This is critical for social sharing.
 
-- [\u2705] **Add `twitter:description` meta tags.** Only `twitter:title` is set. Add `twitter:description` to all pages.
+- [✅] **Add `twitter:description` meta tags.** Only `twitter:title` is set. Add `twitter:description` to all pages.
 
-- [\u2705] **Add `twitter:image` meta tags.** Same as og:image, for Twitter/X sharing.
+- [✅] **Add `twitter:image` meta tags.** Same as og:image, for Twitter/X sharing.
 
 ### P1 — High
 
