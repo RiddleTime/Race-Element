@@ -53,9 +53,11 @@ describe('not-found must not claim SEO or static files', () => {
 
     const router = TestBed.inject(Router);
 
-    expect(await router.navigateByUrl('/sitemap.xml')).toBe(false);
-    expect(await router.navigateByUrl('/robots.txt')).toBe(false);
-    expect(await router.navigateByUrl('/old-guide-that-moved')).toBe(true);
+    // canMatch returning false on the only route means Angular cannot match it.
+    // That is the desired outcome: the catch-all does not claim the asset URL.
+    await expect(router.navigateByUrl('/sitemap.xml')).rejects.toThrow(/Cannot match any routes/);
+    await expect(router.navigateByUrl('/robots.txt')).rejects.toThrow(/Cannot match any routes/);
+    await expect(router.navigateByUrl('/old-guide-that-moved')).resolves.toBe(true);
   });
 
   it('ships a robots.txt that points at the sitemap', () => {
