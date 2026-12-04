@@ -1,8 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RouteMeta } from '@analogjs/router';
+import { notFoundCanMatch } from '../static-asset-paths';
 
 export const routeMeta: RouteMeta = {
+  // Refuse sitemap.xml, robots.txt, favicon, images, and other asset URLs.
+  // Without this the ** catch-all renders the 404 page over files Analog and
+  // the static host are supposed to serve.
+  canMatch: [notFoundCanMatch],
   meta: [
     {
       property: 'og:title',
