@@ -1,0 +1,47 @@
+using RaceElement.HUD.Overlay.Configuration;
+
+namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+
+/// <summary>
+/// Configuration for the <see cref="AudioSpectrumOverlay"/>.
+/// </summary>
+internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
+{
+    public AudioSpectrumConfiguration() => GenericConfiguration.AllowRescale = true;
+
+    /// <summary>
+    /// Controls when the HUD is shown.
+    /// </summary>
+    public enum VisibilityOption
+    {
+        /// <summary>Only shown while the engine is running.</summary>
+        Default,
+
+        /// <summary>Shown while the game is running.</summary>
+        AlwaysWhenGameRuns,
+
+        /// <summary>Always shown.</summary>
+        Always,
+    }
+
+    [ConfigGrouping("Visibility", "Adjust when the Audio Spectrum HUD is shown.")]
+    public VisibilityGrouping Visibility { get; init; } = new();
+    public sealed class VisibilityGrouping
+    {
+        [ToolTip("Default means the HUD only shows when the engine is running.\nAlwaysWhenGameRuns shows the HUD while the game is running.\nAlways shows the HUD regardless of the game state.")]
+        public VisibilityOption Visibility { get; init; } = VisibilityOption.Always;
+    }
+
+    [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
+    public SpectrumGrouping Spectrum { get; init; } = new();
+    public sealed class SpectrumGrouping
+    {
+        [ToolTip("Number of frequency bands shown by the visualizer.")]
+        [IntRange(5, 40, 1)]
+        public int BandCount { get; init; } = 16;
+
+        [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
+        [IntRange(10, 120, 5)]
+        public int RefreshRate { get; init; } = 60;
+    }
+}
