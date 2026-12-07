@@ -20,12 +20,10 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private readonly AudioSpectrumConfiguration _config = new();
 
     // layout in device pixels; this HUD does not rescale, so there is no design-unit conversion
-    private const int Padding = 8;
     private const int BarGap = 2;
     private const int MinBarWidth = 2;
     private const int MinBarAreaHeight = 10;
     private const int TextGap = 4;
-    private const float TextFontSize = 10f;
     private const float ScrollSpeed = 40f;
     private const float RepeatGap = 24f;
     private const string ArtistSongSeparator = "  -  ";
@@ -44,6 +42,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private NowPlayingInfo? _track;
     private long _scrollStartTimestamp;
     private int _textRowHeight;
+    private int _padding;
     private int _barAreaHeight;
     private int _barPitch;
     private int _barWidth;
@@ -72,24 +71,32 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         RefreshRateHz = refreshRate;
 
-        _textFont = FontUtil.FontSegoeMono(TextFontSize);
+        _padding = _config.Layout.Padding;
+
+        _textFont = _config.Font.FontFamily switch
+        {
+            AudioSpectrumConfiguration.FontFamilyConfig.Conthrax => FontUtil.FontConthrax(_config.Font.Size),
+            AudioSpectrumConfiguration.FontFamilyConfig.Orbitron => FontUtil.FontOrbitron(_config.Font.Size),
+            AudioSpectrumConfiguration.FontFamilyConfig.Roboto => FontUtil.FontRoboto(_config.Font.Size),
+            _ => FontUtil.FontSegoeMono(_config.Font.Size),
+        };
         _textRowHeight = _textFont.Height;
 
         // Enforce minimum sizes so all bands fit with at least MinBarWidth pixels and
         // a minimal bar area remains below the padding and the text row.
-        Width = Math.Max(_config.Layout.Width, Padding * 2 + bandCount * (MinBarWidth + BarGap));
-        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + TextGap + _textRowHeight);
+        Width = Math.Max(_config.Layout.Width, _padding * 2 + bandCount * (MinBarWidth + BarGap));
+        Height = Math.Max(_config.Layout.Height, _padding * 2 + MinBarAreaHeight + TextGap + _textRowHeight);
 
         // Spread the bands evenly over the window width, centred on the visual width
         // of the bars (no trailing gap). Bar and sprite dimensions are whole pixels,
         // so every blit below maps source pixels to destination pixels one-to-one.
-        _barAreaHeight = Height - Padding * 2 - TextGap - _textRowHeight;
+        _barAreaHeight = Height - _padding * 2 - TextGap - _textRowHeight;
 
-        int available = Width - Padding * 2;
+        int available = Width - _padding * 2;
         _barWidth = (available + BarGap) / bandCount - BarGap;
         _barPitch = _barWidth + BarGap;
         int visualWidth = bandCount * _barWidth + (bandCount - 1) * BarGap;
-        _barsLeft = Padding + (available - visualWidth) / 2;
+        _barsLeft = _padding + (available - visualWidth) / 2;
 
         BuildBackground();
         BuildBarSprite();
@@ -205,7 +212,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
             int barHeight = Math.Clamp((int)Math.Round(level * spriteHeight), 1, spriteHeight);
             int x = _barsLeft + i * _barPitch;
-            int y = Padding + spriteHeight - barHeight;
+            int y = _padding + spriteHeight - barHeight;
 
             Rectangle source = new(0, spriteHeight - barHeight, _barWidth, barHeight);
             _barSprite.Draw(g, source, x, y, _barWidth, barHeight);
@@ -233,8 +240,8 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             _track = info;
         }
 
-        float visibleWidth = Width - Padding * 2;
-        int textY = Padding + _barAreaHeight + TextGap;
+        float visibleWidth = Width - _padding * 2;
+        int textY = _padding + _barAreaHeight + TextGap;
 
         CachedBitmap bitmap = _textBitmap!;
 
@@ -242,7 +249,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         // through the framework's pixel-perfect fast path.
         if (!_config.NowPlaying.ScrollText || bitmap.Width <= visibleWidth)
         {
-            bitmap.Draw(g, Padding, textY, bitmap.Width, bitmap.Height);
+            bitmap.Draw(g, _padding, textY, bitmap.Width, bitmap.Height);
             return;
         }
 
@@ -250,11 +257,11 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         // beyond the overlay bounds is clipped by the offscreen surface automatically.
         float loopWidth = bitmap.Width + RepeatGap;
         float offset = (float)(TimeProvider.System.GetElapsedTime(_scrollStartTimestamp).TotalSeconds * ScrollSpeed) % loopWidth;
-        int x = Padding - (int)Math.Round(offset);
+        int x = _padding - (int)Math.Round(offset);
         bitmap.Draw(g, x, textY, bitmap.Width, bitmap.Height);
 
         int secondX = x + (int)Math.Round(loopWidth);
-        if (secondX < Padding + visibleWidth)
+        if (secondX < _padding + visibleWidth)
             bitmap.Draw(g, secondX, textY, bitmap.Width, bitmap.Height);
     }
 
@@ -273,7 +280,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             text = $"{text}{SongAlbumSeparator}{info.Album}";
 
         if (!_config.NowPlaying.ScrollText)
-            text = TruncateToFit(text, Width - Padding * 2);
+            text = TruncateToFit(text, Width - _padding * 2);
 
         return text;
     }

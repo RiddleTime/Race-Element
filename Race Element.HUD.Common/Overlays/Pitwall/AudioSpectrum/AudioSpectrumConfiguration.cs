@@ -22,6 +22,14 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         Always,
     }
 
+    public enum FontFamilyConfig
+    {
+        SegoeMono,
+        Conthrax,
+        Orbitron,
+        Roboto,
+    }
+
     public AudioSpectrumConfiguration()
     {
         // This HUD lays out in device pixels and prepares its cached bitmaps at the
@@ -48,6 +56,22 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         [ToolTip("Height of the HUD window in pixels.")]
         [IntRange(40, 2160, 4)]
         public int Height { get; init; } = 96;
+
+        [ToolTip("Padding around the spectrum and the track text, in pixels.")]
+        [IntRange(0, 64, 1)]
+        public int Padding { get; init; } = 8;
+    }
+
+    [ConfigGrouping("Font", "Adjust the font used for the track text.")]
+    public FontGrouping Font { get; init; } = new();
+    public sealed class FontGrouping
+    {
+        [ToolTip("Font family of the track text.")]
+        public FontFamilyConfig FontFamily { get; init; } = FontFamilyConfig.SegoeMono;
+
+        [ToolTip("Font size of the track text.")]
+        [IntRange(5, 32, 1)]
+        public int Size { get; init; } = 10;
     }
 
     [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
