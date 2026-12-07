@@ -49,8 +49,11 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
     public NowPlayingGrouping NowPlaying { get; init; } = new();
     public sealed class NowPlayingGrouping
     {
-        [ToolTip("Shows the title, artist and album of the track playing on your main output device.\nNothing is shown when no media is playing.")]
+        [ToolTip("Shows the artist and title of the track playing on your main output device.\nNothing is shown when no media is playing.")]
         public bool ShowText { get; init; } = true;
+
+        [ToolTip("Appends the album title to the track text, separated by a |.")]
+        public bool ShowAlbum { get; init; } = false;
 
         [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
         public bool ScrollText { get; init; } = true;

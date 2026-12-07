@@ -28,6 +28,8 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private const float TextFontSize = 10f;
     private const float ScrollSpeed = 40f;
     private const float RepeatGap = 24f;
+    private const string ArtistSongSeparator = "  -  ";
+    private const string SongAlbumSeparator = "  |  ";
     private static readonly Color TextColor = Color.FromArgb(235, 235, 235);
 
     private CachedBitmap? _cachedBackground;
@@ -245,10 +247,20 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             bitmap.Draw(g, secondX, textY, destWidth, destHeight);
     }
 
-    private static string BuildDisplayText(NowPlayingInfo info)
+    /// <summary>
+    /// Builds the track text as "Artist  -  Song" and, when the album is enabled,
+    /// appends "  |  Album".
+    /// </summary>
+    private string BuildDisplayText(NowPlayingInfo info)
     {
-        string[] parts = [info.Artist, info.Title, info.Album];
-        return string.Join(" - ", parts.Where(part => part.Length > 0));
+        string text = info.Artist.Length > 0
+            ? $"{info.Artist}{ArtistSongSeparator}{info.Title}"
+            : info.Title;
+
+        if (_config.NowPlaying.ShowAlbum && info.Album.Length > 0)
+            text = $"{text}{SongAlbumSeparator}{info.Album}";
+
+        return text;
     }
 
     /// <summary>
