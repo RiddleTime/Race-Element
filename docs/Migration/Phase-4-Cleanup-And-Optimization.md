@@ -17,13 +17,18 @@ Remove every trace of Material Design In XAML Toolkit from the codebase and veri
 
 ### 4.2 Namespace & Resource Cleanup
 
-- [ ] Remove every `xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"` declaration from all XAML files.
+- [ ] Remove every `xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"` declaration from all XAML files (also `xmlns:materialDesignConverters` in `App.xaml`).
 - [ ] Remove every `pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/...` merged-dictionary import from all XAML files.
-- [ ] Remove the now-redundant `Race_Element/MaterialDesignThemes.Overrides.xaml` (its DataGrid, TabItem, and HoverGrid content must already live in `RaceElementStyles.xaml`).
+- [ ] Remove the now-redundant `Race_Element/MaterialDesignThemes.Overrides.xaml` — **and its merge in both `MainWindow.xaml` and `GamePicker.xaml`** (its DataGrid, TabItem, and HoverGrid content must already live in `RaceElementStyles.xaml`).
 - [ ] Remove `using MaterialDesignThemes.Wpf;` from the 7 C# files that import it: `ContextMenuHelper.cs`, `LinkValueControl.cs`, `ColorValueControl.cs`, `RaceSessionBrowser.xaml.cs`, `AccServerListSettings.xaml.cs`, `LiveryBrowser.xaml.cs`, `SetupBrowser.xaml.cs`.
+- [ ] **8th file without a `using`:** `MainWindow.xaml.cs` uses fully-qualified `MaterialDesignThemes.Wpf.PackIconKind` for the title-bar min/max icon swap — migrate it together with the icon system.
+- [ ] Migrate `ContextMenuHelper.DefaultMenuItem(string, PackIconKind)` to the custom icon API and update its ~22 call sites (`LiveryBrowser` ×11, `SetupBrowser` ×8, `RaceSessionBrowser` ×2, `AccServerListSettings` ×1).
+- [ ] Replace the `MaterialDesignThemes.Wpf.DataGridTextColumn` alias in `RaceSessionBrowser.xaml.cs` and the code-created `PackIcon`s in `RaceSessionBrowser.xaml.cs` / `LinkValueControl.cs`.
 - [ ] Before removing the usings, replace any direct toolkit type usage in those files (e.g. `Snackbar`, `MessageQueue`) with the custom equivalents from Phase 2.
+- [ ] `App.xaml` font/converter cleanup: the `RobotoMedium` resource points at the toolkit pack URI and is used by 4 Setup screens — either bundle `Roboto-Medium.ttf` (copy from the `MaterialDesignThemes` package's `build/Resources/Roboto/` before removing the package, then add to `Race Element.csproj` resources) or repoint the usages; delete the `InvertedBooleanToVisibilityConverter` (toolkit converter assembly; defined but currently unreferenced — confirm with a grep first).
+- [ ] Delete the dead keyed `materialTheme` `ResourceDictionary` in `App.xaml` (unreferenced legacy).
 - [ ] Migrate remaining C# `Resources["MaterialDesign..."]` lookups to the Race Element key names, then delete the compatibility dictionary (`RaceElementCompatKeys.xaml`) and retire the old aliases.
-- [ ] Final grep: `MaterialDesign` must return zero hits across the repo (excluding this documentation).
+- [ ] Final grep: `MaterialDesign`, `MaterialDesignThemes.Wpf.Converters`, and the `Roboto-Medium` pack URI must all return zero hits across the repo (excluding this documentation).
 
 ### 4.3 Documentation Updates
 

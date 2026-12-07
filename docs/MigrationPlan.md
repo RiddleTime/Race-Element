@@ -8,19 +8,21 @@ Migrate the Race Element UI from the Material Design In XAML Toolkit to a custom
 
 - Functionality is preserved 1:1; only presentation changes.
 - Incremental: the app builds, runs, and passes CI at every step of the migration.
-- Existing brand elements are carried forward, not thrown away: the red accent (`#E45000`), the selected-tab gradient, and the Conthrax display font.
+- Existing brand elements are carried forward, not thrown away: the accent red `#FF4500` (selected-tab gradient, play-button hover, session-browser borders, title-bar glow), the `#E45000` Conthrax title treatment in `Info.xaml`, and the Conthrax display font.
 - C# code resolves resource keys **by name** (`Resources["MaterialDesign..."]`); a compatibility layer keeps these lookups working until the code is migrated.
 
 ## Current State (verified against the codebase)
 
 - **Packages:** `MaterialDesignColors` 2.1.4 and `MaterialDesignThemes` 4.9.0 (`Race Element.csproj`), plus a `MaterialDesignColors` binding redirect in `App.config`.
-- **App entry:** `App.xaml` — Roboto font pack, `Conthrax` font resource, and merged `MaterialDesignTheme.Defaults.xaml`.
+- **App entry:** `App.xaml` — a `RobotoMedium` font resource served from the toolkit's pack URI (used by 4 Setup screens), the `Conthrax` font resource, a merged `MaterialDesignTheme.Defaults.xaml` inside a keyed `materialTheme` dictionary (currently unreferenced — dead code), a second `BundledTheme`, and a `MaterialDesignThemes.Wpf.Converters` converter (`InvertedBooleanToVisibilityConverter`, defined but currently unreferenced).
 - **Main window shell:** `MainWindow.xaml` — `materialDesign:BundledTheme` (`BaseTheme="Dark"`, `PrimaryColor="Red"`, `SecondaryColor="DeepOrange"`), 9 MaterialDesign theme dictionaries, `MaterialDesignThemes.Overrides.xaml`, a `materialDesign:Snackbar` with `MessageQueue`, and a `MaterialDesignUniformTabControl` with 7 tabs: **HUD, Data (Telemetry), Setups, Liveries, Tools, Settings, Info**.
-- **Overrides file:** `Race_Element/MaterialDesignThemes.Overrides.xaml` — `DataGridCell` / `DataGridColumnHeader` overrides, a branded `MaterialDesignTabItem` (red gradient on selection), and the `HoverGrid` style (64×88 hover card).
-- **C# resource lookups (critical):** styles are fetched by key from `MainWindow.Instance.Resources`, e.g. `MaterialDesignSubtitle2TextBlock` and `MaterialDesignMenuItem` (`ContextMenuHelper.cs`, `LinkValueControl.cs`) and `MaterialDesignButtonTextBlock` (`HudOptions.xaml.cs`).
-- **Snackbar API (critical):** `MainWindow.EnqueueSnackbarMessage` / `ClearSnackbar` call `snackbar.MessageQueue.Enqueue / Clear`.
-- **Custom controls in use:** `PackIcon` (≈30+ usages across tabs, title bar, and HUD), `DataGrid` with overrides in telemetry/setup data views.
-- **XAML surface:** ~42 `.xaml` files across `Controls/HUD`, `Controls/Telemetry`, `Controls/Setup`, `Controls/Liveries`, `Controls/Settings`, `Controls/Tools`, `Controls/Info`, plus `MainWindow.xaml`, `TitleBar.xaml`, and `GamePicker.xaml`.
+- **Theme declarations are fragmented (17 `BundledTheme` instances):** besides `App.xaml` and `MainWindow.xaml` (`SecondaryColor="DeepOrange"`), 15 screens declare their own local theme — `GamePicker.xaml` (DeepOrange), `TitleBar.xaml` (`SecondaryColor="Yellow"`), and 13 screens with `SecondaryColor="Cyan"` (`HudOptions`, `SetupsTab`, `SetupBrowser`, `SetupComparer`, `SetupImporter`, `SetupRenderer`, `LiveryBrowser`, `LiveryDisplayer`, `LiveryExporter`, `LiveryTagCreator`, `LiveryTagger`, `DDSgenerator`, `AccServerListSettings`). Many of these also merge their own copies of MaterialDesign theme dictionaries.
+- **Overrides file:** `Race_Element/MaterialDesignThemes.Overrides.xaml` — `DataGridCell` / `DataGridColumnHeader` overrides, a branded `MaterialDesignTabItem` (red gradient on selection), and the `HoverGrid` style (64×88 hover card). Merged into **both** `MainWindow.xaml` and `GamePicker.xaml`.
+- **C# resource lookups (critical):** styles are fetched by key from `MainWindow.Instance.Resources` or local `Resources` in 8 files: `MaterialDesignSubtitle2TextBlock` / `MaterialDesignMenuItem` (`ContextMenuHelper.cs`, `LinkValueControl.cs`, `SetupBrowser.xaml.cs`), `MaterialDesignButtonTextBlock` (`HudOptions.xaml.cs`), `MaterialDesignLabel` (`LiveryDisplayer.xaml.cs`), `MaterialDesignSubtitle1TextBlock` / `MaterialDesignDataGridTextColumnStyle` (`LiveryBrowser.xaml.cs`, `SetupBrowser.xaml.cs`, `AccServerListSettings.xaml.cs`), `MaterialDesignBody1TextBlock` / `MaterialDesignDataGridTextColumnStyle` (`Info.xaml.cs`), `MaterialDesignHeadline6TextBlock` (`SetupEditor.xaml.cs`).
+- **Toolkit types used directly in C#:** `ContextMenuHelper.DefaultMenuItem(string, PackIconKind)` exposes a toolkit type in its public signature (~22 call sites across `LiveryBrowser`, `SetupBrowser`, `RaceSessionBrowser`, `AccServerListSettings`); `MainWindow.xaml.cs` swaps the title-bar minimize/maximize icon `Kind` at runtime via fully-qualified `MaterialDesignThemes.Wpf.PackIconKind` (an 8th file touching toolkit types); `RaceSessionBrowser.xaml.cs` creates `PackIcon` instances in code and aliases `MaterialDesignThemes.Wpf.DataGridTextColumn`; `LinkValueControl.cs` creates a `PackIcon` in code.
+- **Snackbar API (critical):** `MainWindow.EnqueueSnackbarMessage` / `ClearSnackbar` call `snackbar.MessageQueue.Enqueue / Clear` — but `SetupBrowser.xaml.cs` also touches `MainWindow.Instance.snackbar.MessageQueue` **directly** (Clear/Enqueue), bypassing the helpers. The custom snackbar must expose a compatible `MessageQueue` property or those call sites must be migrated.
+- **Custom controls in use (audited counts):** `materialDesign:PackIcon` (42 XAML usages — 40 `Kind=` + 2 markup-extension in `HudOptions` — across tabs, title bar, HUD, browser rows, plus code-behind creation; 50 distinct **Material Design Icons**, rendered as SVG path geometry, not a font), `materialDesign:Card` (46 usages — every tab root and many dialogs), `materialDesign:TransitioningContent` + `materialDesign:TransitionEffect` (50 + 11 usages — title bar with `DropShadowEffect`, `SetupEditor`, `RaceSessionBrowser`, and 6 Liveries dialogs using `FadeIn` / `SlideInFromLeft` / `SlideInFromRight`), and `HintAssist` / `TextFieldAssist` attached properties (`Streaming`, `FuelCalculator`, `LiveryCreator`). `DataGrid` with overrides in telemetry/setup data views.
+- **XAML surface:** 41 `.xaml` files across `Controls/HUD`, `Controls/Telemetry`, `Controls/Setup`, `Controls/Liveries`, `Controls/Settings`, `Controls/Tools`, `Controls/Info`, plus `MainWindow.xaml`, `TitleBar.xaml`, `GamePicker.xaml`, and `MaterialDesignThemes.Overrides.xaml` itself.
 - **Themes today:** only a Dark theme is in use (light/dark support is a Phase 1 goal, not a current capability).
 
 ## Migration Phases
@@ -28,7 +30,7 @@ Migrate the Race Element UI from the Material Design In XAML Toolkit to a custom
 | Phase | File | Focus | Depends on |
 |-------|------|-------|-----------|
 | 1 | [Phase-1-Branding-And-Foundation](Migration/Phase-1-Branding-And-Foundation.md) | Design tokens, resource dictionaries, compatibility key mapping, theme manager | — |
-| 2 | [Phase-2-Custom-Components](Migration/Phase-2-Custom-Components.md) | Custom Icon, Snackbar, TabControl, DataGrid, HUD Options styles, a11y, tests | Phase 1 |
+| 2 | [Phase-2-Custom-Components](Migration/Phase-2-Custom-Components.md) | Custom Icon, Snackbar, TabControl, DataGrid, Card, content transitions, text-field assists, HUD Options styles, a11y, tests | Phase 1 |
 | 3 | [Phase-3-Component-Migration](Migration/Phase-3-Component-Migration.md) | Tab-by-tab swap of MaterialDesign resources to custom ones | Phase 1, 2 |
 | 4 | [Phase-4-Cleanup-And-Optimization](Migration/Phase-4-Cleanup-And-Optimization.md) | Remove the toolkit, clean namespaces/docs, final audit & profiling | Phase 3 |
 
@@ -41,6 +43,9 @@ Migrate the Race Element UI from the Material Design In XAML Toolkit to a custom
 | DataGrid performance regression in telemetry/setup views | Keep `VirtualizingStackPanel` + `IsItemContainerGenerator` behavior; benchmark scroll in the final audit (Phase 4). |
 | HUD Options is the most complex control (nested overlays, toggle lists) | Migrated last in Phase 3; gets its own focused acceptance checklist. |
 | Brand inconsistency mid-migration | Freeze the token set in Phase 1; all custom styles reference tokens only, never raw hex. |
+| 17 screen-local `BundledTheme` instances and per-screen dictionary merges fragment theming | Every Phase 3 step removes its screen's local theme declarations and dictionary merges as part of the swap; tokens become the single source of truth. |
+| `TransitioningContent` animations and the toolkit-served `RobotoMedium` font are easy to overlook | Dedicated Phase 2 transition component; Phase 1 typography decision (bundle `Roboto-Medium.ttf` or repoint the 4 Setup-screen usages). |
+| Toolkit types leak into C# (`PackIconKind` signatures, `DataGridTextColumn` alias, runtime `Kind` swaps) | Phase 2 icon system exposes a C#-friendly surface; Phase 4 migrates `ContextMenuHelper.DefaultMenuItem` and the 8 code-behind files together. |
 | Loss of work if a phase misbehaves | All work lands on the `ux-refresh` branch; each step is a separate commit so any step can be reverted. |
 
 ## Overall Acceptance Criteria
