@@ -41,7 +41,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private Font? _textFont;
     private NowPlayingService? _nowPlaying;
     private CachedBitmap? _textBitmap;
-    private string? _renderedText;
+    private NowPlayingInfo? _track;
     private long _scrollStartTimestamp;
     private int _textRowHeight;
     private NowPlayingInfo? _previewInfo;
@@ -115,11 +115,9 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         int height = (int)(BarAreaHeight * Scale);
 
         _barSprite = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-        using (Graphics g = Graphics.FromImage(_barSprite))
-        {
-            using LinearGradientBrush brush = new(new Rectangle(0, 0, width, height), Color.FromArgb(255, 255, 196, 76), Color.FromArgb(255, 208, 66, 38), LinearGradientMode.Vertical);
-            g.FillRectangle(brush, 0, 0, width, height);
-        }
+        using Graphics g = Graphics.FromImage(_barSprite);
+        using LinearGradientBrush brush = new(new Rectangle(0, 0, width, height), Color.FromArgb(255, 255, 196, 76), Color.FromArgb(255, 208, 66, 38), LinearGradientMode.Vertical);
+        g.FillRectangle(brush, 0, 0, width, height);
     }
 
     public sealed override void BeforeStop()
@@ -134,7 +132,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         _textBitmap?.Dispose();
         _textBitmap = null;
-        _renderedText = null;
+        _track = null;
 
         _textFont?.Dispose();
         _textFont = null;
@@ -146,15 +144,13 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         _barSprite = null;
     }
 
-    public sealed override bool ShouldRender()
-    {
-        return _config.Visibility.Visibility switch
+    public sealed override bool ShouldRender() =>
+        _config.Visibility.Visibility switch
         {
             AudioSpectrumConfiguration.VisibilityOption.Always => true,
             AudioSpectrumConfiguration.VisibilityOption.AlwaysWhenGameRuns => GameManager.IsGameRunning,
             _ => base.ShouldRender(),
         };
-    }
 
     public sealed override void Render(Graphics g)
     {
@@ -208,21 +204,16 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         if (info == null)
             return;
 
-        string text = BuildDisplayText(info);
-        if (text.Length == 0)
-            return;
+        // Building the text bitmap allocates, so it only happens when the track changes;
+        // every frame then just blits the cached result.
+        if (info != _track || _textBitmap == null)
+        {
+            RenderText(BuildTrackText(info));
+            _track = info;
+        }
 
         float visibleWidth = Width - Padding * 2;
         int textY = Padding + BarAreaHeight + TextGap;
-
-        if (!_config.NowPlaying.ScrollText)
-            text = TruncateToFit(text, visibleWidth * Scale);
-
-        if (text.Length == 0)
-            return;
-
-        if (!string.Equals(text, _renderedText) || _textBitmap == null)
-            RenderText(text);
 
         CachedBitmap bitmap = _textBitmap!;
         float bitmapWidth = bitmap.Width / Scale;
@@ -249,9 +240,10 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
     /// <summary>
     /// Builds the track text as "Artist  -  Song" and, when the album is enabled,
-    /// appends "  |  Album".
+    /// appends "  |  Album". When scrolling is disabled the text is shortened with
+    /// an ellipsis so it fits the visible width.
     /// </summary>
-    private string BuildDisplayText(NowPlayingInfo info)
+    private string BuildTrackText(NowPlayingInfo info)
     {
         string text = info.Artist.Length > 0
             ? $"{info.Artist}{ArtistSongSeparator}{info.Title}"
@@ -260,15 +252,19 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         if (_config.NowPlaying.ShowAlbum && info.Album.Length > 0)
             text = $"{text}{SongAlbumSeparator}{info.Album}";
 
+        if (!_config.NowPlaying.ScrollText)
+            text = TruncateToFit(text, (Width - Padding * 2) * Scale);
+
         return text;
     }
 
     /// <summary>
-    /// Renders the text into a cached bitmap, only called when the text changes.
+    /// Renders the text into a cached bitmap, only called when the track changes.
     /// </summary>
     private void RenderText(string text)
     {
         _textBitmap?.Dispose();
+        _textBitmap = null;
 
         Font font = _textFont!;
         SizeF size = FontUtil.MeasureString(font, text);
@@ -281,7 +277,6 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 
-        _renderedText = text;
         _scrollStartTimestamp = TimeProvider.System.GetTimestamp();
     }
 

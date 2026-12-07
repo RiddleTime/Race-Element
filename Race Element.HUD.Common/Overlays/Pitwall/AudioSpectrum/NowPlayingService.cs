@@ -22,10 +22,15 @@ internal sealed class NowPlayingService
     public NowPlayingInfo? Current => Volatile.Read(ref _published);
 
     /// <summary>
-    /// Starts the background reader thread.
+    /// Starts the background reader thread. Calling this twice is a no-op; starting
+    /// again after <see cref="Stop"/> works as usual.
     /// </summary>
     public void Start()
     {
+        // A second thread would orphan the first one's handle, making it impossible to join.
+        if (_thread != null)
+            return;
+
         _thread = new Thread(Run)
         {
             IsBackground = true,
@@ -103,10 +108,8 @@ internal sealed class NowPlayingService
 
     private void Publish(NowPlayingInfo? info)
     {
-        NowPlayingInfo? current = Volatile.Read(ref _published);
-        if (current is null && info is null)
-            return;
-        if (current != null && current.Equals(info))
+        // Record equality is null-safe, so two "nothing playing" publishes compare equal.
+        if (Volatile.Read(ref _published) == info)
             return;
 
         Volatile.Write(ref _published, info);

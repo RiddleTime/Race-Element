@@ -111,10 +111,7 @@ internal sealed class SpectrumAnalyzer
     /// <summary>
     /// Stops the capture and releases the recorder. Safe to call multiple times.
     /// </summary>
-    public void Shutdown()
-    {
-        DisposeRecorder();
-    }
+    public void Shutdown() => DisposeRecorder();
 
     private void EnsureRecorder()
     {
