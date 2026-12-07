@@ -91,6 +91,15 @@ internal sealed class DsxConfiguration : OverlayConfiguration
         public int MaxFrequency { get; init; } = 96;
     }
 
+    [ConfigGrouping("DSX UDP", "Adjust the port DSX uses, 6969 is default.")]
+    public UdpConfig UDP { get; init; } = new UdpConfig();
+    public sealed class UdpConfig
+    {
+        [ToolTip("Adjust the port used by DSX, 6969 is default.")]
+        [IntRange(0, 65535, 1)]
+        public int Port { get; init; } = 6969;
+    }
+
     [ConfigGrouping("Light Bar", "Customize the DualSense's light bar behavior while connected to DSX.")]
     public LightBarConfig LightBar { get; init; } = new();
     public sealed class LightBarConfig
@@ -114,14 +123,5 @@ internal sealed class DsxConfiguration : OverlayConfiguration
         [ToolTip("How long the light bar stays on and off for each blink, in milliseconds.")]
         [IntRange(50, 250, 10)]
         public int BlinkInterval { get; init; } = 150;
-    }
-
-    [ConfigGrouping("DSX UDP", "Adjust the port DSX uses, 6969 is default.")]
-    public UdpConfig UDP { get; init; } = new UdpConfig();
-    public sealed class UdpConfig
-    {
-        [ToolTip("Adjust the port used by DSX, 6969 is default.")]
-        [IntRange(0, 65535, 1)]
-        public int Port { get; init; } = 6969;
     }
 }
