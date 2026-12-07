@@ -19,11 +19,11 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 {
     private readonly AudioSpectrumConfiguration _config = new();
 
-    // layout in unscaled design units, the render transform applies the scale factor
+    // layout in device pixels; this HUD does not rescale, so there is no design-unit conversion
     private const int Padding = 8;
-    private const int BarWidth = 6;
     private const int BarGap = 2;
-    private const int BarAreaHeight = 60;
+    private const int MinBarWidth = 2;
+    private const int MinBarAreaHeight = 10;
     private const int TextGap = 4;
     private const float TextFontSize = 10f;
     private const float ScrollSpeed = 40f;
@@ -33,7 +33,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private static readonly Color TextColor = Color.FromArgb(235, 235, 235);
 
     private CachedBitmap? _cachedBackground;
-    private Bitmap? _barSprite;
+    private CachedBitmap? _barSprite;
     private SpectrumAnalyzer? _analyzer;
     private SpectrumJob? _job;
     private float[]? _previewLevels;
@@ -44,6 +44,10 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private NowPlayingInfo? _track;
     private long _scrollStartTimestamp;
     private int _textRowHeight;
+    private int _barAreaHeight;
+    private int _barPitch;
+    private int _barWidth;
+    private int _barsLeft;
     private NowPlayingInfo? _previewInfo;
 
     public sealed override void SetupPreviewData()
@@ -68,11 +72,24 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         RefreshRateHz = refreshRate;
 
-        _textFont = FontUtil.FontSegoeMono(TextFontSize * Scale);
-        _textRowHeight = (int)Math.Ceiling(_textFont.Height / Scale);
+        _textFont = FontUtil.FontSegoeMono(TextFontSize);
+        _textRowHeight = _textFont.Height;
 
-        Width = Padding * 2 + bandCount * (BarWidth + BarGap) - BarGap;
-        Height = Padding * 2 + BarAreaHeight + TextGap + _textRowHeight;
+        // Enforce minimum sizes so all bands fit with at least MinBarWidth pixels and
+        // a minimal bar area remains below the padding and the text row.
+        Width = Math.Max(_config.Layout.Width, Padding * 2 + bandCount * (MinBarWidth + BarGap));
+        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + TextGap + _textRowHeight);
+
+        // Spread the bands evenly over the window width, centred on the visual width
+        // of the bars (no trailing gap). Bar and sprite dimensions are whole pixels,
+        // so every blit below maps source pixels to destination pixels one-to-one.
+        _barAreaHeight = Height - Padding * 2 - TextGap - _textRowHeight;
+
+        int available = Width - Padding * 2;
+        _barWidth = (available + BarGap) / bandCount - BarGap;
+        _barPitch = _barWidth + BarGap;
+        int visualWidth = bandCount * _barWidth + (bandCount - 1) * BarGap;
+        _barsLeft = Padding + (available - visualWidth) / 2;
 
         BuildBackground();
         BuildBarSprite();
@@ -94,9 +111,9 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
     private void BuildBackground()
     {
-        int width = (int)(Width * Scale);
-        int height = (int)(Height * Scale);
-        int rounding = (int)(5 * Scale);
+        int width = Width;
+        int height = Height;
+        int rounding = 5;
 
         _cachedBackground = new CachedBitmap(width, height, g =>
         {
@@ -111,13 +128,17 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
     private void BuildBarSprite()
     {
-        int width = (int)(BarWidth * Scale);
-        int height = (int)(BarAreaHeight * Scale);
+        int width = _barWidth;
+        int height = _barAreaHeight;
 
-        _barSprite = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-        using Graphics g = Graphics.FromImage(_barSprite);
-        using LinearGradientBrush brush = new(new Rectangle(0, 0, width, height), Color.FromArgb(255, 255, 196, 76), Color.FromArgb(255, 208, 66, 38), LinearGradientMode.Vertical);
-        g.FillRectangle(brush, 0, 0, width, height);
+        // The framework CachedBitmap renders with anti-aliasing and high quality
+        // interpolation, so the gradient matches the background and text bitmaps.
+        _barSprite = new CachedBitmap(width, height, g =>
+        {
+            Rectangle sprite = new(0, 0, width, height);
+            using LinearGradientBrush brush = new(sprite, Color.FromArgb(255, 255, 196, 76), Color.FromArgb(255, 208, 66, 38), LinearGradientMode.Vertical);
+            g.FillRectangle(brush, sprite);
+        });
     }
 
     public sealed override void BeforeStop()
@@ -165,15 +186,15 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     }
 
     /// <summary>
-    /// Blits the bottom part of the pre-rendered gradient sprite per band, so the render
-    /// thread only performs scaled image copies without any spectrum math.
+    /// Blits the bottom part of the pre-rendered gradient sprite per band. Source and
+    /// destination rectangles have identical pixel dimensions, so every blit is a 1:1
+    /// copy without resampling.
     /// </summary>
     private void DrawBars(Graphics g, float[]? levels)
     {
         if (levels == null || _barSprite == null)
             return;
 
-        int spriteWidth = _barSprite.Width;
         int spriteHeight = _barSprite.Height;
 
         for (int i = 0; i < levels.Length; i++)
@@ -182,12 +203,12 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             if (level <= 0.01f)
                 continue;
 
-            int sourceHeight = Math.Max(1, (int)(level * spriteHeight));
-            int barHeight = Math.Max(1, (int)(level * BarAreaHeight));
+            int barHeight = Math.Clamp((int)Math.Round(level * spriteHeight), 1, spriteHeight);
+            int x = _barsLeft + i * _barPitch;
+            int y = Padding + spriteHeight - barHeight;
 
-            Rectangle destination = new(Padding + i * (BarWidth + BarGap), Padding + BarAreaHeight - barHeight, BarWidth, barHeight);
-            Rectangle source = new(0, spriteHeight - sourceHeight, spriteWidth, sourceHeight);
-            g.DrawImage(_barSprite, destination, source, GraphicsUnit.Pixel);
+            Rectangle source = new(0, spriteHeight - barHeight, _barWidth, barHeight);
+            _barSprite.Draw(g, source, x, y, _barWidth, barHeight);
         }
     }
 
@@ -213,29 +234,28 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         }
 
         float visibleWidth = Width - Padding * 2;
-        int textY = Padding + BarAreaHeight + TextGap;
+        int textY = Padding + _barAreaHeight + TextGap;
 
         CachedBitmap bitmap = _textBitmap!;
-        float bitmapWidth = bitmap.Width / Scale;
-        int destWidth = (int)Math.Ceiling(bitmapWidth);
-        int destHeight = (int)Math.Ceiling(bitmap.Height / Scale);
 
-        if (!_config.NowPlaying.ScrollText || bitmapWidth <= visibleWidth)
+        // Identity transform plus exact bitmap size lets the cached bitmap blit
+        // through the framework's pixel-perfect fast path.
+        if (!_config.NowPlaying.ScrollText || bitmap.Width <= visibleWidth)
         {
-            bitmap.Draw(g, Padding, textY, destWidth, destHeight);
+            bitmap.Draw(g, Padding, textY, bitmap.Width, bitmap.Height);
             return;
         }
 
         // Marquee: blit the cached text twice so it wraps around seamlessly. Drawing
         // beyond the overlay bounds is clipped by the offscreen surface automatically.
-        float loopWidth = bitmapWidth + RepeatGap;
+        float loopWidth = bitmap.Width + RepeatGap;
         float offset = (float)(TimeProvider.System.GetElapsedTime(_scrollStartTimestamp).TotalSeconds * ScrollSpeed) % loopWidth;
         int x = Padding - (int)Math.Round(offset);
-        bitmap.Draw(g, x, textY, destWidth, destHeight);
+        bitmap.Draw(g, x, textY, bitmap.Width, bitmap.Height);
 
         int secondX = x + (int)Math.Round(loopWidth);
         if (secondX < Padding + visibleWidth)
-            bitmap.Draw(g, secondX, textY, destWidth, destHeight);
+            bitmap.Draw(g, secondX, textY, bitmap.Width, bitmap.Height);
     }
 
     /// <summary>
@@ -253,7 +273,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             text = $"{text}{SongAlbumSeparator}{info.Album}";
 
         if (!_config.NowPlaying.ScrollText)
-            text = TruncateToFit(text, (Width - Padding * 2) * Scale);
+            text = TruncateToFit(text, Width - Padding * 2);
 
         return text;
     }

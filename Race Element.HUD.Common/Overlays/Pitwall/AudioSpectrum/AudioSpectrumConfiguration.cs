@@ -7,8 +7,6 @@ namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
 /// </summary>
 internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
 {
-    public AudioSpectrumConfiguration() => GenericConfiguration.AllowRescale = true;
-
     /// <summary>
     /// Controls when the HUD is shown.
     /// </summary>
@@ -24,12 +22,32 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         Always,
     }
 
+    public AudioSpectrumConfiguration()
+    {
+        // This HUD lays out in device pixels and prepares its cached bitmaps at the
+        // exact window size, so generic rescaling is disabled on purpose.
+        GenericConfiguration.AllowRescale = false;
+    }
+
     [ConfigGrouping("Visibility", "Adjust when the Audio Spectrum HUD is shown.")]
     public VisibilityGrouping Visibility { get; init; } = new();
     public sealed class VisibilityGrouping
     {
         [ToolTip("Default means the HUD only shows when the engine is running.\nAlwaysWhenGameRuns shows the HUD while the game is running.\nAlways shows the HUD regardless of the game state.")]
         public VisibilityOption Visibility { get; init; } = VisibilityOption.Always;
+    }
+
+    [ConfigGrouping("Layout", "Adjust the size of the HUD window.")]
+    public LayoutGrouping Layout { get; init; } = new();
+    public sealed class LayoutGrouping
+    {
+        [ToolTip("Width of the HUD window in pixels.\nThe spectrum bars are spread evenly across this width.")]
+        [IntRange(60, 3840, 4)]
+        public int Width { get; init; } = 140;
+
+        [ToolTip("Height of the HUD window in pixels.")]
+        [IntRange(40, 2160, 4)]
+        public int Height { get; init; } = 96;
     }
 
     [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
