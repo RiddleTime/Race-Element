@@ -2,6 +2,7 @@ using RaceElement.Data.Games;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
 using RaceElement.HUD.Overlay.OverlayUtil;
+using RaceElement.HUD.Overlay.Util;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
@@ -9,7 +10,7 @@ namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
 
 [Overlay(
     Name = "Audio Spectrum",
-    Description = "Visualizes the frequency bands of the audio playing on your main output device.",
+    Description = "Visualizes the frequency bands of the audio playing on your main output device and shows the currently playing track.",
     OverlayType = OverlayType.Pitwall,
     OverlayCategory = OverlayCategory.All,
     Authors = ["Reinier Klarenberg"]
@@ -23,12 +24,25 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private const int BarWidth = 6;
     private const int BarGap = 2;
     private const int BarAreaHeight = 60;
+    private const int TextGap = 4;
+    private const float TextFontSize = 10f;
+    private const float ScrollSpeed = 40f;
+    private const float RepeatGap = 24f;
+    private static readonly Color TextColor = Color.FromArgb(235, 235, 235);
 
     private CachedBitmap? _cachedBackground;
     private Bitmap? _barSprite;
     private SpectrumAnalyzer? _analyzer;
     private SpectrumJob? _job;
     private float[]? _previewLevels;
+
+    private Font? _textFont;
+    private NowPlayingService? _nowPlaying;
+    private CachedBitmap? _textBitmap;
+    private string? _renderedText;
+    private long _scrollStartTimestamp;
+    private int _textRowHeight;
+    private NowPlayingInfo? _previewInfo;
 
     public sealed override void SetupPreviewData()
     {
@@ -41,6 +55,8 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             float level = (float)(0.8 * Math.Exp(-2.5 * t) + 0.18 + 0.1 * Math.Sin(t * 15.0));
             _previewLevels[i] = Math.Clamp(level, 0.05f, 1f);
         }
+
+        _previewInfo = new NowPlayingInfo("Song Title", "Artist Name", "Album Name");
     }
 
     public sealed override void BeforeStart()
@@ -50,8 +66,11 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         RefreshRateHz = refreshRate;
 
+        _textFont = FontUtil.FontSegoeMono(TextFontSize * Scale);
+        _textRowHeight = (int)Math.Ceiling(_textFont.Height / Scale);
+
         Width = Padding * 2 + bandCount * (BarWidth + BarGap) - BarGap;
-        Height = Padding * 2 + BarAreaHeight;
+        Height = Padding * 2 + BarAreaHeight + TextGap + _textRowHeight;
 
         BuildBackground();
         BuildBarSprite();
@@ -63,7 +82,12 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         };
 
         if (!IsPreviewing)
+        {
             _job.Run();
+
+            _nowPlaying = new NowPlayingService();
+            _nowPlaying.Start();
+        }
     }
 
     private void BuildBackground()
@@ -103,6 +127,16 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         _job = null;
         _analyzer = null;
 
+        _nowPlaying?.Stop();
+        _nowPlaying = null;
+
+        _textBitmap?.Dispose();
+        _textBitmap = null;
+        _renderedText = null;
+
+        _textFont?.Dispose();
+        _textFont = null;
+
         _cachedBackground?.Dispose();
         _cachedBackground = null;
 
@@ -128,6 +162,8 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             DrawBars(g, _previewLevels);
         else
             DrawBars(g, _analyzer?.Levels);
+
+        DrawNowPlaying(g);
     }
 
     /// <summary>
@@ -155,5 +191,109 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             Rectangle source = new(0, spriteHeight - sourceHeight, spriteWidth, sourceHeight);
             g.DrawImage(_barSprite, destination, source, GraphicsUnit.Pixel);
         }
+    }
+
+    /// <summary>
+    /// Draws the currently playing track below the spectrum. Nothing is drawn when no
+    /// media is playing; long text either scrolls horizontally or is shortened to fit.
+    /// </summary>
+    private void DrawNowPlaying(Graphics g)
+    {
+        if (_textFont == null || !_config.NowPlaying.ShowText)
+            return;
+
+        NowPlayingInfo? info = IsPreviewing ? _previewInfo : _nowPlaying?.Current;
+        if (info == null)
+            return;
+
+        string text = BuildDisplayText(info);
+        if (text.Length == 0)
+            return;
+
+        float visibleWidth = Width - Padding * 2;
+        int textY = Padding + BarAreaHeight + TextGap;
+
+        if (!_config.NowPlaying.ScrollText)
+            text = TruncateToFit(text, visibleWidth * Scale);
+
+        if (text.Length == 0)
+            return;
+
+        if (!string.Equals(text, _renderedText) || _textBitmap == null)
+            RenderText(text);
+
+        CachedBitmap bitmap = _textBitmap!;
+        float bitmapWidth = bitmap.Width / Scale;
+        int destWidth = (int)Math.Ceiling(bitmapWidth);
+        int destHeight = (int)Math.Ceiling(bitmap.Height / Scale);
+
+        if (!_config.NowPlaying.ScrollText || bitmapWidth <= visibleWidth)
+        {
+            bitmap.Draw(g, Padding, textY, destWidth, destHeight);
+            return;
+        }
+
+        // Marquee: blit the cached text twice so it wraps around seamlessly. Drawing
+        // beyond the overlay bounds is clipped by the offscreen surface automatically.
+        float loopWidth = bitmapWidth + RepeatGap;
+        float offset = (float)(TimeProvider.System.GetElapsedTime(_scrollStartTimestamp).TotalSeconds * ScrollSpeed) % loopWidth;
+        int x = Padding - (int)Math.Round(offset);
+        bitmap.Draw(g, x, textY, destWidth, destHeight);
+
+        int secondX = x + (int)Math.Round(loopWidth);
+        if (secondX < Padding + visibleWidth)
+            bitmap.Draw(g, secondX, textY, destWidth, destHeight);
+    }
+
+    private static string BuildDisplayText(NowPlayingInfo info)
+    {
+        string[] parts = [info.Artist, info.Title, info.Album];
+        return string.Join(" - ", parts.Where(part => part.Length > 0));
+    }
+
+    /// <summary>
+    /// Renders the text into a cached bitmap, only called when the text changes.
+    /// </summary>
+    private void RenderText(string text)
+    {
+        _textBitmap?.Dispose();
+
+        Font font = _textFont!;
+        SizeF size = FontUtil.MeasureString(font, text);
+        int width = (int)Math.Ceiling(size.Width) + 2;
+        int height = font.Height;
+
+        _textBitmap = new CachedBitmap(width, height, g =>
+        {
+            using SolidBrush brush = new(TextColor);
+            g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
+        });
+
+        _renderedText = text;
+        _scrollStartTimestamp = TimeProvider.System.GetTimestamp();
+    }
+
+    /// <summary>
+    /// Shortens the text with an ellipsis until it fits within the given pixel width.
+    /// </summary>
+    private string TruncateToFit(string text, float maxWidth)
+    {
+        Font font = _textFont!;
+        if (FontUtil.MeasureWidth(font, text) <= maxWidth)
+            return text;
+
+        const string ellipsis = "...";
+        int low = 0;
+        int high = text.Length;
+        while (low < high)
+        {
+            int mid = low + (high - low + 1) / 2;
+            if (FontUtil.MeasureWidth(font, string.Concat(text.AsSpan(0, mid), ellipsis)) <= maxWidth)
+                low = mid;
+            else
+                high = mid - 1;
+        }
+
+        return low > 0 ? text[..low] + ellipsis : string.Empty;
     }
 }

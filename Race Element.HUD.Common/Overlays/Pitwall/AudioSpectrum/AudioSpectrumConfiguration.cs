@@ -44,4 +44,15 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         [IntRange(10, 120, 5)]
         public int RefreshRate { get; init; } = 60;
     }
+
+    [ConfigGrouping("Now Playing", "Adjust how the currently playing track is shown.")]
+    public NowPlayingGrouping NowPlaying { get; init; } = new();
+    public sealed class NowPlayingGrouping
+    {
+        [ToolTip("Shows the title, artist and album of the track playing on your main output device.\nNothing is shown when no media is playing.")]
+        public bool ShowText { get; init; } = true;
+
+        [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
+        public bool ScrollText { get; init; } = true;
+    }
 }

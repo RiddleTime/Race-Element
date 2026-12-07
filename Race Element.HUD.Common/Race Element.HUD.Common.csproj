@@ -25,9 +25,22 @@
         <IsAotCompatible>True</IsAotCompatible>
     </PropertyGroup>
 
+    <!--
+        Generate WinRT projections for the SMTC (now playing) APIs from the installed
+        Windows SDK, scoped to only the namespaces the Audio Spectrum HUD needs. This
+        keeps the WinRT runtime dependency at ~0.6 MB (WinRT.Runtime.dll) instead of
+        pulling in the full Microsoft.Windows.SDK.NET projection (~26 MB).
+    -->
+    <PropertyGroup>
+        <CsWinRTWindowsMetadata>sdk</CsWinRTWindowsMetadata>
+        <CsWinRTIncludes>Windows.Media.Control;Windows.Foundation;Windows.Foundation.Metadata;Windows.Media.MediaPlaybackType;Windows.Media.MediaPlaybackAutoRepeatMode</CsWinRTIncludes>
+        <CsWinRTExcludes>Windows.Foundation.Diagnostics</CsWinRTExcludes>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="AutoMapper" Version="16.3.0" />
         <PackageReference Include="EdCanHack.Unglide" Version="2.0.0" />
+        <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
         <PackageReference Include="NAudio" Version="3.3.0" />
         <PackageReference Include="Riok.Mapperly" Version="4.1.1" />
         <PackageReference Include="System.Speech" Version="11.0.0" />
