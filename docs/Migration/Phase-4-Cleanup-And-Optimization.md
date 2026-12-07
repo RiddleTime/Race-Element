@@ -13,13 +13,14 @@ Remove every trace of Material Design In XAML Toolkit from the codebase and veri
 
 - [ ] Remove `<PackageReference Include="MaterialDesignThemes" .../>` and `<PackageReference Include="MaterialDesignColors" .../>` from `Race Element.csproj`.
 - [ ] Remove the `MaterialDesignColors` binding redirect from `App.config`.
-- [ ] Build the solution and confirm no compile-time references remain.
+- [ ] Build the solution and confirm no compile-time references remain (local build + `dotnet test`, per the Phase 1.5 checklist).
+- [ ] After the migration merges into `dev`/`release`, confirm the AppVeyor build + deploy pipeline stays green — it is the only CI that exists and the first machine check of the toolkit-free code.
 
 ### 4.2 Namespace & Resource Cleanup
 
 - [ ] Remove every `xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"` declaration from all XAML files (also `xmlns:materialDesignConverters` in `App.xaml`).
 - [ ] Remove every `pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/...` merged-dictionary import from all XAML files.
-- [ ] Remove the now-redundant `Race_Element/MaterialDesignThemes.Overrides.xaml` — **and its merge in both `MainWindow.xaml` and `GamePicker.xaml`** (its DataGrid, TabItem, and HoverGrid content must already live in `RaceElementStyles.xaml`).
+- [ ] Remove the now-redundant `Race_Element/MaterialDesignThemes.Overrides.xaml` — **and its merge in both `MainWindow.xaml` and `GamePicker.xaml`** (its DataGrid, TabItem, and HoverGrid content must already live in `RaceElementStyles.xaml`). Note: despite its name the file is app-owned (merged via `pack://application:,,,/MaterialDesignThemes.Overrides.xaml`, not a toolkit pack URI) and it internally merges the toolkit's `MaterialDesignTheme.Defaults.xaml`, which disappears with it.
 - [ ] Remove `using MaterialDesignThemes.Wpf;` from the 7 C# files that import it: `ContextMenuHelper.cs`, `LinkValueControl.cs`, `ColorValueControl.cs`, `RaceSessionBrowser.xaml.cs`, `AccServerListSettings.xaml.cs`, `LiveryBrowser.xaml.cs`, `SetupBrowser.xaml.cs`.
 - [ ] **8th file without a `using`:** `MainWindow.xaml.cs` uses fully-qualified `MaterialDesignThemes.Wpf.PackIconKind` for the title-bar min/max icon swap — migrate it together with the icon system.
 - [ ] Migrate `ContextMenuHelper.DefaultMenuItem(string, PackIconKind)` to the custom icon API and update its ~22 call sites (`LiveryBrowser` ×11, `SetupBrowser` ×8, `RaceSessionBrowser` ×2, `AccServerListSettings` ×1).

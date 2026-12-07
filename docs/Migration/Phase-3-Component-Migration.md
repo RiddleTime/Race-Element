@@ -24,13 +24,14 @@ The order is chosen so the risky, data-heavy, and structurally complex screens c
 ### 3.2 Info — `Controls/Info/Info.xaml`, `Controls/Info/License.xaml`
 
 - [ ] Replace MaterialDesign resources (root `materialDesign:Card`, body text blocks, `PackIcon` contact icons) with Race Element equivalents; migrate the two nested `TransitioningContent` blocks (Phase 2.6); migrate `Info.xaml.cs` lookups (`MaterialDesignBody1TextBlock`, `MaterialDesignDataGridTextColumnStyle`) or let them resolve via the compatibility layer until Phase 4.
+- [ ] Remove `Info.xaml`'s local `MaterialDesignTheme.Defaults.xaml` + `Card` dictionary merges (this screen declares no `BundledTheme` but merges both — easy to miss).
 - [ ] Preserve the large Conthrax `#FEE45000` brand title (64px) with its `DropShadowEffect Color="#FEE45000"` glow, and the `MaterialDesignHeadline5TextBlock` / `MaterialDesignScrollViewer` styles.
 - [ ] Verify: tab renders identically, text wrapping unchanged.
 
 ### 3.3 Tools — `Controls/Tools/ToolsTabs.xaml`, `Controls/Tools/FuelCalculator.xaml`
 
 - [ ] Replace the nested tab strip styles (`MaterialDesignTabItem`, `MaterialDesignButtonTextBlock`), the root `materialDesign:Card`, and `PackIcon`s with custom controls.
-- [ ] `FuelCalculator.xaml`: replace the `MaterialDesignLabel` styles (×7), the `MaterialDesignTheme.GroupBox` merge, and the `HintAssist.Hint` / `TextFieldAssist.SuffixText` / `CharacterCounterVisibility` assists (Phase 2.7).
+- [ ] `FuelCalculator.xaml`: replace the `MaterialDesignLabel` styles (×8), the `MaterialDesignTheme.Label` + `MaterialDesignTheme.GroupBox` dictionary merges (this screen declares no `BundledTheme` but merges both), and the `HintAssist.Hint` / `TextFieldAssist.SuffixText` / `CharacterCounterVisibility` assists (Phase 2.7).
 - [ ] Verify: Fuel Calculator layout and interaction unchanged.
 
 ### 3.4 Settings — `Controls/Settings/` (11 files: `SettingsTab`, `Hardware`, `Streaming`, `GameSettings/GameSettingsTab`, `AccSettings/AccSettingsTab`, `AccSettings/AccCameraSettings`, `AccSettings/AccHudSettings`, `AccSettings/AccLiverySettings`, `AccSettings/AccServerListSettings`, `AccSettings/ReplaySettings`, `AccManagerSettings/AccManagerSettingsTab`)
@@ -45,7 +46,7 @@ The order is chosen so the risky, data-heavy, and structurally complex screens c
 
 - [ ] Migrate browser, comparer, editor, importer, and renderer screens; these are `DataGrid`-heavy, so the Phase 2.4 grid style is the critical dependency.
 - [ ] Remove each screen's local `BundledTheme` (`SecondaryColor="Cyan"`) and MaterialDesign dictionary merges (`SetupsTab`, `SetupBrowser`, `SetupComparer`, `SetupImporter`, `SetupRenderer`); `SetupComparer` additionally merges `TreeView` + `Menu` dictionaries.
-- [ ] `SetupEditor.xaml`: replace `TransitioningContent` + `FadeIn` (the edit overlay, `Panel.ZIndex="999"`, `MaterialDesignDarkBackground` → token) and the `MaterialDesignHeadline6TextBlock` lookup in `SetupEditor.xaml.cs`.
+- [ ] `SetupEditor.xaml`: replace `TransitioningContent` + `FadeIn` (the edit overlay, `Panel.ZIndex="999"`, `MaterialDesignDarkBackground` → token) and the `MaterialDesignHeadline6TextBlock` lookup in `SetupEditor.xaml.cs`; remove its local `Defaults` + `Card` dictionary merges (no local `BundledTheme` here, but both merges exist).
 - [ ] `SetupRenderer.xaml`: replace `MaterialDesignFlatDarkBgButton`, the local `BundledTheme`, and the `RobotoMedium` font on its `FlowDocument` (Phase 1 typography decision).
 - [ ] `SetupImporter` / `SetupComparer` / `SetupBrowser`: replace the `RobotoMedium` usages; `SetupImporter` keeps its snackbar usage via the unchanged `MainWindow` helper API.
 - [ ] `SetupBrowser.xaml`: replace `MaterialDesignTreeView`, card, headline/subtitle styles — and migrate the **direct `MainWindow.Instance.snackbar.MessageQueue` access** (2× Clear+Enqueue) to the `MainWindow` helpers or the compatible custom queue; also its C# style lookups.
@@ -54,10 +55,10 @@ The order is chosen so the risky, data-heavy, and structurally complex screens c
 ### 3.6 Liveries — `Controls/Liveries/` (10 files: `LiveriesTab`, `LiveryBrowser`, `LiveryCreator`, `LiveryDisplayer`, `LiveryExporter`, `LiveryTagCreator`, `LiveryTagger`, `LiveryDeleter`, `AfterImport`, `DDSgenerator`)
 
 - [ ] Migrate the browser/creator tooling and image-heavy display views; replace the root `materialDesign:Card`s and `MaterialDesignButtonTextBlock` labels.
-- [ ] Remove local `BundledTheme` (`SecondaryColor="Cyan"`) + dictionary merges in `LiveryBrowser`, `LiveryDisplayer`, `LiveryExporter`, `LiveryTagger`, `LiveryTagCreator`, `DDSgenerator`.
+- [ ] Remove local `BundledTheme` (`SecondaryColor="Cyan"`) + dictionary merges in `LiveryBrowser`, `LiveryDisplayer`, `LiveryExporter`, `LiveryTagger`, `LiveryTagCreator`, `DDSgenerator`. `LiveryDeleter`, `AfterImport`, and `LiveriesTab` declare no local theme but merge `Defaults` + `Card` dictionaries — remove those merges too.
 - [ ] Replace `TransitioningContent` overlays (Phase 2.6): `LiveryTagger` / `LiveryTagCreator` / `DDSgenerator` (`FadeIn` + `SlideInFromLeft`), `LiveryExporter` (`FadeIn` + `SlideInFromRight`), `LiveryDeleter` and `AfterImport` (`FadeIn`).
 - [ ] `LiveryCreator.xaml`: replace the `TextFieldAssist.PrefixText="#"` / `CharacterCounterVisibility` assists (Phase 2.7).
-- [ ] `LiveryBrowser.xaml`: replace the 3 `MaterialDesignTreeView`s and migrate its 11 `PackIconKind`-based context-menu call sites + `MaterialDesignSubtitle1TextBlock` / `MaterialDesignDataGridTextColumnStyle` lookups (via `ContextMenuHelper` redesign, Phase 2.1).
+- [ ] `LiveryBrowser.xaml`: replace the 3 `MaterialDesignTreeView`s and migrate its 11 `PackIconKind`-based context-menu call sites + `MaterialDesignSubtitle1TextBlock` / `MaterialDesignDataGridTextColumnStyle` lookups (via `ContextMenuHelper` redesign, Phase 2.1). Also migrate the **direct `MainWindow.Instance.snackbar.MessageQueue.Enqueue` access** in `LiveryBrowser.xaml.cs` (save-livery notification) to the `MainWindow` helpers or the compatible custom queue — it bypasses the helpers just like the `SetupBrowser` ones.
 - [ ] `LiveryDisplayer.xaml.cs`: migrate the `MaterialDesignLabel` lookup.
 - [ ] Verify: create/import/export/delete/tag flows complete (including dialog open transitions); image display remains responsive.
 
@@ -77,12 +78,12 @@ The order is chosen so the risky, data-heavy, and structurally complex screens c
 - [ ] Keep the C# resource lookups (`MaterialDesignButtonTextBlock` in `HudOptions.xaml.cs`, `MaterialDesignSubtitle2TextBlock` in `LinkValueControl.cs`) resolving — these are served by the compatibility layer until Phase 4; `LinkValueControl.cs` also creates a `PackIcon` in code.
 - [ ] Verify: overlay toggles, profile bar interaction, and debug overlay switching all work; keyboard navigation through the nested layout is complete.
 
-## Continuous Integration
+## Continuous Verification (local — there is no CI on `ux-refresh`)
 
 - [ ] Each step above lands as an independent, green commit.
 - [ ] Each step removes **all** MaterialDesign references from its migrated screens — not just resource keys, but also toolkit elements (`PackIcon`, `Card`, `TransitioningContent`, `Snackbar`), attached properties (`HintAssist`, `TextFieldAssist`), local `BundledTheme` declarations, and merged theme dictionaries.
-- [ ] CI runs the full build + test suite + visual regression snapshots after every step.
-- [ ] Any failing check blocks the next step — no feature is migrated "and fixed later".
+- [ ] Before each step is committed, run the **local verification checklist** from Phase 1.5: full solution build + `dotnet test` + smoke-test the migrated screens + visual regression snapshots for them.
+- [ ] Any failing check blocks the next step — no feature is migrated "and fixed later". AppVeyor (`dev`/`release` only) is the first machine check after the migration merges.
 
 ## Rollback
 
@@ -94,4 +95,4 @@ The order is chosen so the risky, data-heavy, and structurally complex screens c
 - All 7 tabs + shell run on the custom UI with no MaterialDesign references (keys, controls, attached properties, local themes, dictionary merges) from migrated screens.
 - All flows (import, compare, edit, create, export, delete, tag, settings save, HUD overlay toggle) work identically to before.
 - Telemetry performance gate passed.
-- Visual regression suite green; keyboard/SR checks green.
+- Visual regression suite green (run locally per step); keyboard/SR checks green.

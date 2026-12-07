@@ -1,11 +1,11 @@
 # Phase 1: Branding & Foundation
 
 **Depends on:** — (start of migration)
-**Produces:** the design tokens, resource dictionaries, and compatibility layer that Phases 2–4 build on.
+**Produces:** a working local verification & test foundation, the design tokens, resource dictionaries, and compatibility layer that Phases 2–4 build on.
 
 ## Goal
 
-Establish the Race Element design system as a set of XAML resources — colors, typography, spacing, and base styles — plus a compatibility layer so the existing app keeps running while migration proceeds.
+Establish the Race Element design system as a set of XAML resources — colors, typography, spacing, and base styles — plus a compatibility layer so the existing app keeps running while migration proceeds. Before any of that: fix the local test foundation and define the per-step verification checklist (1.5) — AppVeyor only builds `dev`/`release`, so nothing on `ux-refresh` is machine-enforced and every step must be verified locally.
 
 ## Work Items
 
@@ -47,17 +47,29 @@ Create a dictionary that re-aliases **every MaterialDesign key the app still ref
   - Misc: `MaterialDesignLabel` (FuelCalculator XAML + LiveryDisplayer.xaml.cs), `MaterialDesignTreeView` (LiveryBrowser ×3, SetupBrowser), `MaterialDesignScrollViewer` (Info ×2), `MaterialDesignDarkBackground` (SetupEditor), `MaterialDesignMenuItem` (ContextMenuHelper.cs)
 - [ ] Each alias maps to the matching Race Element token/style (e.g. `MaterialDesignPaper` → `RaceBackground`, `MaterialDesignFont` → the new body font, `MaterialDesignHeadline*` → the new type scale).
 - [ ] C# lookups (`MainWindow.Instance.Resources[...]` / local `Resources[...]`) resolve against the same merged resources, so they keep working without code changes. Files performing lookups: `ContextMenuHelper.cs`, `LinkValueControl.cs`, `HudOptions.xaml.cs`, `LiveryDisplayer.xaml.cs`, `LiveryBrowser.xaml.cs`, `SetupBrowser.xaml.cs`, `Info.xaml.cs`, `SetupEditor.xaml.cs`, `AccServerListSettings.xaml.cs`.
-- [ ] Write a one-off audit script/CI check that fails the build if any `MaterialDesign` key is referenced without a compatibility alias.
+- [ ] Write a one-off audit script that fails if any `MaterialDesign` key is referenced without a compatibility alias — run it locally as part of the 1.5 per-step checklist (CI does not run on this branch).
 
 ### 1.4 Integration Point Wiring
 
 - [ ] Merge the new dictionaries into `App.xaml` and `MainWindow.xaml`, ordered so compatibility keys override the Material defaults.
 - [ ] Account for **all** theme declaration sites: `App.xaml` (keyed `materialTheme` dictionary + `BundledTheme`), `MainWindow.xaml`, and the 15 screen-local `BundledTheme` instances (`GamePicker` DeepOrange, `TitleBar` Yellow, 13 screens Cyan). The new dictionaries must be merged where each local theme currently lives so those screens keep theming correctly during migration.
+- [ ] **Dictionary merge inventory (audited):** MaterialDesign theme dictionaries are merged in **24 XAML files** — the 15 screens with a local `BundledTheme` (several merge extra copies: `MainWindow`/`GamePicker` merge 9 dictionaries each, `SetupComparer` adds TreeView+Menu, `HudOptions` adds TreeView, the Liveries dialogs add ListBox/Card, `FuelCalculator` adds Label+GroupBox), plus `App.xaml`, plus `MaterialDesignThemes.Overrides.xaml` (which itself merges `MaterialDesignTheme.Defaults.xaml`), plus **6 screens that merge dictionaries without declaring any `BundledTheme`** — `Info.xaml` (Defaults, Card), `FuelCalculator.xaml` (Label, GroupBox), `SetupEditor.xaml` (Defaults, Card), `LiveriesTab.xaml` (Defaults, Card), `LiveryDeleter.xaml` (Defaults, Card), `AfterImport.xaml` (Defaults, Card). Phase 3 must remove merges from **all 24 sites**, not only the `BundledTheme` screens.
 - [ ] Keep `BundledTheme` temporarily in place; it is removed per-screen during Phase 3 and the app-level ones in Phase 4.
 - [ ] Smoke test: launch the app, click through all 7 tabs **and the Setup/Liveries dialog windows** (the ones with local themes), verify no `KeyNotFoundException` and no visual regression vs. the current build.
 
+### 1.5 Local Verification & Test Foundation (do this first)
+
+AppVeyor only builds the `dev` and `release` branches and never runs tests — the `ux-refresh` migration branch has no CI, so **every migration step must be verified locally before it is committed**. Make that practical first:
+
+- [ ] Add `Race Element.Tests` to `Race Element.sln` — the project exists on disk but is **not part of the solution**, so solution-wide builds and `dotnet test` never touch it, even locally.
+- [ ] Retarget `Race Element.Tests` from `net9.0` to a TFM compatible with the app (`net11.0-windows`) before adding the `ProjectReference` Phase 2.10 needs — the app cannot be referenced from a `net9.0` test project.
+- [ ] Run the existing `DependencyVersionTests` locally (`dotnet test`) and get them green as the baseline.
+- [ ] Define the **per-step local verification checklist** every Phase 3 step must pass before commit: (1) `dotnet build` the full solution, (2) `dotnet test`, (3) launch the app and smoke-test the migrated screens/flows, (4) visual regression snapshots for the migrated screens (Phase 2.10 harness, run locally).
+- [ ] Record in the plan that AppVeyor stays `dev`/`release`-only — after the migration merges, those builds are the first machine check of the migrated code.
+
 ## Acceptance Criteria
 
+- `Race Element.Tests` is in the solution, retargeted, and running green locally; the per-step local verification checklist (1.5) is defined and used for every step.
 - All design tokens documented and available for Light and Dark.
 - The three core dictionaries (`Colors`, `Styles`, `ThemeManager`) plus the compatibility dictionary merged and building.
 - Every MaterialDesign key referenced anywhere in the repo has a compatibility alias (verified by the audit check).

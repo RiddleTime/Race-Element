@@ -1,6 +1,6 @@
 # Phase 2: Custom Component Development
 
-**Depends on:** Phase 1 (design tokens + resource dictionaries exist)
+**Depends on:** Phase 1 (design tokens + resource dictionaries + local verification foundation exist)
 **Produces:** the bespoke controls that Phase 3 swaps in, one component at a time.
 
 ## Goal
@@ -26,7 +26,7 @@ Build the custom controls and styles that define the Race Element look and feel.
 ### 2.2 Notification System
 
 - [ ] Implement a custom `RaceElementSnackbar` control with the same public API the code already calls: a message queue, `Enqueue(message)`, `Enqueue(message, action, actionDelegate)`, and `Clear()`.
-- [ ] **Expose a compatible `MessageQueue` property** on the control: `SetupBrowser.xaml.cs` accesses `MainWindow.Instance.snackbar.MessageQueue.Clear()/Enqueue(...)` directly, bypassing the `MainWindow` helpers. Either keep the property API-compatible or migrate those call sites to the helpers as part of Phase 3.5.
+- [ ] **Expose a compatible `MessageQueue` property** on the control: `SetupBrowser.xaml.cs` accesses `MainWindow.Instance.snackbar.MessageQueue.Clear()/Enqueue(...)` directly (2×), and `LiveryBrowser.xaml.cs` calls `MainWindow.Instance.snackbar.MessageQueue.Enqueue(...)` directly (1×, save-livery notification), bypassing the `MainWindow` helpers. Either keep the property API-compatible or migrate those call sites to the helpers as part of Phase 3.5/3.6.
 - [ ] Wire it to the existing `MainWindow.EnqueueSnackbarMessage` / `ClearSnackbar` helpers so no other call sites change.
 - [ ] Match the current placement (centered, `Panel.ZIndex="4"`, `Margin="70,0,0,0"` in `MainWindow.xaml`).
 
@@ -45,7 +45,7 @@ Build the custom controls and styles that define the Race Element look and feel.
 
 ### 2.5 Card & Surface
 
-- [ ] Build a custom `RaceElementCard` (or a `Card` style + container) to replace `materialDesign:Card` — **46 usages**: every tab root (`HudTab`, `TelemetryTab`, `ToolsTabs`, `SettingsTab`, `SetupsTab`, `LiveriesTab`), dialogs (`SetupImporter`, `SetupBrowser`, `LiveryTagger`, `LiveryTagCreator`, `DDSgenerator`, `RaceSessionBrowser`), and more.
+- [ ] Build a custom `RaceElementCard` (or a `Card` style + container) to replace `materialDesign:Card` — **23 elements (46 tag occurrences)**: every tab root (`HudTab`, `TelemetryTab`, `ToolsTabs`, `SettingsTab`, `SetupsTab`, `LiveriesTab`), dialogs (`SetupImporter`, `SetupBrowser`, `LiveryTagger`, `LiveryTagCreator`, `DDSgenerator`, `RaceSessionBrowser`, `LiveryDeleter`, `AfterImport`), `GamePicker`, `HudOptions`, and more (`Info` ×3, `LiveryDisplayer` ×3).
 - [ ] Match the current elevation/corner-radius treatment via tokens; keep it a lightweight `ContentControl` so layout behavior is identical.
 
 ### 2.6 Content Transitions
@@ -60,7 +60,7 @@ Build the custom controls and styles that define the Race Element look and feel.
 - [ ] Replace the toolkit attached properties with custom TextBox/PasswordBox styling or attached properties:
   - `HintAssist.Hint` — `Streaming.xaml` (×3), `FuelCalculator.xaml` (×3)
   - `TextFieldAssist.SuffixText` / `PrefixText` — `FuelCalculator.xaml` ("L"), `LiveryCreator.xaml` ("#")
-  - `TextFieldAssist.CharacterCounterVisibility` — `FuelCalculator.xaml` (×3), `LiveryCreator.xaml` (×1)
+  - `TextFieldAssist.CharacterCounterVisibility` — `FuelCalculator.xaml` (×4), `LiveryCreator.xaml` (×1)
 - [ ] Include a placeholder/hint behavior that works with `PasswordBox` and keeps current validation behavior unchanged.
 
 ### 2.8 Complex HUD Controls
@@ -78,14 +78,14 @@ Build the custom controls and styles that define the Race Element look and feel.
 
 - [ ] Establish a **visual regression** harness: snapshot every tab and key control (light + dark, where supported) and diff against a golden set.
 - [ ] Add unit tests for the new controls to `Race Element.Tests` (snackbar queue semantics, icon resolution, tab selection state, DataGrid virtualization behavior).
-- [ ] **Test project gap (audited):** `Race Element.Tests` currently contains only `DependencyVersionTests` and has **no `ProjectReference` to the WPF app** — add the reference (or extract the custom controls into a testable assembly) before UI control tests can compile; WPF control tests also need STA threads.
-- [ ] Wire the visual snapshots into CI so a regression fails the build.
+- [ ] **Test project gap (audited):** `Race Element.Tests` currently contains only `DependencyVersionTests`, is **not part of `Race Element.sln`**, targets `net9.0` (the app targets `net11.0-windows`), and has **no `ProjectReference` to the WPF app** — Phase 1.5 wires the solution/TFM first; then add the reference (or extract the custom controls into a testable assembly) so UI control tests can compile. WPF control tests also need STA threads.
+- [ ] Wire the visual snapshots into the **per-step local verification checklist** (Phase 1.5) — there is no CI on `ux-refresh`, so a regression must block the commit, not just be noticed later.
 
 ## Acceptance Criteria
 
 - Every custom control exists, is unit-tested, and is visually snapshotted.
-- The `RaceElementSnackbar` is API-compatible with the existing `MainWindow` helpers **and** the direct `MessageQueue` access in `SetupBrowser.xaml.cs`.
+- The `RaceElementSnackbar` is API-compatible with the existing `MainWindow` helpers **and** the direct `MessageQueue` access in `SetupBrowser.xaml.cs` / `LiveryBrowser.xaml.cs`.
 - The custom transition container reproduces all four audited effects (or the drop decision is recorded).
 - The custom `DataGrid` meets the virtualization and performance bar, including code-built columns.
 - All controls pass the accessibility checklist.
-- The visual regression suite runs green on CI.
+- The visual regression suite runs green locally on every step (no CI on `ux-refresh`).
