@@ -24,17 +24,17 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         _grid = new Grid()
         {
             Width = ControlConstants.ControlWidth,
-            Height = 66, // RgbInputPanel matches this, see RgbInputPanel.CreateBox
-            Margin = new Thickness(0, 1, 7, 1),
+            Height = 3 * RgbInputPanel.RowHeight, // one row per color channel
+            Margin = new Thickness(0, 0, 7, 0),
             Background = new SolidColorBrush(Color.FromArgb(140, 2, 2, 2)),
             Cursor = Cursors.Hand,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
         // add columns for the color picker and RGB inputs
-        // inputs take what they need, color picker takes all remaining space
-        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = GridLength.Auto });
-        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
+        // same proportions as the slider controls
+        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(2, GridUnitType.Star) });
+        _grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(10, GridUnitType.Star) });
 
         ColorPicker colorPicker = new()
         {
@@ -59,6 +59,10 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
             colorPicker.Color = Color.FromArgb(colorPicker.Color.A, r, g, b);
             SaveColor();
         };
+
+        // show the RGB inputs only while hovering the control
+        _grid.MouseEnter += (s, e) => rgbInput.ShowInputs();
+        _grid.MouseLeave += (s, e) => rgbInput.ShowLabels();
 
         // when a color is picked, save it and update the RGB inputs
         // changes are detected on mouse release or on key release for keyboard control of the hue slider
@@ -141,16 +145,23 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
     }
 
     /// <summary>
-    /// Three text boxes with validation for the red, green and blue channel values. Raises the <see cref="RgbEntered"/> event when the user commits valid values.
+    /// Three text boxes with validation for the red, green and blue channel values. Shown as labels until hovered.<br/>
+    /// Raises the <see cref="RgbEntered"/> event when the user commits valid values.
     /// </summary>
     private sealed class RgbInputPanel : StackPanel
     {
+        public const int RowHeight = 24;
+
+        private readonly Label _redLabel;
+        private readonly Label _greenLabel;
+        private readonly Label _blueLabel;
+
         private readonly TextBox _redBox;
         private readonly TextBox _greenBox;
         private readonly TextBox _blueBox;
 
         /// <summary>
-        /// Last valid RGB values. The text boxes are restored to these on invalid input.
+        /// Last valid RGB values. The labels and text boxes are restored to these on invalid input.
         /// </summary>
         private (byte R, byte G, byte B) _current;
 
@@ -162,26 +173,13 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         public RgbInputPanel()
         {
             Orientation = Orientation.Vertical;
-            Margin = new Thickness(5, 0, 7, 0);
             VerticalAlignment = VerticalAlignment.Center;
 
-            _redBox = CreateBox("Red");
-            _greenBox = CreateBox("Green");
-            _blueBox = CreateBox("Blue");
-            TextBox[] boxes = [_redBox, _greenBox, _blueBox];
+            Children.Add(CreateRow("R", "Red", out _redLabel, out _redBox));
+            Children.Add(CreateRow("G", "Green", out _greenLabel, out _greenBox));
+            Children.Add(CreateRow("B", "Blue", out _blueLabel, out _blueBox));
 
-            string[] labels = ["R", "G", "B"];
-            for (int i = 0; i < boxes.Length; i++)
-            {
-                DockPanel row = new() { Margin = new Thickness(0, 1, 0, 1) };
-                TextBlock label = new() { Text = labels[i], Width = 12, FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
-                DockPanel.SetDock(label, Dock.Left);
-                row.Children.Add(label);
-                row.Children.Add(boxes[i]);
-                Children.Add(row);
-            }
-
-            foreach (TextBox box in boxes)
+            foreach (TextBox box in (TextBox[])[_redBox, _greenBox, _blueBox])
             {
                 // pasting does not raise PreviewTextInput, so it is validated here
                 DataObject.AddPastingHandler(box, (s, e) =>
@@ -190,7 +188,7 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
                     PasteChannel(box, e.DataObject.GetData(DataFormats.UnicodeText) as string);
                 });
 
-                // read box values only on lost focus or the enter key to avoid reading half-typed values
+                // read box values only on mouse leave, lost focus or the enter key to avoid reading half-typed values
                 box.LostFocus += (s, e) => ApplyBoxes();
                 box.KeyDown += (s, e) =>
                 {
@@ -212,10 +210,41 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         }
 
         /// <summary>
-        /// Renders the RGB values of <see cref="_current"/> inside the text boxes.
+        /// Swaps labels for text boxes.
+        /// </summary>
+        public void ShowInputs()
+        {
+            SetInputsVisible(true);
+            ShowCurrent();
+        }
+
+        /// <summary>
+        /// Swaps text boxes for labels and commits the entered values.
+        /// </summary>
+        public void ShowLabels()
+        {
+            SetInputsVisible(false);
+            ApplyBoxes();
+        }
+
+        /// <summary>
+        /// Sets the visibility of text boxes and labels based on <paramref name="visible"/>.
+        /// </summary>
+        private void SetInputsVisible(bool visible)
+        {
+            _redLabel.Visibility = _greenLabel.Visibility = _blueLabel.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
+            _redBox.Visibility = _greenBox.Visibility = _blueBox.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>
+        /// Renders the RGB values of <see cref="_current"/> inside the labels and text boxes.
         /// </summary>
         private void ShowCurrent()
         {
+            _redLabel.Content = _current.R;
+            _greenLabel.Content = _current.G;
+            _blueLabel.Content = _current.B;
+
             _redBox.Text = _current.R.ToString();
             _greenBox.Text = _current.G.ToString();
             _blueBox.Text = _current.B.ToString();
@@ -257,24 +286,64 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         }
 
         /// <summary>
-        /// Creates a centered text box for a single color channel with digit-only typing and select-all on focus.
+        /// Creates a row of a single color channel. The label and text box share the same space with only one being visible at a time.
         /// </summary>
-        /// <remarks>
-        /// The box height and the 1px top and bottom row margin set in the <see cref="RgbInputPanel"/> constructor should fit<br/>
-        /// within the grid height of <see cref="ColorValueControl"/>.
-        /// </remarks>
+        /// <param name="channel">Letter shown in front of the value (e.g. R).</param>
+        /// <param name="toolTip">Tooltip text shown on the text box (e.g. the channel name).</param>
+        /// <param name="label">The created label of the value.</param>
+        /// <param name="box">The created text box of the value.</param>
+        private static DockPanel CreateRow(string channel, string toolTip, out Label label, out TextBox box)
+        {
+            DockPanel row = new() { Height = RowHeight };
+
+            TextBlock letter = new()
+            {
+                Text = channel,
+                Width = 12,
+                Margin = new Thickness(7, 0, 0, 0),
+                FontSize = 11,
+                FontWeight = FontWeights.Bold,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            DockPanel.SetDock(letter, Dock.Left);
+            row.Children.Add(letter);
+
+            label = CreateLabel();
+            box = CreateBox(toolTip);
+            Grid valueSpaceGrid = new();
+            valueSpaceGrid.Children.Add(label);
+            valueSpaceGrid.Children.Add(box);
+            row.Children.Add(valueSpaceGrid);
+
+            return row;
+        }
+
+        /// <summary>
+        /// Creates a right aligned label for a single color channel.
+        /// </summary>
+        private static Label CreateLabel()
+        {
+            return new Label()
+            {
+                FontWeight = FontWeights.Bold,
+                FontSize = 13,
+                HorizontalContentAlignment = HorizontalAlignment.Right,
+            };
+        }
+
+        /// <summary>
+        /// Creates a hidden text box for a single color channel with digit-only typing and select-all on focus.
+        /// </summary>
         /// <param name="toolTip">Tooltip text shown on the box (e.g. the channel name).</param>
         private static TextBox CreateBox(string toolTip)
         {
             TextBox box = new()
             {
-                Width = 36,
+                Visibility = Visibility.Collapsed,
                 MaxLength = 3,
-                Height = 20, // 3 rows × (20 box + 1px margin top + 1px margin bottom) = 66
-                FontSize = 11,
-                Padding = new Thickness(0),
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center,
+                TextAlignment = TextAlignment.Right,
+                ContextMenu = null,
+                Background = Brushes.Black,
                 ToolTip = toolTip,
             };
             TextFieldAssist.SetCharacterCounterVisibility(box, Visibility.Collapsed);
