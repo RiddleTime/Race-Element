@@ -6,6 +6,9 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
+        {"2.9.1.0", "HUDs"+
+                    "\nPitwall section now also updates hud preview when changing settings."
+                    },
         {"2.9.0.2", "Race Element"+
                     "\n- Fix Shutdown and HUD saving problems."
                     },
