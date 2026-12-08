@@ -15,6 +15,9 @@ namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
 /// captured samples are converted to mono on the WASAPI capture thread and handed over
 /// through a single-producer single-consumer ring buffer. Only <see cref="Levels"/> is
 /// synchronized with the render thread, by swapping the published array reference.
+/// The loopback capture is strictly passive: NAudio opens the default render device in
+/// shared mode as a read-only capture client and never changes the device volume, the
+/// mix format or any session state.
 /// </remarks>
 internal sealed class SpectrumAnalyzer
 {
