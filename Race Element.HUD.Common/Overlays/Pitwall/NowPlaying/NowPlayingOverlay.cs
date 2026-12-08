@@ -9,15 +9,15 @@ using System.Drawing.Drawing2D;
 namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 [Overlay(
-    Name = "Audio Spectrum",
+    Name = "Now Playing",
     Description = "Visualizes the frequency bands of the audio playing on your main output device and shows the currently playing track.",
     OverlayType = OverlayType.Pitwall,
     OverlayCategory = OverlayCategory.All,
     Authors = ["Reinier Klarenberg"]
 )]
-internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstractOverlay(rectangle, "Audio Spectrum")
+internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOverlay(rectangle, "Now Playing")
 {
-    private readonly AudioSpectrumConfiguration _config = new();
+    private readonly NowPlayingConfiguration _config = new();
 
     // layout in device pixels; this HUD does not rescale, so there is no design-unit conversion
     private const int Padding = 2;
@@ -72,9 +72,9 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         _textFont = _config.Font.FontFamily switch
         {
-            AudioSpectrumConfiguration.FontFamilyConfig.Conthrax => FontUtil.FontConthrax(_config.Font.Size),
-            AudioSpectrumConfiguration.FontFamilyConfig.Orbitron => FontUtil.FontOrbitron(_config.Font.Size),
-            AudioSpectrumConfiguration.FontFamilyConfig.Roboto => FontUtil.FontRoboto(_config.Font.Size),
+            NowPlayingConfiguration.FontFamilyConfig.Conthrax => FontUtil.FontConthrax(_config.Font.Size),
+            NowPlayingConfiguration.FontFamilyConfig.Orbitron => FontUtil.FontOrbitron(_config.Font.Size),
+            NowPlayingConfiguration.FontFamilyConfig.Roboto => FontUtil.FontRoboto(_config.Font.Size),
             _ => FontUtil.FontSegoeMono(_config.Font.Size),
         };
         _textRowHeight = _textFont.Height;
@@ -193,8 +193,8 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     public sealed override bool ShouldRender() =>
         _config.Visibility.Visibility switch
         {
-            AudioSpectrumConfiguration.VisibilityOption.Always => true,
-            AudioSpectrumConfiguration.VisibilityOption.AlwaysWhenGameRuns => GameManager.IsGameRunning,
+            NowPlayingConfiguration.VisibilityOption.Always => true,
+            NowPlayingConfiguration.VisibilityOption.AlwaysWhenGameRuns => GameManager.IsGameRunning,
             _ => base.ShouldRender(),
         };
 

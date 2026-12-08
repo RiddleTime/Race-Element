@@ -153,7 +153,7 @@ internal sealed class SpectrumAnalyzer
             if (!_loggedStartFailure)
             {
                 _loggedStartFailure = true;
-                LogWriter.WriteToLog($"Audio Spectrum: loopback capture unavailable, retrying every {RestartCooldownMillis / 1000} second(s). {ex.Message}");
+                LogWriter.WriteToLog($"Now Playing: loopback capture unavailable, retrying every {RestartCooldownMillis / 1000} second(s). {ex.Message}");
             }
         }
     }
@@ -174,7 +174,7 @@ internal sealed class SpectrumAnalyzer
     {
         _recorderStopped = true;
         if (e.Exception != null)
-            LogWriter.WriteToLog($"Audio Spectrum: capture stopped. {e.Exception.Message}");
+            LogWriter.WriteToLog($"Now Playing: capture stopped. {e.Exception.Message}");
     }
 
     private void ConfigureFormat(WaveFormat format)

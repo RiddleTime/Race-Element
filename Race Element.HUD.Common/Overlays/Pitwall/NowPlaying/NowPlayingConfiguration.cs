@@ -4,9 +4,9 @@ using System.Drawing;
 namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 /// <summary>
-/// Configuration for the <see cref="AudioSpectrumOverlay"/>.
+/// Configuration for the <see cref="NowPlayingOverlay"/>.
 /// </summary>
-internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
+internal sealed class NowPlayingConfiguration : OverlayConfiguration
 {
     /// <summary>
     /// Controls when the HUD is shown.
@@ -31,14 +31,14 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         Roboto,
     }
 
-    public AudioSpectrumConfiguration()
+    public NowPlayingConfiguration()
     {
         // This HUD lays out in device pixels and prepares its cached bitmaps at the
         // exact window size, so generic rescaling is disabled on purpose.
         GenericConfiguration.AllowRescale = false;
     }
 
-    [ConfigGrouping("Visibility", "Adjust when the Audio Spectrum HUD is shown.")]
+    [ConfigGrouping("Visibility", "Adjust when the Now Playing HUD is shown.")]
     public VisibilityGrouping Visibility { get; init; } = new();
     public sealed class VisibilityGrouping
     {

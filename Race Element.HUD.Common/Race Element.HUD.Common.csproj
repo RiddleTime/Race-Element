@@ -27,7 +27,7 @@
 
     <!--
         Generate WinRT projections for the SMTC (now playing) APIs from the installed
-        Windows SDK, scoped to only the namespaces the Audio Spectrum HUD needs. This
+        Windows SDK, scoped to only the namespaces the Now Playing HUD needs. This
         keeps the WinRT runtime dependency at ~0.6 MB (WinRT.Runtime.dll) instead of
         pulling in the full Microsoft.Windows.SDK.NET projection (~26 MB).
     -->
