@@ -11,7 +11,7 @@ namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 [Overlay(
     Name = "Now Playing",
     Description = "Visualizes the frequency bands of the audio playing on your main output device and shows the currently playing track.",
-    OverlayType = OverlayType.Pitwall,
+    OverlayType = OverlayType.Drive,
     OverlayCategory = OverlayCategory.All,
     Authors = ["Reinier Klarenberg"]
 )]
