@@ -1,4 +1,5 @@
 using RaceElement.HUD.Overlay.Configuration;
+using System.Drawing;
 
 namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
 
@@ -95,5 +96,39 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
 
         [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
         public bool ScrollText { get; init; } = true;
+    }
+
+    [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]
+    public BackgroundGrouping Background { get; init; } = new();
+    public sealed class BackgroundGrouping
+    {
+        [ToolTip("Shows the dark rounded panel behind the spectrum and the track text.\nWhen disabled only the bars and the text are drawn.")]
+        public bool ShowBackground { get; init; } = true;
+
+        [ToolTip("Top color of the background panel gradient.")]
+        public Color BackgroundColorTop { get; init; } = Color.FromArgb(210, 12, 12, 12);
+
+        [ToolTip("Bottom color of the background panel gradient.")]
+        public Color BackgroundColorBottom { get; init; } = Color.FromArgb(150, 26, 26, 26);
+
+        [ToolTip("Color of the thin accent line at the bottom of the panel.\nOnly drawn while the background is shown.")]
+        public Color AccentColor { get; init; } = Color.FromArgb(40, 255, 70, 45);
+    }
+
+    [ConfigGrouping("Colors", "Adjust the colors of the spectrum bars and the track text.")]
+    public ColorGrouping Colors { get; init; } = new();
+    public sealed class ColorGrouping
+    {
+        [ToolTip("Color at the baseline (bottom) of the spectrum bars.\nQuiet bars mostly show this color. Use a cool color\nfor a hot/cold look.")]
+        public Color BarColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+
+        [ToolTip("Color in the middle of the spectrum bars.\nSet it to build a smooth hot/cold ramp between the\nbaseline and the peak colors.")]
+        public Color BarColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Color at the peak (top) of the spectrum bars.\nOnly tall bars reach this color. Use a hot color\nfor a hot/cold look.")]
+        public Color BarColorTop { get; init; } = Color.FromArgb(255, 255, 196, 76);
+
+        [ToolTip("Color of the currently playing track text.")]
+        public Color TextColor { get; init; } = Color.FromArgb(235, 235, 235);
     }
 }

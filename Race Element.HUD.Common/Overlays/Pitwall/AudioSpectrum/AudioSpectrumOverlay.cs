@@ -29,7 +29,6 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private const float RepeatGap = 24f;
     private const string ArtistSongSeparator = "  -  ";
     private const string SongAlbumSeparator = "  |  ";
-    private static readonly Color TextColor = Color.FromArgb(235, 235, 235);
 
     private CachedBitmap? _cachedBackground;
     private CachedBitmap? _barSprite;
@@ -124,6 +123,9 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
     private void BuildBackground()
     {
+        if (!_config.Background.ShowBackground)
+            return;
+
         int width = Width;
         int height = Height;
         int rounding = 5;
@@ -131,10 +133,10 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         _cachedBackground = new CachedBitmap(width, height, g =>
         {
             Rectangle panel = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(panel, Color.FromArgb(210, 12, 12, 12), Color.FromArgb(150, 26, 26, 26), LinearGradientMode.Vertical);
+            using LinearGradientBrush brush = new(panel, _config.Background.BackgroundColorTop, _config.Background.BackgroundColorBottom, LinearGradientMode.Vertical);
             g.FillRoundedRectangle(brush, panel, rounding);
 
-            using Pen accent = new(Color.FromArgb(40, 255, 70, 45));
+            using Pen accent = new(_config.Background.AccentColor);
             g.DrawLine(accent, rounding, height - 1, width - rounding, height - 1);
         });
     }
@@ -149,7 +151,17 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         _barSprite = new CachedBitmap(width, height, g =>
         {
             Rectangle sprite = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(sprite, Color.FromArgb(255, 255, 196, 76), Color.FromArgb(255, 208, 66, 38), LinearGradientMode.Vertical);
+            using LinearGradientBrush brush = new(sprite, _config.Colors.BarColorTop, _config.Colors.BarColorBottom, LinearGradientMode.Vertical)
+            {
+                // Three stops so a hot/cold ramp can be built: peak color at the top,
+                // baseline color at the bottom and the middle color at 50%. With the
+                // default colors this still renders as the original two color blend.
+                InterpolationColors = new ColorBlend
+                {
+                    Colors = [_config.Colors.BarColorTop, _config.Colors.BarColorMiddle, _config.Colors.BarColorBottom],
+                    Positions = [0f, 0.5f, 1f],
+                },
+            };
             g.FillRectangle(brush, sprite);
         });
     }
@@ -307,7 +319,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
-            using SolidBrush brush = new(TextColor);
+            using SolidBrush brush = new(_config.Colors.TextColor);
             g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 
