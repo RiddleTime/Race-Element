@@ -107,8 +107,8 @@ internal sealed class DsxConfiguration : OverlayConfiguration
         [ToolTip("Sets the light bar to the Color below while connected to DSX.\nWhen set to Off, the light bar is left to your DSX settings.")]
         public bool OverrideColor { get; init; } = true;
 
-        [ToolTip("The color the light bar shows while connected to DSX.")]
-        public Color Color { get; init; } = Color.FromArgb(255, 255, 69, 0);
+        [ToolTip("The color the light bar shows whilst connected to DSX.")]
+        public Color ConnectedColor { get; init; } = Color.FromArgb(255, 255, 69, 0);
 
         [ToolTip("Blinks the light bar according to the options below when connected to DSX.\nIf Override Color is set to Off, the light bar then returns to your DSX settings.")]
         public bool BlinkOnConnect { get; init; }
