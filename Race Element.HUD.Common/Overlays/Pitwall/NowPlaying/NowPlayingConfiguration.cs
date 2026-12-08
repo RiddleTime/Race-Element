@@ -63,11 +63,11 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public TextGrouping Text { get; init; } = new();
     public sealed class TextGrouping
     {
-        [ToolTip("Shows the artist and title of the track playing on your main output device.\nNothing is shown when no media is playing.")]
+        [ToolTip("Shows the artist and title of the track playing on your main output device.\nNothing is shown when no media is playing.\nWhen disabled, the space it would take is given back to the spectrum bars.")]
         public bool ShowText { get; init; } = true;
 
         [ToolTip("Appends the album title to the track text, separated by a |.")]
-        public bool ShowAlbum { get; init; } = false;
+        public bool ShowAlbum { get; init; } = true;
 
         [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
         public bool ScrollText { get; init; } = true;

@@ -79,12 +79,17 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         };
         _textRowHeight = _textFont.Height;
 
+        // The text row and its gap are only reserved while the text is shown; when it
+        // is disabled those pixels are handed back to the bar area instead of staying
+        // as dead space.
+        int textReservedHeight = _config.Text.ShowText ? TextGap + _textRowHeight : 0;
+
         // Enforce minimum sizes so all bands fit with at least MinBarWidth pixels and
         // a minimal bar area remains below the padding and the text row.
         Width = Math.Max(_config.Layout.Width, Padding * 2 + bandCount * (MinBarWidth + BarGap));
-        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + TextGap + _textRowHeight);
+        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + textReservedHeight);
 
-        _barAreaHeight = Height - Padding * 2 - TextGap - _textRowHeight;
+        _barAreaHeight = Height - Padding * 2 - textReservedHeight;
 
         // Spread the bands evenly across the full available width: slot boundaries are
         // integer-rounded so leftover pixels are distributed over the slots instead of
