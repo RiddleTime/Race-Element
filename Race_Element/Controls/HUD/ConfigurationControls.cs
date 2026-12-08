@@ -121,11 +121,9 @@ internal class ConfigurationControls
 
         OverlaySettings.SaveOverlaySettings(overlayName, settings);
 
-        // update preview image
-        if (HudOptions.Instance.listOverlays.SelectedIndex >= 0)
+        // update preview image (also refreshes when an overlay is selected in the Pitwall tab)
+        if (HudOptions.Instance.listOverlays.SelectedIndex >= 0 || HudOptions.Instance.listDebugOverlays.SelectedIndex >= 0)
         {
-
-
             PreviewCache.GeneratePreview(overlayName);
             PreviewCache._cachedPreviews.TryGetValue(overlayName, out CachedPreview preview);
             if (preview != null)
