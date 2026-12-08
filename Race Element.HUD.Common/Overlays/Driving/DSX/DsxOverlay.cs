@@ -80,7 +80,7 @@ internal sealed class DsxOverlay : CommonAbstractOverlay
 
         if (_config.LightBar.OverrideColor)
         {
-            Send(CreateLightBarPacket(_config.LightBar.Color));
+            Send(CreateLightBarPacket(_config.LightBar.ConnectedColor));
             ServerResponse? lightingResponse = Receive();
             HandleResponse(lightingResponse);
         }
