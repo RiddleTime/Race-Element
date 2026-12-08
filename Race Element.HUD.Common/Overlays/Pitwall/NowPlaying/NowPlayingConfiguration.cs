@@ -51,12 +51,12 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public sealed class LayoutGrouping
     {
         [ToolTip("Width of the HUD window in pixels.\nThe spectrum bars are spread evenly across this width.")]
-        [IntRange(60, 3840, 4)]
-        public int Width { get; init; } = 300;
+        [IntRange(60, 3840, 10)]
+        public int Width { get; init; } = 260;
 
         [ToolTip("Height of the HUD window in pixels.")]
-        [IntRange(40, 2160, 4)]
-        public int Height { get; init; } = 140;
+        [IntRange(40, 2160, 10)]
+        public int Height { get; init; } = 100;
     }
 
     [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]
@@ -84,7 +84,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public FontFamilyConfig FontFamily { get; init; } = FontFamilyConfig.SegoeMono;
 
         [ToolTip("Font size of the track text.")]
-        [IntRange(5, 32, 1)]
+        [IntRange(5, 64, 1)]
         public int Size { get; init; } = 14;
     }
 
@@ -97,7 +97,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int BandCount { get; init; } = 20;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
-        [IntRange(10, 120, 5)]
+        [IntRange(10, 100, 5)]
         public int RefreshRate { get; init; } = 60;
     }
 
@@ -118,7 +118,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public Color AccentColor { get; init; } = Color.FromArgb(40, 255, 70, 45);
     }
 
-    [ConfigGrouping("Colors", "Adjust the colors of the spectrum bars and the track text.")]
+    [ConfigGrouping("Bar Colors", "Adjust the colors of the spectrum bars and the track text.")]
     public ColorGrouping Colors { get; init; } = new();
     public sealed class ColorGrouping
     {
