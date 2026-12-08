@@ -295,7 +295,6 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
         private static DockPanel CreateRow(string channel, string toolTip, out Label label, out TextBox box)
         {
             DockPanel row = new() { Height = RowHeight };
-
             TextBlock letter = new()
             {
                 Text = channel,
@@ -346,6 +345,7 @@ internal sealed class ColorValueControl : IValueControl<System.Drawing.Color>
                 Background = Brushes.Black,
                 ToolTip = toolTip,
             };
+            ToolTipService.SetInitialShowDelay(box, 0);
             TextFieldAssist.SetCharacterCounterVisibility(box, Visibility.Collapsed);
 
             // block non-digit typing
