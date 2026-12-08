@@ -56,10 +56,6 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         [ToolTip("Height of the HUD window in pixels.")]
         [IntRange(40, 2160, 4)]
         public int Height { get; init; } = 96;
-
-        [ToolTip("Padding around the spectrum and the track text, in pixels.")]
-        [IntRange(0, 64, 1)]
-        public int Padding { get; init; } = 8;
     }
 
     [ConfigGrouping("Font", "Adjust the font used for the track text.")]
