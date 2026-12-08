@@ -92,8 +92,8 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public SpectrumGrouping Spectrum { get; init; } = new();
     public sealed class SpectrumGrouping
     {
-        [ToolTip("Number of frequency bands shown by the visualizer.")]
-        [IntRange(5, 40, 1)]
+        [ToolTip("Number of frequency bands shown by the visualizer.\nMore bands increase CPU cost.")]
+        [IntRange(5, 120, 1)]
         public int BandCount { get; init; } = 20;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
