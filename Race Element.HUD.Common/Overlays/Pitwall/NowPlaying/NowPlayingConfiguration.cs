@@ -51,11 +51,11 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public sealed class LayoutGrouping
     {
         [ToolTip("Width of the HUD window in pixels.\nThe spectrum bars are spread evenly across this width.")]
-        [IntRange(60, 3840, 10)]
+        [IntRange(60, 1280, 10)]
         public int Width { get; init; } = 260;
 
         [ToolTip("Height of the HUD window in pixels.")]
-        [IntRange(40, 2160, 10)]
+        [IntRange(40, 720, 10)]
         public int Height { get; init; } = 100;
     }
 
@@ -64,8 +64,8 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public sealed class SpectrumGrouping
     {
         [ToolTip("Number of frequency bands shown by the visualizer.\nMore bands increase CPU cost.")]
-        [IntRange(5, 120, 1)]
-        public int BandCount { get; init; } = 12;
+        [IntRange(6, 120, 2)]
+        public int BandCount { get; init; } = 30;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
         [IntRange(10, 200, 2)]
