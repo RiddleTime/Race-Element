@@ -1,4 +1,4 @@
-namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 /// <summary>
 /// Immutable snapshot of the track that is currently playing.

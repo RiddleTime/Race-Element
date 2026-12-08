@@ -1,7 +1,7 @@
 using System.Threading;
 using Windows.Media.Control;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 /// <summary>
 /// Polls the Windows System Media Transport Controls for the track that is currently

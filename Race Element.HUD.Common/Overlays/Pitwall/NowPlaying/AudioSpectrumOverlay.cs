@@ -6,7 +6,7 @@ using RaceElement.HUD.Overlay.Util;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 [Overlay(
     Name = "Audio Spectrum",

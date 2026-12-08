@@ -1,7 +1,7 @@
 using RaceElement.HUD.Overlay.Configuration;
 using System.Drawing;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 /// <summary>
 /// Configuration for the <see cref="AudioSpectrumOverlay"/>.

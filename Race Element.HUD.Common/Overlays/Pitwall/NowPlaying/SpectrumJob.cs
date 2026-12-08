@@ -1,6 +1,6 @@
 using RaceElement.Core.Jobs.Loop;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.AudioSpectrum;
+namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
 
 /// <summary>
 /// Worker job that drives the <see cref="SpectrumAnalyzer"/> at the configured refresh rate.
