@@ -59,6 +59,19 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int Height { get; init; } = 100;
     }
 
+    [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
+    public SpectrumGrouping Spectrum { get; init; } = new();
+    public sealed class SpectrumGrouping
+    {
+        [ToolTip("Number of frequency bands shown by the visualizer.\nMore bands increase CPU cost.")]
+        [IntRange(5, 120, 1)]
+        public int BandCount { get; init; } = 12;
+
+        [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
+        [IntRange(10, 200, 2)]
+        public int RefreshRate { get; init; } = 40;
+    }
+
     [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]
     public TextGrouping Text { get; init; } = new();
     public sealed class TextGrouping
@@ -86,19 +99,6 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         [ToolTip("Font size of the track text.")]
         [IntRange(5, 64, 1)]
         public int Size { get; init; } = 14;
-    }
-
-    [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
-    public SpectrumGrouping Spectrum { get; init; } = new();
-    public sealed class SpectrumGrouping
-    {
-        [ToolTip("Number of frequency bands shown by the visualizer.\nMore bands increase CPU cost.")]
-        [IntRange(5, 120, 1)]
-        public int BandCount { get; init; } = 20;
-
-        [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
-        [IntRange(10, 200, 2)]
-        public int RefreshRate { get; init; } = 40;
     }
 
     [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]
