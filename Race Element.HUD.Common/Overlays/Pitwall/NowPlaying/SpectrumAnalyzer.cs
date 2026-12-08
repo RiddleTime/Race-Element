@@ -28,6 +28,12 @@ internal sealed class SpectrumAnalyzer
     private const int CaptureBufferMilliseconds = 30;
     private const long RestartCooldownMillis = 2000;
 
+    // The spectrum is only recomputed once at least this many new samples have
+    // accumulated in the window. Below the threshold the previous spectrum is
+    // reused while the smoothing keeps the bars moving, which cuts the transform
+    // cost roughly in half at high tick rates without a visible difference.
+    private const int FftThrottleSamples = FftSize / 2;
+
     private const float MinFrequency = 30f;
     private const float MaxFrequency = 20000f;
     private const float DbFloor = -80f;
@@ -63,12 +69,18 @@ internal sealed class SpectrumAnalyzer
     private readonly float[] _fftInput = new float[FftSize];
     private readonly Complex[] _spectrum = new Complex[FftSize / 2 + 1];
     private int _windowPos;
+    private int _samplesSinceFft;
     private float[] _targets;
     private float[] _smoothed;
     private int[] _bandStartBin;
     private int[] _bandEndBin;
     private bool _hasNewSamples;
 
+    // Publication ping-pongs between two preallocated buffers so publishing never
+    // allocates. _swap is owned by the thread calling Process.
+    private readonly float[] _bufferA;
+    private readonly float[] _bufferB;
+    private bool _swap;
     private float[] _published;
 
     /// <summary>
@@ -82,14 +94,17 @@ internal sealed class SpectrumAnalyzer
         _tickSeconds = (float)tickSeconds;
         _targets = new float[bandCount];
         _smoothed = new float[bandCount];
-        _published = new float[bandCount];
+        _bufferA = new float[bandCount];
+        _bufferB = new float[bandCount];
+        _published = _bufferA;
         _bandStartBin = new int[bandCount];
         _bandEndBin = new int[bandCount];
     }
 
     /// <summary>
-    /// The latest published band levels, each in the 0..1 range. The returned array is a
-    /// snapshot that is never mutated after publication.
+    /// The latest published band levels, each in the 0..1 range. The array is fully
+    /// written before publication and is not touched again until two ticks later, so
+    /// a reader always observes a consistent snapshot without any allocation.
     /// </summary>
     public float[] Levels => Volatile.Read(ref _published);
 
@@ -102,10 +117,19 @@ internal sealed class SpectrumAnalyzer
         EnsureRecorder();
         CollectSamples();
 
-        if (_hasNewSamples)
-            Analyze();
-        else
+        if (!_hasNewSamples)
+        {
+            // Nothing was captured at all; let the bands decay to silence.
             Array.Clear(_targets, 0, _bandCount);
+        }
+        else if (_samplesSinceFft >= FftThrottleSamples)
+        {
+            // Enough new audio has arrived to justify another transform; below the
+            // threshold the previous spectrum is reused while the smoothing keeps
+            // the bars moving.
+            Analyze();
+            _samplesSinceFft = 0;
+        }
 
         Smooth();
         Publish();
@@ -213,6 +237,7 @@ internal sealed class SpectrumAnalyzer
         _writePos = 0;
         _readPos = 0;
         _windowPos = 0;
+        _samplesSinceFft = 0;
         Array.Clear(_window, 0, FftSize);
         Array.Clear(_targets, 0, _bandCount);
         Array.Clear(_smoothed, 0, _bandCount);
@@ -343,6 +368,7 @@ internal sealed class SpectrumAnalyzer
         int count = (int)Math.Min(available, FftSize);
         CopyRingToWindow(_readPos, count);
         _readPos += count;
+        _samplesSinceFft += count;
         _hasNewSamples = true;
     }
 
@@ -408,8 +434,13 @@ internal sealed class SpectrumAnalyzer
 
     private void Publish()
     {
-        float[] published = new float[_bandCount];
-        Array.Copy(_smoothed, published, _bandCount);
-        Volatile.Write(ref _published, published);
+        // Ping-pong between the two buffers: fill the one that is not published
+        // right now, then swap. The render thread therefore always reads a fully
+        // written array, and the buffer it holds is not reused until two ticks
+        // later, so publishing allocates nothing.
+        float[] target = _swap ? _bufferA : _bufferB;
+        Array.Copy(_smoothed, target, _bandCount);
+        Volatile.Write(ref _published, target);
+        _swap = !_swap;
     }
 }
