@@ -44,9 +44,9 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     private long _scrollStartTimestamp;
     private int _textRowHeight;
     private int _barAreaHeight;
-    private int _barPitch;
-    private int _barWidth;
-    private int _barsLeft;
+    private int[] _barX = [];
+    private int[] _barWidths = [];
+    private int _maxBarWidth;
     private NowPlayingInfo? _previewInfo;
 
     public sealed override void SetupPreviewData()
@@ -85,16 +85,24 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
         Width = Math.Max(_config.Layout.Width, Padding * 2 + bandCount * (MinBarWidth + BarGap));
         Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + TextGap + _textRowHeight);
 
-        // Spread the bands evenly over the window width, centred on the visual width
-        // of the bars (no trailing gap). Bar and sprite dimensions are whole pixels,
-        // so every blit below maps source pixels to destination pixels one-to-one.
         _barAreaHeight = Height - Padding * 2 - TextGap - _textRowHeight;
 
+        // Spread the bands evenly across the full available width: slot boundaries are
+        // integer-rounded so leftover pixels are distributed over the slots instead of
+        // being left as dead side margins. Positions and widths are whole pixels, so
+        // every blit below maps source pixels to destination pixels one-to-one.
         int available = Width - Padding * 2;
-        _barWidth = (available + BarGap) / bandCount - BarGap;
-        _barPitch = _barWidth + BarGap;
-        int visualWidth = bandCount * _barWidth + (bandCount - 1) * BarGap;
-        _barsLeft = Padding + (available - visualWidth) / 2;
+        _barX = new int[bandCount];
+        _barWidths = new int[bandCount];
+        _maxBarWidth = 0;
+        for (int i = 0; i < bandCount; i++)
+        {
+            int slotStart = Padding + (i * available) / bandCount;
+            int slotEnd = Padding + ((i + 1) * available) / bandCount;
+            _barX[i] = slotStart;
+            _barWidths[i] = Math.Max(MinBarWidth, slotEnd - slotStart - BarGap);
+            _maxBarWidth = Math.Max(_maxBarWidth, _barWidths[i]);
+        }
 
         BuildBackground();
         BuildBarSprite();
@@ -133,7 +141,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
     private void BuildBarSprite()
     {
-        int width = _barWidth;
+        int width = _maxBarWidth;
         int height = _barAreaHeight;
 
         // The framework CachedBitmap renders with anti-aliasing and high quality
@@ -209,11 +217,12 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
                 continue;
 
             int barHeight = Math.Clamp((int)Math.Round(level * spriteHeight), 1, spriteHeight);
-            int x = _barsLeft + i * _barPitch;
+            int barWidth = _barWidths[i];
+            int x = _barX[i];
             int y = Padding + spriteHeight - barHeight;
 
-            Rectangle source = new(0, spriteHeight - barHeight, _barWidth, barHeight);
-            _barSprite.Draw(g, source, x, y, _barWidth, barHeight);
+            Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
+            _barSprite.Draw(g, source, x, y, barWidth, barHeight);
         }
     }
 
