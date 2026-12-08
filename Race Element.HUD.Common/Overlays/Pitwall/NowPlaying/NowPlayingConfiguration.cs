@@ -97,8 +97,8 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int BandCount { get; init; } = 20;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
-        [IntRange(10, 100, 5)]
-        public int RefreshRate { get; init; } = 60;
+        [IntRange(10, 200, 2)]
+        public int RefreshRate { get; init; } = 40;
     }
 
     [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]
