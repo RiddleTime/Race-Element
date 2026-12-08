@@ -244,7 +244,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
     /// </summary>
     private void DrawNowPlaying(Graphics g)
     {
-        if (_textFont == null || !_config.NowPlaying.ShowText)
+        if (_textFont == null || !_config.Text.ShowText)
             return;
 
         NowPlayingInfo? info = IsPreviewing ? _previewInfo : _nowPlaying?.Current;
@@ -266,7 +266,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         // Identity transform plus exact bitmap size lets the cached bitmap blit
         // through the framework's pixel-perfect fast path.
-        if (!_config.NowPlaying.ScrollText || bitmap.Width <= visibleWidth)
+        if (!_config.Text.ScrollText || bitmap.Width <= visibleWidth)
         {
             bitmap.Draw(g, Padding, textY, bitmap.Width, bitmap.Height);
             return;
@@ -295,10 +295,10 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
             ? $"{info.Artist}{ArtistSongSeparator}{info.Title}"
             : info.Title;
 
-        if (_config.NowPlaying.ShowAlbum && info.Album.Length > 0)
+        if (_config.Text.ShowAlbum && info.Album.Length > 0)
             text = $"{text}{SongAlbumSeparator}{info.Album}";
 
-        if (!_config.NowPlaying.ScrollText)
+        if (!_config.Text.ScrollText)
             text = TruncateToFit(text, Width - Padding * 2);
 
         return text;
@@ -319,7 +319,7 @@ internal sealed class AudioSpectrumOverlay(Rectangle rectangle) : CommonAbstract
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
-            using SolidBrush brush = new(_config.Colors.TextColor);
+            using SolidBrush brush = new(_config.Text.TextColor);
             g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 

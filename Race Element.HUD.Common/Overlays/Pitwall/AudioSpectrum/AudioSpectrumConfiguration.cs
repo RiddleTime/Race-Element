@@ -59,6 +59,23 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         public int Height { get; init; } = 140;
     }
 
+    [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]
+    public TextGrouping Text { get; init; } = new();
+    public sealed class TextGrouping
+    {
+        [ToolTip("Shows the artist and title of the track playing on your main output device.\nNothing is shown when no media is playing.")]
+        public bool ShowText { get; init; } = true;
+
+        [ToolTip("Appends the album title to the track text, separated by a |.")]
+        public bool ShowAlbum { get; init; } = false;
+
+        [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
+        public bool ScrollText { get; init; } = true;
+
+        [ToolTip("Color of the currently playing track text.")]
+        public Color TextColor { get; init; } = Color.FromArgb(235, 235, 235);
+    }
+
     [ConfigGrouping("Font", "Adjust the font used for the track text.")]
     public FontGrouping Font { get; init; } = new();
     public sealed class FontGrouping
@@ -84,20 +101,6 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
         public int RefreshRate { get; init; } = 60;
     }
 
-    [ConfigGrouping("Now Playing", "Adjust how the currently playing track is shown.")]
-    public NowPlayingGrouping NowPlaying { get; init; } = new();
-    public sealed class NowPlayingGrouping
-    {
-        [ToolTip("Shows the artist and title of the track playing on your main output device.\nNothing is shown when no media is playing.")]
-        public bool ShowText { get; init; } = true;
-
-        [ToolTip("Appends the album title to the track text, separated by a |.")]
-        public bool ShowAlbum { get; init; } = false;
-
-        [ToolTip("Scrolls the track text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
-        public bool ScrollText { get; init; } = true;
-    }
-
     [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]
     public BackgroundGrouping Background { get; init; } = new();
     public sealed class BackgroundGrouping
@@ -119,16 +122,15 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
     public ColorGrouping Colors { get; init; } = new();
     public sealed class ColorGrouping
     {
-        [ToolTip("Color at the baseline (bottom) of the spectrum bars.\nQuiet bars mostly show this color. Use a cool color\nfor a hot/cold look.")]
-        public Color BarColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+        [ToolTip("Color at the peak (top) of the spectrum bars.\nOnly tall bars reach this color. Use a hot color\nfor a hot/cold look.")]
+        public Color BarColorTop { get; init; } = Color.FromArgb(255, 255, 196, 76);
 
         [ToolTip("Color in the middle of the spectrum bars.\nSet it to build a smooth hot/cold ramp between the\nbaseline and the peak colors.")]
         public Color BarColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
 
-        [ToolTip("Color at the peak (top) of the spectrum bars.\nOnly tall bars reach this color. Use a hot color\nfor a hot/cold look.")]
-        public Color BarColorTop { get; init; } = Color.FromArgb(255, 255, 196, 76);
+        [ToolTip("Color at the baseline (bottom) of the spectrum bars.\nQuiet bars mostly show this color. Use a cool color\nfor a hot/cold look.")]
+        public Color BarColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
 
-        [ToolTip("Color of the currently playing track text.")]
-        public Color TextColor { get; init; } = Color.FromArgb(235, 235, 235);
+
     }
 }
