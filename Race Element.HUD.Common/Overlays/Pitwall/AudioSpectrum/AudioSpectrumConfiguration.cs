@@ -51,11 +51,11 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
     {
         [ToolTip("Width of the HUD window in pixels.\nThe spectrum bars are spread evenly across this width.")]
         [IntRange(60, 3840, 4)]
-        public int Width { get; init; } = 140;
+        public int Width { get; init; } = 300;
 
         [ToolTip("Height of the HUD window in pixels.")]
         [IntRange(40, 2160, 4)]
-        public int Height { get; init; } = 96;
+        public int Height { get; init; } = 140;
     }
 
     [ConfigGrouping("Font", "Adjust the font used for the track text.")]
@@ -67,7 +67,7 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
 
         [ToolTip("Font size of the track text.")]
         [IntRange(5, 32, 1)]
-        public int Size { get; init; } = 10;
+        public int Size { get; init; } = 14;
     }
 
     [ConfigGrouping("Spectrum", "Adjust the frequency bands and how often the HUD redraws.")]
@@ -76,7 +76,7 @@ internal sealed class AudioSpectrumConfiguration : OverlayConfiguration
     {
         [ToolTip("Number of frequency bands shown by the visualizer.")]
         [IntRange(5, 40, 1)]
-        public int BandCount { get; init; } = 16;
+        public int BandCount { get; init; } = 20;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
         [IntRange(10, 120, 5)]
