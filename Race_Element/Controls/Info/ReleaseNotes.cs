@@ -9,7 +9,8 @@ public static class ReleaseNotes
         {"2.9.1.0", "HUDs"+
                     "\nPitwall section now also updates hud preview when changing settings."+
                     "\n\nRace Element"+
-                    "\n- Color controls: RGB values are now shown and can be typed in directly, with the same look and behavior as the other settings (by martin-kalenda)."
+                    "\n- Color controls: RGB values are now shown and can be typed in directly, with the same look and behavior as the other settings (by martin-kalenda)."+
+                    "\n\nDSX: Added Customizeable light bar behavior such as blink on connect and the ability to disable Race Element's lighting behavior."
                     },
         {"2.9.0.2", "Race Element"+
                     "\n- Fix Shutdown and HUD saving problems."
