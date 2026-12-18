@@ -89,7 +89,7 @@ internal sealed class BrakeTempHistoryOverlay : AbstractOverlay
         _graphicsGrid?.Dispose();
 
         _historyJob.OnNewHistory -= OnNewHistory;
-        _historyJob?.CancelJoin();
+        _historyJob?.Dispose();
     }
 
     private void CreateGraphicsGrid()

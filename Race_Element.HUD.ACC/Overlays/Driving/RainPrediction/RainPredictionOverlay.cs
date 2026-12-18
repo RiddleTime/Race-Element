@@ -72,7 +72,7 @@ internal sealed class RainPredictionOverlay : AbstractOverlay
 
         RaceSessionTracker.Instance.OnNewSessionStarted -= OnNewSessionStarted;
 
-        _rainJob?.CancelJoin();
+        _rainJob?.Dispose();
     }
 
     public sealed override void Render(Graphics g)

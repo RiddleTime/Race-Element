@@ -37,7 +37,7 @@ internal sealed class DsiOverlay : CommonAbstractOverlay
     {
         if (IsPreviewing) return;
 
-        _dsiJob?.CancelJoin();
+        _dsiJob?.Dispose();
     }
 
     public sealed override bool ShouldRender() => true;// DefaultShouldRender() && !IsPreviewing;

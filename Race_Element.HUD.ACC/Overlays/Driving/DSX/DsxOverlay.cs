@@ -55,7 +55,7 @@ internal sealed class DsxOverlay : AbstractOverlay
         if (IsPreviewing) return;
 
         _stopping.Set();
-        _dsxJob?.CancelJoin();
+        _dsxJob?.Dispose();
         _client?.Close();
         _client?.Dispose();
     }

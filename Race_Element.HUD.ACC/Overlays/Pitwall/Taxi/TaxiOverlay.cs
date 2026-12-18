@@ -57,7 +57,7 @@ internal sealed class TaxiOverlay(Rectangle rectangle) : AbstractOverlay(rectang
         if (IsPreviewing) return;
 
         RaceSessionTracker.Instance.OnNewSessionStarted -= Instance_OnNewSessionStarted;
-        _steeringJob.CancelJoin();
+        _steeringJob.Dispose();
     }
     public override void Render(Graphics g)
     {
