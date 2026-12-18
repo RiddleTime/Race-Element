@@ -143,7 +143,18 @@ internal sealed class NowPlayingService
 
         bool isPlaying = session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
 
-        PublishPlayback(new PlaybackState(timeline.Position.TotalSeconds, duration, isPlaying, TimeProvider.System.GetTimestamp()));
+        // The timeline position is only current as of LastUpdatedTime: media apps update
+        // it on seeks and state changes, not continuously while playing. Advance the
+        // position by the time elapsed since that update so the progress line keeps moving.
+        double positionSeconds = timeline.Position.TotalSeconds;
+        if (isPlaying)
+        {
+            double sinceUpdate = (DateTimeOffset.UtcNow - timeline.LastUpdatedTime).TotalSeconds;
+            if (sinceUpdate > 0)
+                positionSeconds += sinceUpdate;
+        }
+
+        PublishPlayback(new PlaybackState(positionSeconds, duration, isPlaying, TimeProvider.System.GetTimestamp()));
     }
 
     private void Publish(NowPlayingInfo? info)
