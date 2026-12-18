@@ -1,4 +1,4 @@
-namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
+namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
 /// <summary>
 /// Immutable snapshot of the track that is currently playing.

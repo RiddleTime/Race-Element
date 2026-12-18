@@ -1,7 +1,7 @@
 using RaceElement.HUD.Overlay.Configuration;
 using System.Drawing;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
+namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
 /// <summary>
 /// Configuration for the <see cref="NowPlayingOverlay"/>.
@@ -99,6 +99,24 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         [ToolTip("Font size of the track text.")]
         [IntRange(5, 64, 1)]
         public int Size { get; init; } = 14;
+    }
+
+    [ConfigGrouping("Progress", "Adjust the playback progress line at the bottom of the HUD.")]
+    public ProgressGrouping Progress { get; init; } = new();
+    public sealed class ProgressGrouping
+    {
+        [ToolTip("Shows a thin line that grows with the playback position of the current track.\nThe line is hidden while nothing is playing.\nWhen disabled, the space it would take is given back to the spectrum bars.")]
+        public bool ShowProgress { get; init; } = true;
+
+        [ToolTip("Height of the progress line in pixels.")]
+        [IntRange(1, 8, 1)]
+        public int Height { get; init; } = 3;
+
+        [ToolTip("Color of the filled part of the progress line.")]
+        public Color ProgressColor { get; init; } = Color.FromArgb(255, 255, 122, 60);
+
+        [ToolTip("Color of the unfilled track behind the progress line.")]
+        public Color ProgressTrackColor { get; init; } = Color.FromArgb(80, 255, 255, 255);
     }
 
     [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]

@@ -6,7 +6,7 @@ using RaceElement.HUD.Overlay.Util;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
+namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
 [Overlay(
     Name = "Now Playing",
@@ -25,6 +25,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private const int MinBarWidth = 2;
     private const int MinBarAreaHeight = 10;
     private const int TextGap = 4;
+    private const int ProgressGap = 2;
     private const float ScrollSpeed = 40f;
     private const float RepeatGap = 24f;
     private const string ArtistSongSeparator = "  -  ";
@@ -35,6 +36,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private SpectrumAnalyzer? _analyzer;
     private SpectrumJob? _job;
     private float[]? _previewLevels;
+    private PlaybackState? _previewPlayback;
 
     private Font? _textFont;
     private NowPlayingService? _nowPlaying;
@@ -47,6 +49,8 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private int[] _barWidths = [];
     private int _maxBarWidth;
     private NowPlayingInfo? _previewInfo;
+    private CachedBitmap? _progressTrackSprite;
+    private CachedBitmap? _progressFillSprite;
 
     public sealed override void SetupPreviewData()
     {
@@ -61,6 +65,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         }
 
         _previewInfo = new NowPlayingInfo("Song Title", "Artist Name", "Album Name");
+        _previewPlayback = new PlaybackState(73.5, 210, false, 0);
     }
 
     public sealed override void BeforeStart()
@@ -79,17 +84,18 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         };
         _textRowHeight = _textFont.Height;
 
-        // The text row and its gap are only reserved while the text is shown; when it
-        // is disabled those pixels are handed back to the bar area instead of staying
-        // as dead space.
+        // The text row and the progress row are only reserved while they are shown; when
+        // either is disabled those pixels are handed back to the bar area instead of
+        // staying as dead space.
         int textReservedHeight = _config.Text.ShowText ? TextGap + _textRowHeight : 0;
+        int progressReservedHeight = _config.Progress.ShowProgress ? ProgressGap + _config.Progress.Height : 0;
 
         // Enforce minimum sizes so all bands fit with at least MinBarWidth pixels and
         // a minimal bar area remains below the padding and the text row.
         Width = Math.Max(_config.Layout.Width, Padding * 2 + bandCount * (MinBarWidth + BarGap));
-        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + textReservedHeight);
+        Height = Math.Max(_config.Layout.Height, Padding * 2 + MinBarAreaHeight + textReservedHeight + progressReservedHeight);
 
-        _barAreaHeight = Height - Padding * 2 - textReservedHeight;
+        _barAreaHeight = Height - Padding * 2 - textReservedHeight - progressReservedHeight;
 
         // Spread the bands evenly across the full available width: slot boundaries are
         // integer-rounded so leftover pixels are distributed over the slots instead of
@@ -110,6 +116,9 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         BuildBackground();
         BuildBarSprite();
+
+        if (_config.Progress.ShowProgress)
+            BuildProgressSprites();
 
         _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate);
         _job = new SpectrumJob(_analyzer)
@@ -171,6 +180,32 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         });
     }
 
+    /// <summary>
+    /// Pre-renders the progress track and its filled part at the exact window size, so
+    /// every frame only blits a 1:1 slice of the fill sprite without resampling, the same
+    /// way the spectrum bars reuse <see cref="_barSprite"/>.
+    /// </summary>
+    private void BuildProgressSprites()
+    {
+        int width = Width - Padding * 2;
+        int height = _config.Progress.Height;
+        int rounding = Math.Max(1, height / 2);
+
+        _progressTrackSprite = new CachedBitmap(width, height, g =>
+        {
+            Rectangle sprite = new(0, 0, width, height);
+            using SolidBrush brush = new(_config.Progress.ProgressTrackColor);
+            g.FillRoundedRectangle(brush, sprite, rounding);
+        });
+
+        _progressFillSprite = new CachedBitmap(width, height, g =>
+        {
+            Rectangle sprite = new(0, 0, width, height);
+            using SolidBrush brush = new(_config.Progress.ProgressColor);
+            g.FillRoundedRectangle(brush, sprite, rounding);
+        });
+    }
+
     public sealed override void BeforeStop()
     {
         _job?.CancelJoin();
@@ -193,6 +228,12 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         _barSprite?.Dispose();
         _barSprite = null;
+
+        _progressTrackSprite?.Dispose();
+        _progressTrackSprite = null;
+
+        _progressFillSprite?.Dispose();
+        _progressFillSprite = null;
     }
 
     public sealed override bool ShouldRender() =>
@@ -213,6 +254,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             DrawBars(g, _analyzer?.Levels);
 
         DrawNowPlaying(g);
+        DrawProgress(g);
     }
 
     /// <summary>
@@ -287,6 +329,40 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         int secondX = x + (int)Math.Round(loopWidth);
         if (secondX < Padding + visibleWidth)
             bitmap.Draw(g, secondX, textY, bitmap.Width, bitmap.Height);
+    }
+
+    /// <summary>
+    /// Draws the playback progress line at the bottom of the HUD by blitting the
+    /// pre-rendered sprites. The filled part grows with the track position; the position
+    /// is extrapolated from the captured timestamp while the track is playing so the line
+    /// moves smoothly between service polls. Nothing is drawn while no track with a known
+    /// duration is playing.
+    /// </summary>
+    private void DrawProgress(Graphics g)
+    {
+        if (_progressTrackSprite == null || _progressFillSprite == null)
+            return;
+
+        PlaybackState? state = IsPreviewing ? _previewPlayback : _nowPlaying?.Playback;
+        if (state is null || state.DurationSeconds <= 0)
+            return;
+
+        double position = state.PositionSeconds;
+        if (state.IsPlaying)
+            position += TimeProvider.System.GetElapsedTime(state.CapturedTimestamp).TotalSeconds;
+
+        float fraction = (float)Math.Clamp(position / state.DurationSeconds, 0, 1);
+
+        int height = _progressTrackSprite.Height;
+        int width = _progressTrackSprite.Width;
+        int x = Padding;
+        int y = Height - Padding - height;
+
+        _progressTrackSprite.Draw(g, x, y, width, height);
+
+        int fillWidth = (int)Math.Round(fraction * width);
+        if (fillWidth > 0)
+            _progressFillSprite.Draw(g, new Rectangle(0, 0, fillWidth, height), x, y, fillWidth, height);
     }
 
     /// <summary>

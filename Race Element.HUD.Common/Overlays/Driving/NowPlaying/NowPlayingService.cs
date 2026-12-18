@@ -1,25 +1,33 @@
 using System.Threading;
 using Windows.Media.Control;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
+namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
 /// <summary>
 /// Polls the Windows System Media Transport Controls for the track that is currently
-/// playing and publishes it for the render thread. The SMTC API requires an STA thread,
-/// so all calls happen on a dedicated background thread.
+/// playing and its playback position, and publishes both for the render thread. The
+/// SMTC API requires an STA thread, so all calls happen on a dedicated background thread.
 /// </summary>
 internal sealed class NowPlayingService
 {
-    private const int PollIntervalMillis = 1500;
+    private const int TickIntervalMillis = 500;
+    private const int PropertyRefreshTicks = 3;
 
     private Thread? _thread;
     private volatile bool _stopRequested;
     private NowPlayingInfo? _published;
+    private PlaybackState? _publishedPlayback;
 
     /// <summary>
     /// The most recently published track info, or <see langword="null"/> when nothing is playing.
     /// </summary>
     public NowPlayingInfo? Current => Volatile.Read(ref _published);
+
+    /// <summary>
+    /// The most recently published playback state, or <see langword="null"/> when nothing is
+    /// playing or the session does not expose a timeline.
+    /// </summary>
+    public PlaybackState? Playback => Volatile.Read(ref _publishedPlayback);
 
     /// <summary>
     /// Starts the background reader thread. Calling this twice is a no-op; starting
@@ -66,26 +74,35 @@ internal sealed class NowPlayingService
             // SMTC is unavailable (service disabled or unsupported OS build); no track info will be shown.
         }
 
+        int tick = 0;
         while (manager != null && !_stopRequested)
         {
             try
             {
-                Refresh(manager);
+                // The timeline is cheap to poll and keeps the progress line smooth; the
+                // media properties only refresh every PropertyRefreshTicks ticks.
+                RefreshPlayback(manager);
+                if (tick % PropertyRefreshTicks == 0)
+                    RefreshTrack(manager);
             }
             catch (Exception)
             {
                 // The active session can disappear between calls; treat it as "nothing playing" and retry.
                 Publish(null);
+                PublishPlayback(null);
             }
 
-            for (int waited = 0; waited < PollIntervalMillis && !_stopRequested; waited += 50)
+            tick++;
+
+            for (int waited = 0; waited < TickIntervalMillis && !_stopRequested; waited += 50)
                 Thread.Sleep(50);
         }
 
         Publish(null);
+        PublishPlayback(null);
     }
 
-    private void Refresh(GlobalSystemMediaTransportControlsSessionManager manager)
+    private void RefreshTrack(GlobalSystemMediaTransportControlsSessionManager manager)
     {
         GlobalSystemMediaTransportControlsSession? session = manager.GetCurrentSession();
         if (session == null)
@@ -106,6 +123,29 @@ internal sealed class NowPlayingService
         Publish(new NowPlayingInfo(title, properties.Artist?.Trim() ?? string.Empty, properties.AlbumTitle?.Trim() ?? string.Empty));
     }
 
+    private void RefreshPlayback(GlobalSystemMediaTransportControlsSessionManager manager)
+    {
+        GlobalSystemMediaTransportControlsSession? session = manager.GetCurrentSession();
+        if (session == null)
+        {
+            PublishPlayback(null);
+            return;
+        }
+
+        GlobalSystemMediaTransportControlsSessionTimelineProperties timeline = session.GetTimelineProperties();
+        double duration = timeline.EndTime.TotalSeconds;
+        if (duration <= 0)
+        {
+            // The session does not expose a timeline (e.g. livestreams); hide the progress line.
+            PublishPlayback(null);
+            return;
+        }
+
+        bool isPlaying = session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
+        PublishPlayback(new PlaybackState(timeline.Position.TotalSeconds, duration, isPlaying, TimeProvider.System.GetTimestamp()));
+    }
+
     private void Publish(NowPlayingInfo? info)
     {
         // Record equality is null-safe, so two "nothing playing" publishes compare equal.
@@ -113,5 +153,11 @@ internal sealed class NowPlayingService
             return;
 
         Volatile.Write(ref _published, info);
+    }
+
+    private void PublishPlayback(PlaybackState? state)
+    {
+        // The captured timestamp differs on every poll, so the state is always written.
+        Volatile.Write(ref _publishedPlayback, state);
     }
 }

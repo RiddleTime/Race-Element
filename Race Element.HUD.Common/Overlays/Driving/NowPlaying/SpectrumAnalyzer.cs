@@ -4,7 +4,7 @@ using NAudio.Wave;
 using RaceElement.Util;
 using System.Buffers.Binary;
 
-namespace RaceElement.HUD.Common.Overlays.Pitwall.NowPlaying;
+namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
 /// <summary>
 /// Captures loopback audio of the default render device and publishes smoothed
