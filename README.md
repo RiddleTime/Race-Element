@@ -43,6 +43,7 @@ Free code signing provided by [SignPath.io](https://signpath.io?utm_source=found
 - [GitHub-Action](https://github.com/GitHub-Action)
 - [Andi-Maier](https://github.com/Andi-Maier)
 - [dirkaw](https://github.com/dirkaw)
+- [martin-kalenda](https://github.com/martin-kalenda)
 - [Mominon](https://github.com/Mominon)
 - [RST](https://github.com/RST)
 - [Marco-De-Fanti](https://github.com/Marco-De-Fanti)
