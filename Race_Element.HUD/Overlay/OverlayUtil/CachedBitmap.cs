@@ -115,6 +115,30 @@ public sealed class CachedBitmap : IDisposable
         }
     }
 
+    /// <summary>
+    /// Draws the given region of the bitmap into the destination rectangle.
+    /// </summary>
+    public void Draw(Graphics g, Rectangle source, int x, int y, int width, int height)
+    {
+        if (g == null || _bitmap == null)
+            return;
+
+        lock (_lockObj)
+        {
+            if (Opacity < 1f)
+            {
+                ColorMatrix colormatrix = new() { Matrix33 = Opacity };
+                using ImageAttributes imgAttribute = new();
+                imgAttribute.SetColorMatrix(colormatrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                g.DrawImage(_bitmap, new Rectangle(x, y, width, height), source.X, source.Y, source.Width, source.Height, GraphicsUnit.Pixel, imgAttribute);
+            }
+            else
+            {
+                g.DrawImage(_bitmap, new Rectangle(x, y, width, height), source, GraphicsUnit.Pixel);
+            }
+        }
+    }
+
     public void Dispose()
     {
         lock (_lockObj)
