@@ -56,7 +56,7 @@ internal sealed class InputTraceOverlay(Rectangle rectangle) : CommonAbstractOve
         if (!IsPreviewing && _dataCollector != null)
         {
             _dataCollector.OnCollected -= OnNewData;
-            _dataCollector.CancelJoin();
+            _dataCollector.Dispose();
         }
 
         _graph?.Dispose();

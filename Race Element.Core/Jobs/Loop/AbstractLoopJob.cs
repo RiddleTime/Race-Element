@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace RaceElement.Core.Jobs.Loop;
 
-public abstract partial class AbstractLoopJob : IJob
+public abstract partial class AbstractLoopJob : IJob, IDisposable
 {
     /// <summary>Used by the cancel method to wait until job finish.</summary>
     private readonly ManualResetEvent _workerExitEvent = new(false);
@@ -74,6 +74,18 @@ public abstract partial class AbstractLoopJob : IJob
 
         Cancel();
         _workerExitEvent.WaitOne();
+    }
+
+    /// <summary>
+    /// Cancels the job if it is still running, waits for the worker thread to exit and
+    /// releases the synchronization handles. A no-op for a job that never ran; safe to
+    /// call more than once.
+    /// </summary>
+    public void Dispose()
+    {
+        CancelJoin();
+        _workerExitEvent.Dispose();
+        _jobSleepEvent.Dispose();
     }
 
     /// <summary>

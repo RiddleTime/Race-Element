@@ -198,7 +198,7 @@ public sealed class CarElectronicsOverlay : CommonAbstractOverlay
         if (!IsPreviewing && _dataCollector != null)
         {
             _dataCollector.OnCollected -= OnNewData;
-            _dataCollector.CancelJoin();
+            _dataCollector.Dispose();
         }
 
         _font?.Dispose();

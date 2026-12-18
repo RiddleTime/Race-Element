@@ -209,7 +209,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
     public sealed override void BeforeStop()
     {
-        _job?.CancelJoin();
+        _job?.Dispose();
         _analyzer?.Shutdown();
         _job = null;
         _analyzer = null;

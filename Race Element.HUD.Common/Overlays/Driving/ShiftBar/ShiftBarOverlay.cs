@@ -176,7 +176,7 @@ internal sealed class ShiftBarOverlay : CommonAbstractOverlay
         foreach (var item in _cachedColorBars) item.Dispose();
         _cachedColorBars.Clear();
 
-        _maxRpmDetectionJob?.CancelJoin();
+        _maxRpmDetectionJob?.Dispose();
         _upshiftDataPanel?.Dispose();
     }
 

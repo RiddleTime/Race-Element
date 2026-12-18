@@ -6,11 +6,12 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.1.0", "HUDs"+
+        {"2.9.1.0", "HUD tab"+
                     "\n- Pitwall section now also updates hud preview when changing settings."+
-                    "\n\nRace Element"+
                     "\n- Color controls: RGB values are now shown and can be typed in directly, with the same look and behavior as the other settings, by Martin Kalenda."+
-                    "\n\nDSX: Added Customizable light bar behavior such as blink on connect and the ability to disable Race Element's lighting behavior, by Martin Kalenda."
+                    "\n- Added Now Playing HUD, showing an multiband audio spectrum visualizer as well as the song, album and progress of what you're playing on your pc."+
+                    "\n\nDSX"+
+                    "\n- Added Customizable light bar behavior such as blink on connect and the ability to disable Race Element's lighting behavior, by Martin Kalenda."
                     },
         {"2.9.0.2", "Race Element"+
                     "\n- Fix Shutdown and HUD saving problems."

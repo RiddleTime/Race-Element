@@ -152,7 +152,7 @@ internal sealed class SectorDataOverlay(Rectangle rectangle) : AbstractOverlay(r
         if (IsPreviewing) return;
 
         _datajob.OnSectorCompleted -= SectorCompleted;
-        _datajob.CancelJoin();
+        _datajob.Dispose();
         RaceSessionTracker.Instance.OnNewSessionStarted -= Instance_OnNewSessionStarted;
     }
 

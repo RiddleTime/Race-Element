@@ -55,7 +55,7 @@ internal sealed class ControlsTraceOverlay(Rectangle rectangle) : CommonAbstract
         if (!IsPreviewing && _dataCollector != null)
         {
             _dataCollector.OnCollected -= OnNewData;
-            _dataCollector.CancelJoin();
+            _dataCollector.Dispose();
         }
 
         _graph?.Dispose();

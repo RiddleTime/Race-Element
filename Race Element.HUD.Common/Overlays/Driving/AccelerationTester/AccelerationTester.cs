@@ -39,7 +39,7 @@ internal sealed class AccelerationTester : CommonAbstractOverlay
     {
         _infoPanel?.Dispose();
         if (!IsPreviewing)
-            _timingJob?.CancelJoin();
+            _timingJob?.Dispose();
     }
 
     public sealed override void Render(Graphics g)

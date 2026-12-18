@@ -39,7 +39,7 @@ internal sealed class OversteerTraceOverlay : AbstractOverlay
         _graph?.Dispose();
 
         if (!IsPreviewing)
-            _dataJob?.CancelJoin();
+            _dataJob?.Dispose();
     }
 
     public sealed override void Render(Graphics g) => _graph?.Draw(g);

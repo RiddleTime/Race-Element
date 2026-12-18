@@ -47,7 +47,7 @@ internal sealed class CachedBitmapBenchmarkOverlay : AbstractOverlay
 
         if (_config.Bench.LogResults) WriteBenchmarkResults();
 
-        _benchmarkJob?.CancelJoin();
+        _benchmarkJob?.Dispose();
     }
 
     private void WriteBenchmarkResults()

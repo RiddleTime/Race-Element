@@ -78,7 +78,7 @@ internal sealed class TrackMapOverlay : AbstractOverlay
             return;
         }
 
-        _miniMapCreationJob?.CancelJoin();
+        _miniMapCreationJob?.Dispose();
         _miniMapCreationJob = null;
 
         _trackPositions.Clear();
@@ -138,7 +138,7 @@ internal sealed class TrackMapOverlay : AbstractOverlay
     {
         if (_miniMapCreationJob != null)
         {
-            _miniMapCreationJob.CancelJoin();
+            _miniMapCreationJob.Dispose();
             _miniMapCreationJob = null;
         }
 

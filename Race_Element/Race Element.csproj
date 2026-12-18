@@ -12,9 +12,9 @@
     <SuiteName>Race Element</SuiteName>
     <OpenBrowserOnPublish>false</OpenBrowserOnPublish>
     <DisallowUrlActivation>true</DisallowUrlActivation>
-    <ApplicationVersion>2.9.0.3</ApplicationVersion>
-    <AssemblyVersion>2.9.0.3</AssemblyVersion>
-    <Version>2.9.0.3</Version>
+    <ApplicationVersion>2.9.1.0</ApplicationVersion>
+    <AssemblyVersion>2.9.1.0</AssemblyVersion>
+    <Version>2.9.1.0</Version>
     <GenerateAssemblyInfo>True</GenerateAssemblyInfo>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
@@ -80,7 +80,7 @@
     <PackageReference Include="Riok.Mapperly" Version="4.1.1" />
     <PackageReference Include="ScottPlot" Version="4.1.69" />
     <PackageReference Include="ScottPlot.WPF" Version="4.1.69" />
-    <PackageReference Include="SharpCompress" Version="0.48.0" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
     <PackageReference Include="SLOBSharp" Version="1.1.4" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
     <PackageReference Include="Websocket.Client" Version="5.0.0" />
