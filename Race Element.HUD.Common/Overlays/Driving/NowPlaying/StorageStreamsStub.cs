@@ -1,4 +1,4 @@
-namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
+namespace Windows.Storage.Streams;
 
 // The CsWinRT projection of Windows.Media.Control references IRandomAccessStreamReference
 // through the unused Thumbnail property of the media properties. Projecting the real
