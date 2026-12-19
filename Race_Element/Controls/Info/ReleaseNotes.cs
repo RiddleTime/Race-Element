@@ -12,7 +12,7 @@ public static class ReleaseNotes
                     "\n- Added an opacity control for every color."+
                     "\n- The track text can have a drop shadow with adjustable color and opacity."+
                     "\n- Bars respond faster at higher refresh rates so they no longer smear behind the music."+
-                    "\n- Default refresh rate is now 60 Hz."+
+                    "\n- Default refresh rate is now 60 Hz, setting it to 60 or higher is recommended for the snappiest response."+
                     "\n- Applied to both the common and the ACC copy of the HUD."},
         {"2.9.1.0", "HUD tab"+
                     "\n- Pitwall section now also updates hud preview when changing settings."+
