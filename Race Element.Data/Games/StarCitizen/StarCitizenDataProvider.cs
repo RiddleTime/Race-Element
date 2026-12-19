@@ -21,6 +21,9 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     private Task? _receiveTask;
     private long _lastFrameTickCount;
 
+    /// <summary>Guards the one-shot clear when the game exits or telemetry goes stale; reset as soon as frames resume.</summary>
+    private bool _cleared;
+
     /// <summary>Freshness window used by <see cref="HasTelemetry"/>: frames older than this count as disconnected.</summary>
     private const long TelemetryTimeoutMillis = 5000;
 
@@ -94,6 +97,14 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     {
         lock (_lock)
         {
+            // Clear stale data once when the game exits (process gone) or telemetry goes stale (frames stopped);
+            // incoming frames repopulate it again, so consumers never render leftovers from a previous session.
+            if (!_cleared && (!GameManager.IsGameRunning || !HasTelemetry()))
+            {
+                _localShip = new LocalShipData();
+                _cleared = true;
+            }
+
             localShip = _localShip;
         }
     }
@@ -105,6 +116,8 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     {
         lock (_lock)
         {
+            _cleared = false;
+
             if (frame.Vehicle is { } vehicle)
                 MapVehicle(vehicle);
 
