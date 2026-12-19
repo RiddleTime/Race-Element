@@ -39,6 +39,13 @@ internal sealed class SpectrumAnalyzer
     private const float AttackTauSeconds = 0.03f;
     private const float DecayTauSeconds = 0.22f;
 
+    // The response is normally frame rate independent, but at high refresh rates the
+    // bars can feel like they smear behind the music. Above the 40 Hz baseline the
+    // time constants are scaled with the tick rate, up to a cap, so faster refresh
+    // means a snappier rise and fall.
+    private const float BaselineTickSeconds = 1f / 40f;
+    private const float MaxResponseScale = 5f;
+
     private readonly int _bandCount;
     private readonly float _tickSeconds;
     private readonly float _minFrequency;
@@ -444,8 +451,11 @@ internal sealed class SpectrumAnalyzer
 
     private void Smooth()
     {
-        float attack = 1f - MathF.Exp(-_tickSeconds / AttackTauSeconds);
-        float decay = 1f - MathF.Exp(-_tickSeconds / DecayTauSeconds);
+        // Scale the response with the refresh rate above the baseline so bars stay
+        // snappy instead of smearing behind the music at high tick rates.
+        float responseScale = Math.Clamp(BaselineTickSeconds / _tickSeconds, 1f, MaxResponseScale);
+        float attack = 1f - MathF.Exp(-_tickSeconds * responseScale / AttackTauSeconds);
+        float decay = 1f - MathF.Exp(-_tickSeconds * responseScale / DecayTauSeconds);
 
         for (int i = 0; i < _bandCount; i++)
         {
