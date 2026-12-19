@@ -138,7 +138,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
 
         [ToolTip("Font size of the track text.")]
         [IntRange(5, 64, 1)]
-        public int Size { get; init; } = 10;
+        public int Size { get; init; } = 13;
     }
 
     [ConfigGrouping("Progress", "Adjust the playback progress line at the bottom of the HUD.")]
