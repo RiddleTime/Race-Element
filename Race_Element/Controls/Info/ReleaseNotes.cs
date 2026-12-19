@@ -10,6 +10,7 @@ public static class ReleaseNotes
                     "\n- Added a Zone section: the spectrum is split into bass, mid and treble zones with configurable cutoff frequencies, each with its own gradient colors."+
                     "\n- Added a peak/average band aggregation option, average shows the mean energy of a band instead of its loudest bin."+
                     "\n- Added an opacity control for every color."+
+                    "\n- The track text can have a drop shadow with adjustable color and opacity."+
                     "\n- Applied to both the common and the ACC copy of the HUD."},
         {"2.9.1.0", "HUD tab"+
                     "\n- Pitwall section now also updates hud preview when changing settings."+

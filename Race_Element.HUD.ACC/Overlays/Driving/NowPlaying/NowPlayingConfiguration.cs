@@ -117,6 +117,16 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         [ToolTip("Changes the opacity of the track text color.")]
         [IntRange(0, 255, 1)]
         public int TextOpacity { get; init; } = 235;
+
+        [ToolTip("Draws a drop shadow behind the track text.")]
+        public bool ShowTextShadow { get; init; } = true;
+
+        [ToolTip("Color of the track text drop shadow.")]
+        public Color TextShadowColor { get; init; } = Color.FromArgb(0, 0, 0);
+
+        [ToolTip("Changes the opacity of the track text drop shadow.")]
+        [IntRange(0, 255, 1)]
+        public int TextShadowOpacity { get; init; } = 140;
     }
 
     [ConfigGrouping("Font", "Adjust the font used for the track text.")]

@@ -28,6 +28,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private const int ProgressGap = 2;
     private const float ScrollSpeed = 40f;
     private const float RepeatGap = 24f;
+    private const int TextShadowOffsetPx = 1;
     private const string ArtistSongSeparator = "  -  ";
     private const string SongAlbumSeparator = "  |  ";
 
@@ -457,11 +458,21 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         Font font = _textFont!;
         SizeF size = FontUtil.MeasureString(font, text);
-        int width = (int)Math.Ceiling(size.Width) + 2;
-        int height = font.Height;
+        // Room for the drop shadow offset so it is not clipped at the right and bottom edge.
+        int shadowOffset = _config.Text.ShowTextShadow ? TextShadowOffsetPx : 0;
+        int width = (int)Math.Ceiling(size.Width) + 2 + shadowOffset;
+        int height = font.Height + shadowOffset;
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
+            // The shadow is baked into the same cached bitmap as the text, so every
+            // frame still blits it 1:1 without extra drawing.
+            if (shadowOffset > 0)
+            {
+                using SolidBrush shadowBrush = new(WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity));
+                g.DrawString(text, font, shadowBrush, new PointF(shadowOffset, shadowOffset), StringFormat.GenericTypographic);
+            }
+
             using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
             g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
