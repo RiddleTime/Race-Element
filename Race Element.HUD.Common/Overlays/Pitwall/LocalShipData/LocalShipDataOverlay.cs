@@ -39,6 +39,12 @@ internal sealed partial class LocalShipDataOverlay : CommonAbstractOverlay
             public bool Quantum { get; init; } = true;
             public bool Weapons { get; init; } = true;
             public bool Player { get; init; } = true;
+            public bool FlightSettings { get; init; } = true;
+            public bool ForceFeedback { get; init; } = true;
+            public bool Turret { get; init; } = true;
+            public bool Game { get; init; } = true;
+            public bool Events { get; init; } = true;
+            public bool Header { get; init; } = true;
         }
 
         [ConfigGrouping("Data", "Adjust the members visible in the debug menu")]
@@ -98,6 +104,24 @@ internal sealed partial class LocalShipDataOverlay : CommonAbstractOverlay
 
         if (_config.VisibleMember.Player)
             currentY += DrawObject(SimDataProvider.LocalShip.Player, "Player", currentY, g).Height;
+
+        if (_config.VisibleMember.FlightSettings)
+            currentY += DrawObject(SimDataProvider.LocalShip.Flight.Settings, "Flight Settings", currentY, g).Height;
+
+        if (_config.VisibleMember.ForceFeedback)
+            currentY += DrawObject(SimDataProvider.LocalShip.ForceFeedback, "Force Feedback", currentY, g).Height;
+
+        if (_config.VisibleMember.Turret)
+            currentY += DrawObject(SimDataProvider.LocalShip.Turret, "Turret", currentY, g).Height;
+
+        if (_config.VisibleMember.Game)
+            currentY += DrawObject(SimDataProvider.LocalShip.Game, "Game", currentY, g).Height;
+
+        if (_config.VisibleMember.Events)
+            currentY += DrawObject(SimDataProvider.LocalShip.Events, "Events", currentY, g).Height;
+
+        if (_config.VisibleMember.Header)
+            currentY += DrawObject(SimDataProvider.LocalShip.Header, "Header", currentY, g).Height;
 
         this.Height = (int)currentY;
     }
