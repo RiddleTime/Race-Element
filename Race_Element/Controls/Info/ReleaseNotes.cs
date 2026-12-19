@@ -6,6 +6,11 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
+        {"2.9.1.2", "Now Playing HUD"+
+                    "\n- The spectrum is now split into bass, mid and treble zones, each with its own gradient colors."+
+                    "\n- Zone cutoff frequencies are configurable and thin divider lines between the zones can be toggled."+
+                    "\n- Added a peak/average band aggregation option, average shows the mean energy of a band instead of its loudest bin."+
+                    "\n- Applied to both the common and the ACC copy of the HUD."},
         {"2.9.1.0", "HUD tab"+
                     "\n- Pitwall section now also updates hud preview when changing settings."+
                     "\n- Color controls: RGB values are now shown and can be typed in directly, with the same look and behavior as the other settings, by Martin Kalenda."+

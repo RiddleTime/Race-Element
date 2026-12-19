@@ -32,8 +32,11 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private const string ArtistSongSeparator = "  -  ";
     private const string SongAlbumSeparator = "  |  ";
 
+    // Lowest frequency the visualizer covers; the zone cutoffs are layered on top.
+    private const float SpectrumFloorHz = 30f;
+
     private CachedBitmap? _cachedBackground;
-    private CachedBitmap? _barSprite;
+    private CachedBitmap[]? _zoneSprites;
     private SpectrumAnalyzer? _analyzer;
     private SpectrumJob? _job;
     private float[]? _previewLevels;
@@ -48,6 +51,8 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private int _barAreaHeight;
     private int[] _barX = [];
     private int[] _barWidths = [];
+    private int[] _barZones = [];
+    private int[] _dividerXs = [];
     private int _maxBarWidth;
     private NowPlayingInfo? _previewInfo;
     private CachedBitmap? _progressTrackSprite;
@@ -115,13 +120,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             _maxBarWidth = Math.Max(_maxBarWidth, _barWidths[i]);
         }
 
+        AssignZones(bandCount);
         BuildBackground();
-        BuildBarSprite();
+        BuildZoneSprites();
 
         if (_config.Progress.ShowProgress)
             BuildProgressSprites();
 
-        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate);
+        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate, SpectrumFloorHz, _config.Analysis.HighCutoffHz, _config.Analysis.BandAggregation);
         _job = new SpectrumJob(_analyzer)
         {
             IntervalMillis = Math.Max(2, 1000 / refreshRate),
@@ -156,29 +162,77 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         });
     }
 
-    private void BuildBarSprite()
+    /// <summary>
+    /// Maps every band to a bass, mid or treble zone using the configured cutoffs and
+    /// records the x positions where adjacent bands change zone, for the divider lines.
+    /// </summary>
+    private void AssignZones(int bandCount)
+    {
+        // Keep the cutoffs ordered: floor < low < mid < high.
+        float high = Math.Max(_config.Analysis.HighCutoffHz, SpectrumFloorHz * 2f);
+        float mid = Math.Clamp(_config.Analysis.MidCutoffHz, SpectrumFloorHz * 1.5f, high - 1f);
+        float low = Math.Clamp(_config.Analysis.LowCutoffHz, SpectrumFloorHz + 1f, mid - 1f);
+
+        _barZones = new int[bandCount];
+        int dividerCount = 0;
+        int previousZone = -1;
+        for (int i = 0; i < bandCount; i++)
+        {
+            // Same log spacing the analyzer uses to map bands to frequencies.
+            float center = SpectrumFloorHz * MathF.Pow(high / SpectrumFloorHz, (i + 0.5f) / bandCount);
+            int zone = center < low ? 0 : center < mid ? 1 : 2;
+            _barZones[i] = zone;
+
+            if (zone != previousZone)
+            {
+                if (previousZone >= 0 && dividerCount < _dividerXs.Length)
+                    _dividerXs[dividerCount++] = (_barX[i - 1] + _barWidths[i - 1] + _barX[i]) / 2;
+                previousZone = zone;
+            }
+        }
+        Array.Resize(ref _dividerXs, dividerCount);
+    }
+
+    /// <summary>
+    /// Pre-renders one three-stop gradient sprite per frequency zone, each with its own
+    /// top, middle and baseline color, so every zone keeps the original hot/cold ramp
+    /// look while being grouped by bass, mid and treble.
+    /// </summary>
+    private void BuildZoneSprites()
     {
         int width = _maxBarWidth;
         int height = _barAreaHeight;
 
-        // The framework CachedBitmap renders with anti-aliasing and high quality
-        // interpolation, so the gradient matches the background and text bitmaps.
-        _barSprite = new CachedBitmap(width, height, g =>
+        Color[][] zoneGradients =
+        [
+            [_config.Colors.LowZoneColorTop, _config.Colors.LowZoneColorMiddle, _config.Colors.LowZoneColorBottom],
+            [_config.Colors.MidZoneColorTop, _config.Colors.MidZoneColorMiddle, _config.Colors.MidZoneColorBottom],
+            [_config.Colors.HighZoneColorTop, _config.Colors.HighZoneColorMiddle, _config.Colors.HighZoneColorBottom],
+        ];
+        _zoneSprites = new CachedBitmap[zoneGradients.Length];
+
+        for (int zone = 0; zone < zoneGradients.Length; zone++)
         {
-            Rectangle sprite = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(sprite, _config.Colors.BarColorTop, _config.Colors.BarColorBottom, LinearGradientMode.Vertical)
+            Color[] gradient = zoneGradients[zone];
+
+            // The framework CachedBitmap renders with anti-aliasing and high quality
+            // interpolation, so the gradient matches the background and text bitmaps.
+            _zoneSprites[zone] = new CachedBitmap(width, height, g =>
             {
-                // Three stops so a hot/cold ramp can be built: peak color at the top,
-                // baseline color at the bottom and the middle color at 50%. With the
-                // default colors this still renders as the original two color blend.
-                InterpolationColors = new ColorBlend
+                Rectangle sprite = new(0, 0, width, height);
+                using LinearGradientBrush brush = new(sprite, gradient[0], gradient[2], LinearGradientMode.Vertical)
                 {
-                    Colors = [_config.Colors.BarColorTop, _config.Colors.BarColorMiddle, _config.Colors.BarColorBottom],
-                    Positions = [0f, 0.5f, 1f],
-                },
-            };
-            g.FillRectangle(brush, sprite);
-        });
+                    // Three stops per zone: peak color at the top, baseline color at the
+                    // bottom and the middle color at 50%, like the original bar gradient.
+                    InterpolationColors = new ColorBlend
+                    {
+                        Colors = gradient,
+                        Positions = [0f, 0.5f, 1f],
+                    },
+                };
+                g.FillRectangle(brush, sprite);
+            });
+        }
     }
 
     /// <summary>
@@ -227,8 +281,12 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _cachedBackground?.Dispose();
         _cachedBackground = null;
 
-        _barSprite?.Dispose();
-        _barSprite = null;
+        if (_zoneSprites != null)
+        {
+            foreach (CachedBitmap sprite in _zoneSprites)
+                sprite?.Dispose();
+            _zoneSprites = null;
+        }
 
         _progressTrackSprite?.Dispose();
         _progressTrackSprite = null;
@@ -254,21 +312,22 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         else
             DrawBars(g, _analyzer?.Levels);
 
+        DrawZoneDividers(g);
         DrawNowPlaying(g);
         DrawProgress(g);
     }
 
     /// <summary>
-    /// Blits the bottom part of the pre-rendered gradient sprite per band. Source and
+    /// Blits the bottom part of the pre-rendered zone gradient sprite per band. Source and
     /// destination rectangles have identical pixel dimensions, so every blit is a 1:1
     /// copy without resampling.
     /// </summary>
     private void DrawBars(Graphics g, float[]? levels)
     {
-        if (levels == null || _barSprite == null)
+        if (levels == null || _zoneSprites == null)
             return;
 
-        int spriteHeight = _barSprite.Height;
+        int spriteHeight = _zoneSprites[0].Height;
 
         for (int i = 0; i < levels.Length; i++)
         {
@@ -282,8 +341,22 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             int y = Padding + spriteHeight - barHeight;
 
             Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
-            _barSprite.Draw(g, source, x, y, barWidth, barHeight);
+            _zoneSprites[_barZones[i]].Draw(g, source, x, y, barWidth, barHeight);
         }
+    }
+
+    /// <summary>
+    /// Draws thin vertical divider lines between the bass, mid and treble zones at the
+    /// precomputed zone boundaries.
+    /// </summary>
+    private void DrawZoneDividers(Graphics g)
+    {
+        if (!_config.Analysis.ShowZoneDividers || _dividerXs.Length == 0)
+            return;
+
+        using Pen pen = new(_config.Analysis.ZoneDividerColor);
+        foreach (int x in _dividerXs)
+            g.DrawLine(pen, x, Padding, x, Padding + _barAreaHeight);
     }
 
     /// <summary>

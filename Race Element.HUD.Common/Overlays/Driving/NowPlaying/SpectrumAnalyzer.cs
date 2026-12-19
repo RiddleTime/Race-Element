@@ -34,8 +34,6 @@ internal sealed class SpectrumAnalyzer
     // cost roughly in half at high tick rates without a visible difference.
     private const int FftThrottleSamples = FftSize / 2;
 
-    private const float MinFrequency = 30f;
-    private const float MaxFrequency = 20000f;
     private const float DbFloor = -80f;
     private const float DbCeiling = -15f;
     private const float AttackTauSeconds = 0.03f;
@@ -43,6 +41,9 @@ internal sealed class SpectrumAnalyzer
 
     private readonly int _bandCount;
     private readonly float _tickSeconds;
+    private readonly float _minFrequency;
+    private readonly float _maxFrequency;
+    private readonly NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption _aggregation;
 
     // capture state, owned by the thread calling Process
     private WasapiRecorder? _recorder;
@@ -88,10 +89,16 @@ internal sealed class SpectrumAnalyzer
     /// </summary>
     /// <param name="bandCount">Number of frequency bands to publish.</param>
     /// <param name="tickSeconds">Interval in seconds between <see cref="Process"/> calls, used for frame rate independent smoothing.</param>
-    public SpectrumAnalyzer(int bandCount, double tickSeconds)
+    /// <param name="minFrequency">Lowest frequency covered by the first band in Hz.</param>
+    /// <param name="maxFrequency">Highest frequency covered by the last band in Hz.</param>
+    /// <param name="aggregation">How the FFT bins inside a band are combined into its level.</param>
+    public SpectrumAnalyzer(int bandCount, double tickSeconds, float minFrequency, float maxFrequency, NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption aggregation)
     {
         _bandCount = bandCount;
         _tickSeconds = (float)tickSeconds;
+        _minFrequency = minFrequency;
+        _maxFrequency = maxFrequency;
+        _aggregation = aggregation;
         _targets = new float[bandCount];
         _smoothed = new float[bandCount];
         _bufferA = new float[bandCount];
@@ -216,13 +223,13 @@ internal sealed class SpectrumAnalyzer
     private void BuildBandMap()
     {
         float binWidth = _sampleRate / (float)FftSize;
-        float maxFrequency = Math.Min(MaxFrequency, _sampleRate * 0.5f);
-        float ratio = maxFrequency / MinFrequency;
+        float maxFrequency = Math.Min(_maxFrequency, _sampleRate * 0.5f);
+        float ratio = maxFrequency / _minFrequency;
 
         for (int i = 0; i < _bandCount; i++)
         {
-            float low = MinFrequency * MathF.Pow(ratio, i / (float)_bandCount);
-            float high = MinFrequency * MathF.Pow(ratio, (i + 1) / (float)_bandCount);
+            float low = _minFrequency * MathF.Pow(ratio, i / (float)_bandCount);
+            float high = _minFrequency * MathF.Pow(ratio, (i + 1) / (float)_bandCount);
 
             int start = Math.Clamp((int)MathF.Round(low / binWidth), 1, _spectrum.Length - 2);
             int end = Math.Clamp((int)MathF.Round(high / binWidth), start + 1, _spectrum.Length);
@@ -403,16 +410,33 @@ internal sealed class SpectrumAnalyzer
 
         for (int i = 0; i < _bandCount; i++)
         {
-            float maxSquared = 0f;
-            for (int k = _bandStartBin[i]; k < _bandEndBin[i]; k++)
+            // Peak reports the loudest bin inside the band, average reports the mean
+            // energy, which is more honest for bands that span many bins.
+            float energy;
+            if (_aggregation == NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption.Average)
             {
-                Complex bin = _spectrum[k];
-                float squared = bin.Real * bin.Real + bin.Imaginary * bin.Imaginary;
-                if (squared > maxSquared)
-                    maxSquared = squared;
+                float sum = 0f;
+                for (int k = _bandStartBin[i]; k < _bandEndBin[i]; k++)
+                {
+                    Complex bin = _spectrum[k];
+                    sum += bin.Real * bin.Real + bin.Imaginary * bin.Imaginary;
+                }
+                energy = sum / Math.Max(1, _bandEndBin[i] - _bandStartBin[i]);
+            }
+            else
+            {
+                float maxSquared = 0f;
+                for (int k = _bandStartBin[i]; k < _bandEndBin[i]; k++)
+                {
+                    Complex bin = _spectrum[k];
+                    float squared = bin.Real * bin.Real + bin.Imaginary * bin.Imaginary;
+                    if (squared > maxSquared)
+                        maxSquared = squared;
+                }
+                energy = maxSquared;
             }
 
-            float decibels = 10f * MathF.Log10(maxSquared + 1e-20f);
+            float decibels = 10f * MathF.Log10(energy + 1e-20f);
             float level = (decibels - DbFloor) / (DbCeiling - DbFloor);
             _targets[i] = level < 0f ? 0f : level > 1f ? 1f : level;
         }

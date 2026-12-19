@@ -72,6 +72,38 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int RefreshRate { get; init; } = 40;
     }
 
+    [ConfigGrouping("Analysis", "Adjust the frequency zones, the band aggregation and the zone dividers.")]
+    public AnalysisGrouping Analysis { get; init; } = new();
+    public sealed class AnalysisGrouping
+    {
+        public enum BandAggregationOption
+        {
+            Peak,
+            Average,
+        }
+
+        [ToolTip("Upper frequency of the bass zone in Hz.\nThe bass zone spans from the analyzer floor up to this cutoff.")]
+        [FloatRange(50f, 1000f, 10f, 0)]
+        public float LowCutoffHz { get; init; } = 250f;
+
+        [ToolTip("Upper frequency of the mid zone in Hz.\nThe mid zone spans from the bass cutoff up to this cutoff.")]
+        [FloatRange(1000f, 8000f, 100f, 0)]
+        public float MidCutoffHz { get; init; } = 4000f;
+
+        [ToolTip("Upper frequency of the treble zone in Hz.\nThis is also the highest frequency the visualizer covers.")]
+        [FloatRange(8000f, 20000f, 500f, 0)]
+        public float HighCutoffHz { get; init; } = 20000f;
+
+        [ToolTip("Peak shows the loudest single frequency inside each band.\nAverage shows the mean energy of the band, which is more accurate for wide bands.")]
+        public BandAggregationOption BandAggregation { get; init; } = BandAggregationOption.Peak;
+
+        [ToolTip("Draws thin divider lines between the bass, mid and treble zones.")]
+        public bool ShowZoneDividers { get; init; } = true;
+
+        [ToolTip("Color of the zone divider lines.")]
+        public Color ZoneDividerColor { get; init; } = Color.FromArgb(120, 255, 255, 255);
+    }
+
     [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]
     public TextGrouping Text { get; init; } = new();
     public sealed class TextGrouping
@@ -136,19 +168,35 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public Color AccentColor { get; init; } = Color.FromArgb(40, 255, 70, 45);
     }
 
-    [ConfigGrouping("Bar Colors", "Adjust the colors of the spectrum bars and the track text.")]
+    [ConfigGrouping("Zone Colors", "Adjust the gradient colors of the bass, mid and treble spectrum bars.")]
     public ColorGrouping Colors { get; init; } = new();
     public sealed class ColorGrouping
     {
-        [ToolTip("Color at the peak (top) of the spectrum bars.\nOnly tall bars reach this color. Use a hot color\nfor a hot/cold look.")]
-        public Color BarColorTop { get; init; } = Color.FromArgb(255, 255, 196, 76);
+        [ToolTip("Color at the peak (top) of the bass zone bars.")]
+        public Color LowZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
 
-        [ToolTip("Color in the middle of the spectrum bars.\nSet it to build a smooth hot/cold ramp between the\nbaseline and the peak colors.")]
-        public Color BarColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+        [ToolTip("Color in the middle of the bass zone bars.")]
+        public Color LowZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
 
-        [ToolTip("Color at the baseline (bottom) of the spectrum bars.\nQuiet bars mostly show this color. Use a cool color\nfor a hot/cold look.")]
-        public Color BarColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+        [ToolTip("Color at the baseline (bottom) of the bass zone bars.")]
+        public Color LowZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
 
+        [ToolTip("Color at the peak (top) of the mid zone bars.")]
+        public Color MidZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
 
+        [ToolTip("Color in the middle of the mid zone bars.")]
+        public Color MidZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Color at the baseline (bottom) of the mid zone bars.")]
+        public Color MidZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+
+        [ToolTip("Color at the peak (top) of the treble zone bars.")]
+        public Color HighZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
+
+        [ToolTip("Color in the middle of the treble zone bars.")]
+        public Color HighZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Color at the baseline (bottom) of the treble zone bars.")]
+        public Color HighZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
     }
 }
