@@ -113,6 +113,24 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
 
             if (frame.Actor is { } actor)
                 MapActor(actor);
+
+            if (frame.ForceFeedback is { } forceFeedback)
+                MapForceFeedback(forceFeedback);
+
+            if (frame.Turret is { } turret)
+                MapTurret(turret);
+
+            if (frame.Game is { } game)
+                MapGame(game);
+
+            // Events are transient per frame; always replace the list.
+            MapEvents(frame.Events);
+
+            if (frame.Header is { } header)
+            {
+                _localShip.Header.Sequence = header.Sequence;
+                _localShip.Header.GameTimeUnixMilliseconds = header.GameTimeUnixMilliseconds;
+            }
         }
     }
 
@@ -128,6 +146,26 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
         {
             _localShip.General.MasterMode = masterMode.Mode.ToString();
             _localShip.General.MasterModeSpooled = masterMode.Spooled;
+        }
+
+        if (vehicle.Doors is { } doors)
+        {
+            _localShip.General.Doors.OpenState = doors.OpenState.ToString();
+            _localShip.General.Doors.LockState = doors.LockState.ToString();
+        }
+
+        if (vehicle.Annunciators is { } annunciators)
+        {
+            _localShip.General.Annunciators.Power = annunciators.Power.ToString();
+            _localShip.General.Annunciators.Weapons = annunciators.Weapons.ToString();
+            _localShip.General.Annunciators.Thrusters = annunciators.Thrusters.ToString();
+            _localShip.General.Annunciators.Shields = annunciators.Shields.ToString();
+            _localShip.General.Annunciators.Coolers = annunciators.Coolers.ToString();
+            _localShip.General.Annunciators.QuantumDrive = annunciators.QuantumDrive.ToString();
+            _localShip.General.Annunciators.Radar = annunciators.Radar.ToString();
+            _localShip.General.Annunciators.Proximity = annunciators.Proximity.ToString();
+            _localShip.General.Annunciators.Hit = annunciators.Hit.ToString();
+            _localShip.General.Annunciators.Missile = annunciators.Missile.ToString();
         }
 
         if (vehicle.Flight is { } flight)
@@ -164,6 +202,9 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
                     _localShip.Boost.Critical = boost.Critical;
                 }
             }
+
+            if (flight.Settings is { } settings)
+                MapFlightSettings(settings);
         }
 
         if (vehicle.Shields is { } shields)
@@ -220,6 +261,18 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
                 Amount = countermeasure.Amount,
             });
         }
+
+        if (weapons.Settings is { } settings)
+        {
+            _localShip.Weapons.Settings.FallbackConvergenceDistance = settings.FallbackConvergenceDistance;
+            _localShip.Weapons.Settings.MagnifiedUi = settings.MagnifiedUi;
+            _localShip.Weapons.Settings.PrecisionLines = settings.PrecisionLines;
+            _localShip.Weapons.Settings.StaggeredFire = settings.StaggeredFire;
+            _localShip.Weapons.Settings.UseLagPips = settings.UseLagPips;
+            _localShip.Weapons.Settings.UseSinglePips = settings.UseSinglePips;
+            _localShip.Weapons.Settings.UseFadingPips = settings.UseFadingPips;
+            _localShip.Weapons.Settings.GimbalsLocked = settings.GimbalsLocked;
+        }
     }
 
     private void MapActor(ActorTelemetry actor)
@@ -266,6 +319,29 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
             _localShip.Player.State.PlayerName = state.PlayerName;
             _localShip.Player.State.OperatorMode = state.OperatorMode?.ToString() ?? "Unknown";
             _localShip.Player.State.CrimeStat = state.CrimeStat;
+
+            if (state.TrackedContract is { } contract)
+            {
+                _localShip.Player.State.Contract.Revision = contract.Revision;
+                if (contract.Details is { } details)
+                {
+                    _localShip.Player.State.Contract.Title = details.Title;
+                    _localShip.Player.State.Contract.GiverName = details.GiverName;
+                    _localShip.Player.State.Contract.CurrentObjective = details.CurrentObjective ?? string.Empty;
+                    _localShip.Player.State.Contract.ObjectivesCompleted = details.ObjectivesCompleted;
+                    _localShip.Player.State.Contract.ObjectivesTotal = details.ObjectivesTotal;
+                    _localShip.Player.State.Contract.EndsAtUnixMilliseconds = details.EndsAtUnixMilliseconds;
+                }
+                _localShip.Player.State.Contract.IsPending = contract.IsPending;
+                _localShip.Player.State.Contract.DetailsRevision = contract.DetailsRevision;
+            }
+
+            if (state.Location is { } location)
+            {
+                _localShip.Player.State.Location.Hierarchy = [.. location.Hierarchy.Select(x => x.DisplayName)];
+                _localShip.Player.State.Location.Jurisdiction = location.Jurisdiction?.DisplayName ?? string.Empty;
+                _localShip.Player.State.Location.ArmisticeZone = location.ArmisticeZone;
+            }
         }
 
         if (actor.Environment is { } environment)
@@ -274,6 +350,107 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
             _localShip.Player.Environment.AmbientRadiationRate = environment.AmbientRadiationRate;
             _localShip.Player.Environment.BreathableAtmosphere = environment.BreathableAtmosphere;
         }
+    }
+
+    private void MapFlightSettings(FlightSettings settings)
+    {
+        var target = _localShip.Flight.Settings;
+        MapAvailability(target.Coupled, settings.Coupled);
+        MapAvailability(target.Esp, settings.Esp);
+        MapAvailability(target.GravityCompensation, settings.GravityCompensation);
+        MapAvailability(target.GSafe, settings.GSafe);
+        MapAvailability(target.CruiseMode, settings.CruiseMode);
+        MapAvailability(target.SpeedLimiter, settings.SpeedLimiter);
+        MapAvailability(target.ProximityAssist, settings.ProximityAssist);
+        MapAvailability(target.ProximityAssistLanding, settings.ProximityAssistLanding);
+        MapAvailability(target.Stability, settings.Stability);
+        MapAvailability(target.Core, settings.Core);
+        MapAvailability(target.WindCompensation, settings.WindCompensation);
+        MapAvailability(target.CommandBehaviour, settings.CommandBehaviour);
+
+        target.SpacebrakeEnablesBoost = settings.SpacebrakeEnablesBoost;
+        target.AdvancedHudScm = settings.AdvancedHudScm;
+        target.AdvancedHudNav = settings.AdvancedHudNav;
+        target.AdvancedHudLabels = settings.AdvancedHudLabels;
+        target.CoursePrediction = settings.CoursePrediction;
+        target.GSafeDisabledByBoost = settings.GSafeDisabledByBoost;
+        target.LightAmplification = settings.LightAmplification;
+    }
+
+    private void MapForceFeedback(ForceFeedbackTelemetry forceFeedback)
+    {
+        var target = _localShip.ForceFeedback;
+        MapAxis(target.Angular.X, forceFeedback.Angular?.X);
+        MapAxis(target.Angular.Y, forceFeedback.Angular?.Y);
+        MapAxis(target.Angular.Z, forceFeedback.Angular?.Z);
+        MapAxis(target.Linear.X, forceFeedback.Linear?.X);
+        MapAxis(target.Linear.Y, forceFeedback.Linear?.Y);
+        MapAxis(target.Linear.Z, forceFeedback.Linear?.Z);
+        target.Gunfire = forceFeedback.Gunfire;
+        target.StickShaker = forceFeedback.StickShaker;
+    }
+
+    private void MapTurret(TurretTelemetry turret)
+    {
+        _localShip.Turret.LightAmplification = turret.LightAmplification;
+    }
+
+    private void MapGame(GameTelemetry game)
+    {
+        _localShip.Game.State = game.State.ToString();
+        _localShip.Game.MenuOpen = game.MenuOpen;
+        _localShip.Game.GameMode = game.GameMode;
+
+        if (game.Debug is not { } debug) return;
+
+        var target = _localShip.Game.Debug;
+        target.Fps = debug.Fps;
+        target.FrameTimeMs = debug.FrameTimeMs;
+        target.MainThreadMs = debug.MainThreadMs;
+        target.RenderThreadMs = debug.RenderThreadMs;
+        target.GpuMs = debug.GpuMs;
+        target.UniverseTimeUnixMilliseconds = debug.UniverseTimeUnixMilliseconds;
+        target.ShardId = debug.ShardId ?? string.Empty;
+        target.ShardName = debug.ShardName ?? string.Empty;
+
+        if (debug.VideoMemory is { } videoMemory)
+        {
+            target.VideoMemory.UsedMb = videoMemory.UsedMb;
+            target.VideoMemory.BudgetMb = videoMemory.BudgetMb;
+        }
+        if (debug.Network is { } network)
+        {
+            target.Network.PingMs = network.PingMs;
+            target.Network.PacketLossPercent = network.PacketLossPercent;
+            target.Network.BitsPerSecondIn = network.BitsPerSecondIn;
+            target.Network.BitsPerSecondOut = network.BitsPerSecondOut;
+        }
+        if (debug.Server is { } server)
+        {
+            target.Server.Fps = server.Fps;
+            target.Server.MinFrameTimeMs = server.MinFrameTimeMs;
+            target.Server.MaxFrameTimeMs = server.MaxFrameTimeMs;
+            target.Server.HitchCount = server.HitchCount;
+        }
+    }
+
+    private void MapEvents(ValueList<GameEventType> events)
+    {
+        _localShip.Events.Clear();
+        foreach (var eventType in events)
+            _localShip.Events.Add(eventType.ToString());
+    }
+
+    private static void MapAvailability(ShipSettingAvailability target, Availability? source)
+    {
+        target.Enabled = source?.Enabled;
+        target.Active = source?.Active;
+    }
+
+    private static void MapAxis(ShipAxisFeedbackData target, AxisFeedback? source)
+    {
+        target.Resistance = source?.Resistance ?? 0;
+        target.Damping = source?.Damping ?? 0;
     }
 
     /// <summary>
