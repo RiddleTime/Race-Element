@@ -69,7 +69,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
         [IntRange(10, 200, 2)]
-        public int RefreshRate { get; init; } = 40;
+        public int RefreshRate { get; init; } = 60;
     }
 
     [ConfigGrouping("Zone", "Adjust where the bass, mid and treble zones end and how each band level is measured.")]
