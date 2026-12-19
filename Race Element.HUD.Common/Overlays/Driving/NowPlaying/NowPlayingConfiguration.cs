@@ -172,11 +172,11 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int BgColorTopOpacity { get; init; } = 210;
 
         [ToolTip("Bottom color of the background panel gradient.")]
-        public Color BgColorBottom { get; init; } = Color.FromArgb(26, 26, 26);
+        public Color BgColorBottom { get; init; } = Color.FromArgb(0, 0, 0);
 
         [ToolTip("Changes the opacity of the bottom color of the background panel gradient.")]
         [IntRange(0, 255, 1)]
-        public int BgColorBottomOpacity { get; init; } = 150;
+        public int BgColorBottomOpacity { get; init; } = 195;
 
         [ToolTip("Color of the thin accent line at the bottom of the panel.\nOnly drawn while the background is shown.")]
         public Color AccentColor { get; init; } = Color.FromArgb(255, 70, 45);
