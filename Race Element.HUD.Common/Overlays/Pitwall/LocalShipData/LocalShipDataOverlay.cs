@@ -38,6 +38,7 @@ internal sealed partial class LocalShipDataOverlay : CommonAbstractOverlay
             public bool Boost { get; init; } = true;
             public bool Quantum { get; init; } = true;
             public bool Weapons { get; init; } = true;
+            public bool Player { get; init; } = true;
         }
 
         [ConfigGrouping("Data", "Adjust the members visible in the debug menu")]
@@ -94,6 +95,9 @@ internal sealed partial class LocalShipDataOverlay : CommonAbstractOverlay
 
         if (_config.VisibleMember.Weapons)
             currentY += DrawObject(SimDataProvider.LocalShip.Weapons, "Weapons", currentY, g).Height;
+
+        if (_config.VisibleMember.Player)
+            currentY += DrawObject(SimDataProvider.LocalShip.Player, "Player", currentY, g).Height;
 
         this.Height = (int)currentY;
     }

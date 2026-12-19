@@ -23,6 +23,83 @@ public sealed record LocalShipData
     public ShipQuantumData Quantum { get; internal set; } = new();
 
     public ShipWeaponsData Weapons { get; internal set; } = new();
+
+    /// <summary>The player character (actor), independent of the vehicle.</summary>
+    public ShipPlayerData Player { get; internal set; } = new();
+}
+
+/// <summary>Player character data: vitals, state and surrounding environment.</summary>
+public sealed record ShipPlayerData
+{
+    public ShipPlayerVitalsData Vitals { get; internal set; } = new();
+
+    public ShipPlayerStateData State { get; internal set; } = new();
+
+    public ShipPlayerEnvironmentData Environment { get; internal set; } = new();
+}
+
+public sealed record ShipPlayerVitalsData
+{
+    public double Health { get; internal set; }
+    public double MaxHealth { get; internal set; }
+
+    /// <summary>Blood oxygen saturation, not the remaining suit oxygen.</summary>
+    public double Oxygen { get; internal set; }
+    public double MaxOxygen { get; internal set; }
+
+    public double Hunger { get; internal set; }
+    public double MaxHunger { get; internal set; }
+
+    public double Thirst { get; internal set; }
+    public double MaxThirst { get; internal set; }
+
+    /// <summary>Degrees Celsius.</summary>
+    public double BodyTemperature { get; internal set; }
+    public double MaxBodyTemperature { get; internal set; }
+
+    /// <summary>Beats per minute.</summary>
+    public double HeartRate { get; internal set; }
+
+    /// <summary>G.</summary>
+    public double Gravity { get; internal set; }
+
+    /// <summary>Atmospheres.</summary>
+    public double Pressure { get; internal set; }
+
+    /// <summary>0 sober, 1 mild, 2 intoxicated or 3 overdosed.</summary>
+    public int IntoxicationLevel { get; internal set; }
+}
+
+public sealed record ShipPlayerStateData
+{
+    /// <summary>How the character is moving: OnFoot, Eva, Seated or Unknown.</summary>
+    public string Locomotion { get; internal set; } = "Unknown";
+
+    /// <summary>Pilot, Gunner, Crew or Unknown.</summary>
+    public string CrewRole { get; internal set; } = "Unknown";
+
+    /// <summary>Name of the occupied seat; empty when not seated.</summary>
+    public string SeatName { get; internal set; } = string.Empty;
+
+    /// <summary>aUEC balance.</summary>
+    public long UecBalance { get; internal set; }
+
+    public string PlayerName { get; internal set; } = string.Empty;
+
+    /// <summary>Operator mode: Flight, Combat, Turret, Mining, QuantumNavigation, ... or Unknown.</summary>
+    public string OperatorMode { get; internal set; } = "Unknown";
+
+    public uint CrimeStat { get; internal set; }
+}
+
+public sealed record ShipPlayerEnvironmentData
+{
+    /// <summary>Degrees Celsius.</summary>
+    public double ExternalTemperature { get; internal set; }
+
+    public double AmbientRadiationRate { get; internal set; }
+
+    public bool BreathableAtmosphere { get; internal set; }
 }
 
 public sealed record ShipGeneralData

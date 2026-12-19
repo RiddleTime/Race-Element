@@ -74,8 +74,7 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
             await foreach (var frame in _client!.ReadTelemetryWithReconnectAsync(cancellationToken: ct))
             {
                 Interlocked.Exchange(ref _lastFrameTickCount, Environment.TickCount64);
-                if (frame.Vehicle is not null)
-                    MapVehicle(frame.Vehicle, frame.Weapons);
+                MapFrame(frame);
             }
         }
         catch (OperationCanceledException)
@@ -89,7 +88,7 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     }
 
     /// <summary>
-    /// Copies the latest vehicle frame into <paramref name="localShip"/> for consumers.
+    /// Copies the latest ship and player data into <paramref name="localShip"/> for consumers.
     /// </summary>
     public void UpdateShipData(ref LocalShipData localShip)
     {
@@ -99,114 +98,181 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
         }
     }
 
-    private void MapVehicle(VehicleTelemetry vehicle, WeaponsTelemetry? weapons)
+    /// <summary>
+    /// Frames are partial: only the sections the game sent are mapped, everything else keeps its previous value.
+    /// </summary>
+    private void MapFrame(TelemetryFrame frame)
     {
-        var ship = new LocalShipData();
+        lock (_lock)
+        {
+            if (frame.Vehicle is { } vehicle)
+                MapVehicle(vehicle);
 
-        ship.General.Name = vehicle.Name;
-        ship.General.ClassName = vehicle.ClassName;
-        ship.General.Manufacturer = vehicle.Manufacturer;
-        ship.General.VehicleType = vehicle.Type.ToString();
-        ship.General.LightsOn = vehicle.LightsOn;
-        ship.General.Health = vehicle.ReportedHealth;
+            if (frame.Weapons is { } weapons)
+                MapWeapons(weapons);
+
+            if (frame.Actor is { } actor)
+                MapActor(actor);
+        }
+    }
+
+    private void MapVehicle(VehicleTelemetry vehicle)
+    {
+        _localShip.General.Name = vehicle.Name;
+        _localShip.General.ClassName = vehicle.ClassName;
+        _localShip.General.Manufacturer = vehicle.Manufacturer;
+        _localShip.General.VehicleType = vehicle.Type.ToString();
+        _localShip.General.LightsOn = vehicle.LightsOn;
+        _localShip.General.Health = vehicle.ReportedHealth;
         if (vehicle.MasterMode is { } masterMode)
         {
-            ship.General.MasterMode = masterMode.Mode.ToString();
-            ship.General.MasterModeSpooled = masterMode.Spooled;
+            _localShip.General.MasterMode = masterMode.Mode.ToString();
+            _localShip.General.MasterModeSpooled = masterMode.Spooled;
         }
 
         if (vehicle.Flight is { } flight)
         {
-            ship.Flight.IsLanded = flight.IsLanded;
-            ship.Flight.LandingGear = flight.LandingGear?.ToString();
-            ship.Flight.Vtol = flight.Vtol?.ToString();
-            ship.Flight.Transformation = flight.Transformation?.ToString();
+            _localShip.Flight.IsLanded = flight.IsLanded;
+            _localShip.Flight.LandingGear = flight.LandingGear?.ToString();
+            _localShip.Flight.Vtol = flight.Vtol?.ToString();
+            _localShip.Flight.Transformation = flight.Transformation?.ToString();
 
             if (flight.Instruments is { } instruments)
             {
-                ship.Physics.SpeedMps = instruments.Speed;
-                ship.Physics.VerticalSpeedMps = instruments.VerticalSpeed;
-                ship.Physics.HeadingDegrees = instruments.Heading;
-                ship.Physics.AltitudeMeters = instruments.Altitude;
-                ship.Physics.RadarAltitudeMeters = instruments.RadarAltitude;
-                ship.Physics.AtmosphericDensity = instruments.AtmosphericDensity;
+                _localShip.Physics.SpeedMps = instruments.Speed;
+                _localShip.Physics.VerticalSpeedMps = instruments.VerticalSpeed;
+                _localShip.Physics.HeadingDegrees = instruments.Heading;
+                _localShip.Physics.AltitudeMeters = instruments.Altitude;
+                _localShip.Physics.RadarAltitudeMeters = instruments.RadarAltitude;
+                _localShip.Physics.AtmosphericDensity = instruments.AtmosphericDensity;
 
-                ship.Fuel.HydrogenFuel = instruments.HydrogenFuel;
-                ship.Fuel.QuantumFuel = instruments.QuantumFuel;
-                ship.Fuel.ReportedQuantumFuel = instruments.ReportedQuantumFuel;
+                _localShip.Fuel.HydrogenFuel = instruments.HydrogenFuel;
+                _localShip.Fuel.QuantumFuel = instruments.QuantumFuel;
+                _localShip.Fuel.ReportedQuantumFuel = instruments.ReportedQuantumFuel;
 
                 if (instruments.GMeter is { } gMeter)
                 {
-                    ship.Physics.GForceCurrent = gMeter.Current;
-                    ship.Physics.GForceMax = gMeter.Max;
+                    _localShip.Physics.GForceCurrent = gMeter.Current;
+                    _localShip.Physics.GForceMax = gMeter.Max;
                 }
 
                 if (instruments.Boost is { } boost)
                 {
-                    ship.Boost.Engaged = boost.Engaged;
-                    ship.Boost.Output = boost.Output;
-                    ship.Boost.Reserves = boost.Reserves;
-                    ship.Boost.Critical = boost.Critical;
+                    _localShip.Boost.Engaged = boost.Engaged;
+                    _localShip.Boost.Output = boost.Output;
+                    _localShip.Boost.Reserves = boost.Reserves;
+                    _localShip.Boost.Critical = boost.Critical;
                 }
             }
         }
 
         if (vehicle.Shields is { } shields)
         {
-            ship.Shields.Level = shields.Level;
-            ship.Shields.Faces = [.. shields.Faces];
+            _localShip.Shields.Level = shields.Level;
+            _localShip.Shields.Faces = [.. shields.Faces];
         }
 
         if (vehicle.Power is { } power)
         {
-            ship.Power.Powerplants = power.Powerplants;
-            ship.Power.Engines = power.Engines;
-            ship.Power.Weapons = power.Weapons;
-            ship.Power.Coolers = power.Coolers;
-            ship.Power.LifeSupport = power.LifeSupport;
-            ship.Power.GravityGenerators = power.GravityGenerators;
-            ship.Power.Sensors = power.Sensors;
-            ship.Power.ShieldGenerators = power.ShieldGenerators;
-            ship.Power.ShieldEmitters = power.ShieldEmitters;
+            _localShip.Power.Powerplants = power.Powerplants;
+            _localShip.Power.Engines = power.Engines;
+            _localShip.Power.Weapons = power.Weapons;
+            _localShip.Power.Coolers = power.Coolers;
+            _localShip.Power.LifeSupport = power.LifeSupport;
+            _localShip.Power.GravityGenerators = power.GravityGenerators;
+            _localShip.Power.Sensors = power.Sensors;
+            _localShip.Power.ShieldGenerators = power.ShieldGenerators;
+            _localShip.Power.ShieldEmitters = power.ShieldEmitters;
         }
 
         if (vehicle.QuantumTravel is { } quantum)
         {
-            ship.Quantum.State = quantum.State.ToString();
-            ship.Quantum.SpoolRatio = quantum.SpoolRatio;
-            ship.Quantum.CalibrationRatio = quantum.CalibrationRatio;
-            ship.Quantum.Destination = quantum.Destination?.DisplayName ?? string.Empty;
-            ship.Quantum.EtaSeconds = quantum.EtaSeconds;
-            ship.Quantum.RemainingDistanceMeters = quantum.RemainingDistanceMeters;
+            _localShip.Quantum.State = quantum.State.ToString();
+            _localShip.Quantum.SpoolRatio = quantum.SpoolRatio;
+            _localShip.Quantum.CalibrationRatio = quantum.CalibrationRatio;
+            _localShip.Quantum.Destination = quantum.Destination?.DisplayName ?? string.Empty;
+            _localShip.Quantum.EtaSeconds = quantum.EtaSeconds;
+            _localShip.Quantum.RemainingDistanceMeters = quantum.RemainingDistanceMeters;
+        }
+    }
+
+    private void MapWeapons(WeaponsTelemetry weapons)
+    {
+        _localShip.Weapons.PresetIndex = weapons.PresetIndex;
+        _localShip.Weapons.PresetName = weapons.PresetName;
+        _localShip.Weapons.Items.Clear();
+        foreach (var weapon in weapons.Weapons)
+        {
+            _localShip.Weapons.Items.Add(new ShipWeaponData
+            {
+                Name = weapon.Name,
+                IsPowered = weapon.IsPowered,
+                ReadyToFire = weapon.ReadyToFire,
+                InPreset = weapon.InPreset,
+            });
+        }
+        _localShip.Weapons.Countermeasures.Clear();
+        foreach (var countermeasure in weapons.Countermeasures)
+        {
+            _localShip.Weapons.Countermeasures.Add(new ShipCountermeasureData
+            {
+                Type = countermeasure.Type.ToString(),
+                Amount = countermeasure.Amount,
+            });
+        }
+    }
+
+    private void MapActor(ActorTelemetry actor)
+    {
+        if (actor.Vitals is { } vitals)
+        {
+            if (vitals.Health is { } health)
+            {
+                _localShip.Player.Vitals.Health = health.Current;
+                _localShip.Player.Vitals.MaxHealth = health.Max;
+            }
+            if (vitals.Oxygen is { } oxygen)
+            {
+                _localShip.Player.Vitals.Oxygen = oxygen.Current;
+                _localShip.Player.Vitals.MaxOxygen = oxygen.Max;
+            }
+            if (vitals.Hunger is { } hunger)
+            {
+                _localShip.Player.Vitals.Hunger = hunger.Current;
+                _localShip.Player.Vitals.MaxHunger = hunger.Max;
+            }
+            if (vitals.Thirst is { } thirst)
+            {
+                _localShip.Player.Vitals.Thirst = thirst.Current;
+                _localShip.Player.Vitals.MaxThirst = thirst.Max;
+            }
+            if (vitals.BodyTemperature is { } bodyTemperature)
+            {
+                _localShip.Player.Vitals.BodyTemperature = bodyTemperature.Current;
+                _localShip.Player.Vitals.MaxBodyTemperature = bodyTemperature.Max;
+            }
+            _localShip.Player.Vitals.HeartRate = vitals.HeartRate;
+            _localShip.Player.Vitals.Gravity = vitals.Gravity;
+            _localShip.Player.Vitals.Pressure = vitals.Pressure;
+            _localShip.Player.Vitals.IntoxicationLevel = vitals.IntoxicationLevel;
         }
 
-        if (weapons is not null)
+        if (actor.State is { } state)
         {
-            ship.Weapons.PresetIndex = weapons.PresetIndex;
-            ship.Weapons.PresetName = weapons.PresetName;
-            foreach (var weapon in weapons.Weapons)
-            {
-                ship.Weapons.Items.Add(new ShipWeaponData
-                {
-                    Name = weapon.Name,
-                    IsPowered = weapon.IsPowered,
-                    ReadyToFire = weapon.ReadyToFire,
-                    InPreset = weapon.InPreset,
-                });
-            }
-            foreach (var countermeasure in weapons.Countermeasures)
-            {
-                ship.Weapons.Countermeasures.Add(new ShipCountermeasureData
-                {
-                    Type = countermeasure.Type.ToString(),
-                    Amount = countermeasure.Amount,
-                });
-            }
+            _localShip.Player.State.Locomotion = state.Locomotion.ToString();
+            _localShip.Player.State.CrewRole = state.CrewRole.ToString();
+            _localShip.Player.State.SeatName = state.SeatName;
+            _localShip.Player.State.UecBalance = state.UecBalance;
+            _localShip.Player.State.PlayerName = state.PlayerName;
+            _localShip.Player.State.OperatorMode = state.OperatorMode?.ToString() ?? "Unknown";
+            _localShip.Player.State.CrimeStat = state.CrimeStat;
         }
 
-        lock (_lock)
+        if (actor.Environment is { } environment)
         {
-            _localShip = ship;
+            _localShip.Player.Environment.ExternalTemperature = environment.ExternalTemperature;
+            _localShip.Player.Environment.AmbientRadiationRate = environment.AmbientRadiationRate;
+            _localShip.Player.Environment.BreathableAtmosphere = environment.BreathableAtmosphere;
         }
     }
 
