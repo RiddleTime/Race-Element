@@ -6,7 +6,7 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.1.2", "Now Playing HUD"+
+        {"2.9.1.4", "Now Playing HUD"+
                     "\n- Added a Zone section: the spectrum is split into bass, mid and treble zones with configurable cutoff frequencies, each with its own gradient colors."+
                     "\n- Thin divider lines between the zones can be toggled and recolored."+
                     "\n- Added a peak/average band aggregation option, average shows the mean energy of a band instead of its loudest bin."+
