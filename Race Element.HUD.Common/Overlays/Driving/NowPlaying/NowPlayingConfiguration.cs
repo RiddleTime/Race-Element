@@ -25,10 +25,10 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
 
     public enum FontFamilyConfig
     {
+        Roboto,
         SegoeMono,
         Conthrax,
         Orbitron,
-        Roboto,
     }
 
     public NowPlayingConfiguration()
@@ -65,7 +65,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     {
         [ToolTip("Number of frequency bands shown by the visualizer.\nMore bands increase CPU cost.")]
         [IntRange(6, 120, 2)]
-        public int BandCount { get; init; } = 30;
+        public int BandCount { get; init; } = 76;
 
         [ToolTip("Render refresh rate of the HUD in Hz.\nLower values save CPU, higher values make the bars more responsive.")]
         [IntRange(10, 200, 2)]
@@ -94,11 +94,11 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public sealed class FontGrouping
     {
         [ToolTip("Font family of the track text.")]
-        public FontFamilyConfig FontFamily { get; init; } = FontFamilyConfig.SegoeMono;
+        public FontFamilyConfig FontFamily { get; init; } = FontFamilyConfig.Roboto;
 
         [ToolTip("Font size of the track text.")]
         [IntRange(5, 64, 1)]
-        public int Size { get; init; } = 14;
+        public int Size { get; init; } = 10;
     }
 
     [ConfigGrouping("Progress", "Adjust the playback progress line at the bottom of the HUD.")]
