@@ -466,16 +466,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
+            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
+
             // The shadow is baked into the same cached bitmap as the text, so every
             // frame still blits it 1:1 without extra drawing.
             if (shadowOffset > 0)
-            {
-                using SolidBrush shadowBrush = new(WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity));
-                g.DrawString(text, font, shadowBrush, new PointF(shadowOffset, shadowOffset), StringFormat.GenericTypographic);
-            }
-
-            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
-            g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
+                g.DrawStringWithShadow(text, font, brush, WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity), PointF.Empty, shadowOffset, StringFormat.GenericTypographic);
+            else
+                g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 
         _scrollStartTimestamp = TimeProvider.System.GetTimestamp();
