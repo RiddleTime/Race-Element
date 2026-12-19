@@ -40,6 +40,7 @@ internal sealed class NowPlayingService
         if (_thread != null)
             return;
 
+        _stopRequested = false;
         _thread = new Thread(Run)
         {
             IsBackground = true,
