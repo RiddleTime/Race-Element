@@ -43,7 +43,7 @@ internal sealed class SpectrumAnalyzer
     private readonly float _tickSeconds;
     private readonly float _minFrequency;
     private readonly float _maxFrequency;
-    private readonly NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption _aggregation;
+    private readonly NowPlayingConfiguration.ZoneGrouping.BandAggregationOption _aggregation;
 
     // capture state, owned by the thread calling Process
     private WasapiRecorder? _recorder;
@@ -92,7 +92,7 @@ internal sealed class SpectrumAnalyzer
     /// <param name="minFrequency">Lowest frequency covered by the first band in Hz.</param>
     /// <param name="maxFrequency">Highest frequency covered by the last band in Hz.</param>
     /// <param name="aggregation">How the FFT bins inside a band are combined into its level.</param>
-    public SpectrumAnalyzer(int bandCount, double tickSeconds, float minFrequency, float maxFrequency, NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption aggregation)
+    public SpectrumAnalyzer(int bandCount, double tickSeconds, float minFrequency, float maxFrequency, NowPlayingConfiguration.ZoneGrouping.BandAggregationOption aggregation)
     {
         _bandCount = bandCount;
         _tickSeconds = (float)tickSeconds;
@@ -413,7 +413,7 @@ internal sealed class SpectrumAnalyzer
             // Peak reports the loudest bin inside the band, average reports the mean
             // energy, which is more honest for bands that span many bins.
             float energy;
-            if (_aggregation == NowPlayingConfiguration.AnalysisGrouping.BandAggregationOption.Average)
+            if (_aggregation == NowPlayingConfiguration.ZoneGrouping.BandAggregationOption.Average)
             {
                 float sum = 0f;
                 for (int k = _bandStartBin[i]; k < _bandEndBin[i]; k++)

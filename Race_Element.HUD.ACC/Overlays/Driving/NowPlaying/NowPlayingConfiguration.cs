@@ -72,9 +72,9 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int RefreshRate { get; init; } = 40;
     }
 
-    [ConfigGrouping("Analysis", "Adjust the frequency zones, the band aggregation and the zone dividers.")]
-    public AnalysisGrouping Analysis { get; init; } = new();
-    public sealed class AnalysisGrouping
+    [ConfigGrouping("Zone", "Adjust where the bass, mid and treble zones end, how each band level is measured and whether thin lines mark the zone boundaries.")]
+    public ZoneGrouping Zone { get; init; } = new();
+    public sealed class ZoneGrouping
     {
         public enum BandAggregationOption
         {
@@ -101,7 +101,11 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public bool ShowZoneDividers { get; init; } = true;
 
         [ToolTip("Color of the zone divider lines.")]
-        public Color ZoneDividerColor { get; init; } = Color.FromArgb(120, 255, 255, 255);
+        public Color ZoneDividerColor { get; init; } = Color.FromArgb(255, 255, 255);
+
+        [ToolTip("Changes the opacity of the zone divider lines.")]
+        [IntRange(0, 255, 1)]
+        public int ZoneDividerOpacity { get; init; } = 120;
     }
 
     [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]
@@ -119,6 +123,10 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
 
         [ToolTip("Color of the currently playing track text.")]
         public Color TextColor { get; init; } = Color.FromArgb(235, 235, 235);
+
+        [ToolTip("Changes the opacity of the track text color.")]
+        [IntRange(0, 255, 1)]
+        public int TextOpacity { get; init; } = 235;
     }
 
     [ConfigGrouping("Font", "Adjust the font used for the track text.")]
@@ -145,10 +153,18 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int Height { get; init; } = 3;
 
         [ToolTip("Color of the filled part of the progress line.")]
-        public Color ProgressColor { get; init; } = Color.FromArgb(255, 255, 122, 60);
+        public Color FillColor { get; init; } = Color.FromArgb(255, 122, 60);
+
+        [ToolTip("Changes the opacity of the filled part of the progress line.")]
+        [IntRange(0, 255, 1)]
+        public int FillOpacity { get; init; } = 255;
 
         [ToolTip("Color of the unfilled track behind the progress line.")]
-        public Color ProgressTrackColor { get; init; } = Color.FromArgb(80, 255, 255, 255);
+        public Color TrackColor { get; init; } = Color.FromArgb(255, 255, 255);
+
+        [ToolTip("Changes the opacity of the unfilled track behind the progress line.")]
+        [IntRange(0, 255, 1)]
+        public int TrackOpacity { get; init; } = 80;
     }
 
     [ConfigGrouping("Background", "Show and adjust the background panel behind the HUD.")]
@@ -159,13 +175,25 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public bool ShowBackground { get; init; } = true;
 
         [ToolTip("Top color of the background panel gradient.")]
-        public Color BackgroundColorTop { get; init; } = Color.FromArgb(210, 12, 12, 12);
+        public Color BgColorTop { get; init; } = Color.FromArgb(12, 12, 12);
+
+        [ToolTip("Changes the opacity of the top color of the background panel gradient.")]
+        [IntRange(0, 255, 1)]
+        public int BgColorTopOpacity { get; init; } = 210;
 
         [ToolTip("Bottom color of the background panel gradient.")]
-        public Color BackgroundColorBottom { get; init; } = Color.FromArgb(150, 26, 26, 26);
+        public Color BgColorBottom { get; init; } = Color.FromArgb(26, 26, 26);
+
+        [ToolTip("Changes the opacity of the bottom color of the background panel gradient.")]
+        [IntRange(0, 255, 1)]
+        public int BgColorBottomOpacity { get; init; } = 150;
 
         [ToolTip("Color of the thin accent line at the bottom of the panel.\nOnly drawn while the background is shown.")]
-        public Color AccentColor { get; init; } = Color.FromArgb(40, 255, 70, 45);
+        public Color AccentColor { get; init; } = Color.FromArgb(255, 70, 45);
+
+        [ToolTip("Changes the opacity of the accent line at the bottom of the panel.")]
+        [IntRange(0, 255, 1)]
+        public int AccentColorOpacity { get; init; } = 40;
     }
 
     [ConfigGrouping("Zone Colors", "Adjust the gradient colors of the bass, mid and treble spectrum bars.")]
@@ -173,30 +201,66 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
     public sealed class ColorGrouping
     {
         [ToolTip("Color at the peak (top) of the bass zone bars.")]
-        public Color LowZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
+        public Color BassTopColor { get; init; } = Color.FromArgb(255, 196, 76);
+
+        [ToolTip("Changes the opacity of the peak color of the bass zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int BassTopOpacity { get; init; } = 255;
 
         [ToolTip("Color in the middle of the bass zone bars.")]
-        public Color LowZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+        public Color BassMiddleColor { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Changes the opacity of the middle color of the bass zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int BassMiddleOpacity { get; init; } = 255;
 
         [ToolTip("Color at the baseline (bottom) of the bass zone bars.")]
-        public Color LowZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+        public Color BassBottomColor { get; init; } = Color.FromArgb(255, 208, 66, 38);
+
+        [ToolTip("Changes the opacity of the baseline color of the bass zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int BassBottomOpacity { get; init; } = 255;
 
         [ToolTip("Color at the peak (top) of the mid zone bars.")]
-        public Color MidZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
+        public Color MidTopColor { get; init; } = Color.FromArgb(255, 196, 76);
+
+        [ToolTip("Changes the opacity of the peak color of the mid zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int MidTopOpacity { get; init; } = 255;
 
         [ToolTip("Color in the middle of the mid zone bars.")]
-        public Color MidZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+        public Color MidMiddleColor { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Changes the opacity of the middle color of the mid zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int MidMiddleOpacity { get; init; } = 255;
 
         [ToolTip("Color at the baseline (bottom) of the mid zone bars.")]
-        public Color MidZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+        public Color MidBottomColor { get; init; } = Color.FromArgb(255, 208, 66, 38);
+
+        [ToolTip("Changes the opacity of the baseline color of the mid zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int MidBottomOpacity { get; init; } = 255;
 
         [ToolTip("Color at the peak (top) of the treble zone bars.")]
-        public Color HighZoneColorTop { get; init; } = Color.FromArgb(255, 196, 76);
+        public Color TrebleTopColor { get; init; } = Color.FromArgb(255, 196, 76);
+
+        [ToolTip("Changes the opacity of the peak color of the treble zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int TrebleTopOpacity { get; init; } = 255;
 
         [ToolTip("Color in the middle of the treble zone bars.")]
-        public Color HighZoneColorMiddle { get; init; } = Color.FromArgb(232, 131, 57);
+        public Color TrebleMiddleColor { get; init; } = Color.FromArgb(232, 131, 57);
+
+        [ToolTip("Changes the opacity of the middle color of the treble zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int TrebleMiddleOpacity { get; init; } = 255;
 
         [ToolTip("Color at the baseline (bottom) of the treble zone bars.")]
-        public Color HighZoneColorBottom { get; init; } = Color.FromArgb(255, 208, 66, 38);
+        public Color TrebleBottomColor { get; init; } = Color.FromArgb(255, 208, 66, 38);
+
+        [ToolTip("Changes the opacity of the baseline color of the treble zone bars.")]
+        [IntRange(0, 255, 1)]
+        public int TrebleBottomOpacity { get; init; } = 255;
     }
 }

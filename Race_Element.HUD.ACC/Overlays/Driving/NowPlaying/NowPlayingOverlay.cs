@@ -127,7 +127,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         if (_config.Progress.ShowProgress)
             BuildProgressSprites();
 
-        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate, SpectrumFloorHz, _config.Analysis.HighCutoffHz, _config.Analysis.BandAggregation);
+        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate, SpectrumFloorHz, _config.Zone.HighCutoffHz, _config.Zone.BandAggregation);
         _job = new SpectrumJob(_analyzer)
         {
             IntervalMillis = Math.Max(2, 1000 / refreshRate),
@@ -154,10 +154,10 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _cachedBackground = new CachedBitmap(width, height, g =>
         {
             Rectangle panel = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(panel, _config.Background.BackgroundColorTop, _config.Background.BackgroundColorBottom, LinearGradientMode.Vertical);
+            using LinearGradientBrush brush = new(panel, WithOpacity(_config.Background.BgColorTop, _config.Background.BgColorTopOpacity), WithOpacity(_config.Background.BgColorBottom, _config.Background.BgColorBottomOpacity), LinearGradientMode.Vertical);
             g.FillRoundedRectangle(brush, panel, rounding);
 
-            using Pen accent = new(_config.Background.AccentColor);
+            using Pen accent = new(WithOpacity(_config.Background.AccentColor, _config.Background.AccentColorOpacity));
             g.DrawLine(accent, rounding, height - 1, width - rounding, height - 1);
         });
     }
@@ -169,9 +169,9 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private void AssignZones(int bandCount)
     {
         // Keep the cutoffs ordered: floor < low < mid < high.
-        float high = Math.Max(_config.Analysis.HighCutoffHz, SpectrumFloorHz * 2f);
-        float mid = Math.Clamp(_config.Analysis.MidCutoffHz, SpectrumFloorHz * 1.5f, high - 1f);
-        float low = Math.Clamp(_config.Analysis.LowCutoffHz, SpectrumFloorHz + 1f, mid - 1f);
+        float high = Math.Max(_config.Zone.HighCutoffHz, SpectrumFloorHz * 2f);
+        float mid = Math.Clamp(_config.Zone.MidCutoffHz, SpectrumFloorHz * 1.5f, high - 1f);
+        float low = Math.Clamp(_config.Zone.LowCutoffHz, SpectrumFloorHz + 1f, mid - 1f);
 
         _barZones = new int[bandCount];
         int dividerCount = 0;
@@ -205,9 +205,21 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         Color[][] zoneGradients =
         [
-            [_config.Colors.LowZoneColorTop, _config.Colors.LowZoneColorMiddle, _config.Colors.LowZoneColorBottom],
-            [_config.Colors.MidZoneColorTop, _config.Colors.MidZoneColorMiddle, _config.Colors.MidZoneColorBottom],
-            [_config.Colors.HighZoneColorTop, _config.Colors.HighZoneColorMiddle, _config.Colors.HighZoneColorBottom],
+            [
+                WithOpacity(_config.Colors.BassTopColor, _config.Colors.BassTopOpacity),
+                WithOpacity(_config.Colors.BassMiddleColor, _config.Colors.BassMiddleOpacity),
+                WithOpacity(_config.Colors.BassBottomColor, _config.Colors.BassBottomOpacity),
+            ],
+            [
+                WithOpacity(_config.Colors.MidTopColor, _config.Colors.MidTopOpacity),
+                WithOpacity(_config.Colors.MidMiddleColor, _config.Colors.MidMiddleOpacity),
+                WithOpacity(_config.Colors.MidBottomColor, _config.Colors.MidBottomOpacity),
+            ],
+            [
+                WithOpacity(_config.Colors.TrebleTopColor, _config.Colors.TrebleTopOpacity),
+                WithOpacity(_config.Colors.TrebleMiddleColor, _config.Colors.TrebleMiddleOpacity),
+                WithOpacity(_config.Colors.TrebleBottomColor, _config.Colors.TrebleBottomOpacity),
+            ],
         ];
         _zoneSprites = new CachedBitmap[zoneGradients.Length];
 
@@ -236,6 +248,11 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     }
 
     /// <summary>
+    /// Applies an opacity value to a color, replacing its alpha channel.
+    /// </summary>
+    private static Color WithOpacity(Color color, int opacity) => Color.FromArgb(opacity, color.R, color.G, color.B);
+
+    /// <summary>
     /// Pre-renders the progress track and its filled part at the exact window size, so
     /// every frame only blits a 1:1 slice of the fill sprite without resampling, the same
     /// way the spectrum bars reuse <see cref="_barSprite"/>.
@@ -249,14 +266,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _progressTrackSprite = new CachedBitmap(width, height, g =>
         {
             Rectangle sprite = new(0, 0, width, height);
-            using SolidBrush brush = new(_config.Progress.ProgressTrackColor);
+            using SolidBrush brush = new(WithOpacity(_config.Progress.TrackColor, _config.Progress.TrackOpacity));
             g.FillRoundedRectangle(brush, sprite, rounding);
         });
 
         _progressFillSprite = new CachedBitmap(width, height, g =>
         {
             Rectangle sprite = new(0, 0, width, height);
-            using SolidBrush brush = new(_config.Progress.ProgressColor);
+            using SolidBrush brush = new(WithOpacity(_config.Progress.FillColor, _config.Progress.FillOpacity));
             g.FillRoundedRectangle(brush, sprite, rounding);
         });
     }
@@ -351,10 +368,10 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     /// </summary>
     private void DrawZoneDividers(Graphics g)
     {
-        if (!_config.Analysis.ShowZoneDividers || _dividerXs.Length == 0)
+        if (!_config.Zone.ShowZoneDividers || _dividerXs.Length == 0)
             return;
 
-        using Pen pen = new(_config.Analysis.ZoneDividerColor);
+        using Pen pen = new(WithOpacity(_config.Zone.ZoneDividerColor, _config.Zone.ZoneDividerOpacity));
         foreach (int x in _dividerXs)
             g.DrawLine(pen, x, Padding, x, Padding + _barAreaHeight);
     }
@@ -474,7 +491,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
-            using SolidBrush brush = new(_config.Text.TextColor);
+            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
             g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 
