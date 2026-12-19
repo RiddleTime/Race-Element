@@ -72,7 +72,7 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
         public int RefreshRate { get; init; } = 40;
     }
 
-    [ConfigGrouping("Zone", "Adjust where the bass, mid and treble zones end, how each band level is measured and whether thin lines mark the zone boundaries.")]
+    [ConfigGrouping("Zone", "Adjust where the bass, mid and treble zones end and how each band level is measured.")]
     public ZoneGrouping Zone { get; init; } = new();
     public sealed class ZoneGrouping
     {
@@ -96,16 +96,6 @@ internal sealed class NowPlayingConfiguration : OverlayConfiguration
 
         [ToolTip("Peak shows the loudest single frequency inside each band.\nAverage shows the mean energy of the band, which is more accurate for wide bands.")]
         public BandAggregationOption BandAggregation { get; init; } = BandAggregationOption.Peak;
-
-        [ToolTip("Draws thin divider lines between the bass, mid and treble zones.")]
-        public bool ShowZoneDividers { get; init; } = true;
-
-        [ToolTip("Color of the zone divider lines.")]
-        public Color ZoneDividerColor { get; init; } = Color.FromArgb(255, 255, 255);
-
-        [ToolTip("Changes the opacity of the zone divider lines.")]
-        [IntRange(0, 255, 1)]
-        public int ZoneDividerOpacity { get; init; } = 120;
     }
 
     [ConfigGrouping("Text", "Adjust how the currently playing track is shown.")]

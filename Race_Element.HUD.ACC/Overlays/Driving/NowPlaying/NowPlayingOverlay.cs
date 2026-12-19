@@ -52,7 +52,6 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private int[] _barX = [];
     private int[] _barWidths = [];
     private int[] _barZones = [];
-    private int[] _dividerXs = [];
     private int _maxBarWidth;
     private NowPlayingInfo? _previewInfo;
     private CachedBitmap? _progressTrackSprite;
@@ -163,8 +162,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     }
 
     /// <summary>
-    /// Maps every band to a bass, mid or treble zone using the configured cutoffs and
-    /// records the x positions where adjacent bands change zone, for the divider lines.
+    /// Maps every band to a bass, mid or treble zone using the configured cutoffs.
     /// </summary>
     private void AssignZones(int bandCount)
     {
@@ -174,23 +172,12 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         float low = Math.Clamp(_config.Zone.LowCutoffHz, SpectrumFloorHz + 1f, mid - 1f);
 
         _barZones = new int[bandCount];
-        int dividerCount = 0;
-        int previousZone = -1;
         for (int i = 0; i < bandCount; i++)
         {
             // Same log spacing the analyzer uses to map bands to frequencies.
             float center = SpectrumFloorHz * MathF.Pow(high / SpectrumFloorHz, (i + 0.5f) / bandCount);
-            int zone = center < low ? 0 : center < mid ? 1 : 2;
-            _barZones[i] = zone;
-
-            if (zone != previousZone)
-            {
-                if (previousZone >= 0 && dividerCount < _dividerXs.Length)
-                    _dividerXs[dividerCount++] = (_barX[i - 1] + _barWidths[i - 1] + _barX[i]) / 2;
-                previousZone = zone;
-            }
+            _barZones[i] = center < low ? 0 : center < mid ? 1 : 2;
         }
-        Array.Resize(ref _dividerXs, dividerCount);
     }
 
     /// <summary>
@@ -329,7 +316,6 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         else
             DrawBars(g, _analyzer?.Levels);
 
-        DrawZoneDividers(g);
         DrawNowPlaying(g);
         DrawProgress(g);
     }
@@ -360,20 +346,6 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
             _zoneSprites[_barZones[i]].Draw(g, source, x, y, barWidth, barHeight);
         }
-    }
-
-    /// <summary>
-    /// Draws thin vertical divider lines between the bass, mid and treble zones at the
-    /// precomputed zone boundaries.
-    /// </summary>
-    private void DrawZoneDividers(Graphics g)
-    {
-        if (!_config.Zone.ShowZoneDividers || _dividerXs.Length == 0)
-            return;
-
-        using Pen pen = new(WithOpacity(_config.Zone.ZoneDividerColor, _config.Zone.ZoneDividerOpacity));
-        foreach (int x in _dividerXs)
-            g.DrawLine(pen, x, Padding, x, Padding + _barAreaHeight);
     }
 
     /// <summary>
