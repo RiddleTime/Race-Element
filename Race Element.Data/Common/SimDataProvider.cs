@@ -17,7 +17,9 @@ using RaceElement.Data.Games.DirtRally2;
 using RaceElement.Data.Games.BeamNG;
 using RaceElement.Data.Games.RichardBurnsRally;
 using RaceElement.Data.Common.SimulatorData.LocalPlane;
+using RaceElement.Data.Common.SimulatorData.LocalShip;
 using RaceElement.Data.Games.MicrosoftFlightSimulator;
+using RaceElement.Data.Games.StarCitizen;
 
 namespace RaceElement.Data.Common;
 
@@ -59,6 +61,13 @@ public static class SimDataProvider
 
     private static LocalPlaneData _localPlane = new();
     public static LocalPlaneData LocalPlane { get => _localPlane; }
+    #endregion
+
+
+    #region Ship Data
+
+    private static LocalShipData _localShip = new();
+    public static LocalShipData LocalShip { get => _localShip; }
     #endregion
 
 
@@ -207,6 +216,12 @@ public static class SimDataProvider
                     ((MicrosoftFlightSimulatorDataProvider)Instance).UpdateFlightData(ref _localPlane);
                     break;
                 }
+            case Game.StarCitizen:
+                {
+                    Instance ??= new StarCitizenDataProvider();
+                    ((StarCitizenDataProvider)Instance).UpdateShipData(ref _localShip);
+                    break;
+                }
             //  case Game.BeamNG:
             //      {
             //          Instance ??= new BeamNGDataProvider();
@@ -230,6 +245,7 @@ public static class SimDataProvider
         _localCarData = new LocalCarData();
         _session = new SessionData();
         _gameData = new GameData();
+        _localShip = new LocalShipData();
     }
 
     internal static void Stop()

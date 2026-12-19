@@ -12,7 +12,7 @@ namespace RaceElement.HUD.Common.Overlays.Driving.Speedometer;
 [Overlay(
     Name = "Speedometer",
     Description = "The current speed as text",
-    UnsupportedGames = Game.MicrosoftFlightSimulator2020 | Game.MicrosoftFlightSimulator2024,
+    UnsupportedGames = Game.MicrosoftFlightSimulator2020 | Game.MicrosoftFlightSimulator2024 | Game.StarCitizen,
     Authors = ["Reinier Klarenberg"]
 )]
 internal sealed class SpeedometerOverlay(Rectangle rectangle) : CommonAbstractOverlay(rectangle, "Speedometer")

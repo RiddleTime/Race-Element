@@ -1,4 +1,5 @@
 ﻿using RaceElement.Data.Games;
+using RaceElement.Data.Games.StarCitizen;
 using System;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
@@ -101,6 +102,50 @@ public partial class GameSettingsTab : UserControl
 
             stackPanelSettings.Children.Add(grid);
         }
+
+        AddStarCitizenSettings(stackPanelSettings);
+    }
+
+    private void AddStarCitizenSettings(StackPanel stackPanelSettings)
+    {
+        StarCitizenSettings starCitizenSettings = new();
+        var settings = starCitizenSettings.Get();
+
+        Grid grid = new()
+        {
+            Margin = new Thickness(0, 0, 0, 10),
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition() { Width = new GridLength(2, GridUnitType.Star) });
+
+        TextBlock title = new TextBlock()
+        {
+            Text = Game.StarCitizen.ToFriendlyName(),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new(10, 0, 0, 0)
+        };
+        grid.Children.Add(title);
+        Grid.SetColumn(title, 0);
+
+        TextBox textBox = new()
+        {
+            Margin = new Thickness(10, 0, 10, 0),
+            ToolTip = "Telemetry passphrase from the game: FOIP options > Game Telemetry > Game Telemetry Passphrase"
+        };
+        textBox.Text = settings.Passphrase;
+        ToolTipService.SetInitialShowDelay(textBox, 0);
+        ToolTipService.SetPlacement(textBox, System.Windows.Controls.Primitives.PlacementMode.Left);
+        ToolTipService.SetHorizontalOffset(textBox, -20);
+
+        textBox.TextChanged += (s, e) =>
+        {
+            settings.Passphrase = textBox.Text;
+            starCitizenSettings.Save(settings);
+        };
+        grid.Children.Add(textBox);
+        Grid.SetColumn(textBox, 1);
+
+        stackPanelSettings.Children.Add(grid);
     }
 
 }
