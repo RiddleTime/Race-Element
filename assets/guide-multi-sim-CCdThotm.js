@@ -115,6 +115,15 @@ Below you can find a guide for each game that requires a setup. If you can&#39;t
 <li>Go to Options -&gt; Gameplay: Set <code>rFactor2SharedMemoryMapPlugin64</code> to <code>ON</code></li>
 <li>Restart the game</li>
 </ol>
+<h1 id="star-citizen">Star Citizen</h1>
+<p>Star Citizen sends ship and player telemetry over its local game telemetry service, which is protected by a passphrase.</p><ol>
+<li>Start Star Citizen and open Options (FOIP)</li>
+<li>Enable Game Telemetry</li>
+<li>Copy the Game Telemetry Passphrase shown in the options</li>
+<li>In Race Element, open Settings -&gt; Games -&gt; Star Citizen</li>
+<li>Paste the passphrase into the Passphrase field and save</li>
+<li>Start flying; Race Element connects to the telemetry service on 127.0.0.1:2942 automatically</li>
+</ol>
 <h1 id="wrc-generations">WRC Generations</h1>
 <ol>
 <li>Open Windows Explorer</li>
