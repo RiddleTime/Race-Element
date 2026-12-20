@@ -10,6 +10,7 @@ public static class ReleaseNotes
                     "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
                     "\n\nStar Citizen HUDs"+
                     "\n- Added Player Vitals HUD: health, oxygen, food, water and body temperature bars with heart rate."+
+                    "\n- Added Travel Time HUD: quantum destination, ETA, distance to destination and current location, only visible while quantum traveling or when a destination is set."+
                     "\n- Added LocalShipData overlay in the Pitwall section: shows the ship telemetry data with per-section toggles."+
                     "\n\nNow Playing HUD"+
                     "\n- Added a Zone section: the spectrum is split into bass, mid and treble zones with configurable cutoff frequencies, each with its own gradient colors."+
