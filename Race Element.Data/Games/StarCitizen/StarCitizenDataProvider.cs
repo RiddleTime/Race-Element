@@ -253,7 +253,11 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
         if (vehicle.Shields is { } shields)
         {
             _localShip.Shields.Level = shields.Level;
-            _localShip.Shields.Faces = [.. shields.Faces];
+
+            // Keep the current array while the values are unchanged; steady frames allocate nothing.
+            var faces = _localShip.Shields.Faces;
+            if (faces.Length != shields.Faces.Count || !FacesMatch(faces, shields.Faces))
+                _localShip.Shields.Faces = [.. shields.Faces];
         }
 
         if (vehicle.Power is { } power)
@@ -284,25 +288,37 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     {
         _localShip.Weapons.PresetIndex = weapons.PresetIndex;
         _localShip.Weapons.PresetName = weapons.PresetName;
-        _localShip.Weapons.Items.Clear();
-        foreach (var weapon in weapons.Weapons)
+
+        // Rebuild the lists only when something actually changed; steady frames keep the
+        // current instances and allocate nothing.
+        var items = _localShip.Weapons.Items;
+        if (!WeaponsMatch(items, weapons.Weapons))
         {
-            _localShip.Weapons.Items.Add(new ShipWeaponData
+            items.Clear();
+            foreach (var weapon in weapons.Weapons)
             {
-                Name = weapon.Name,
-                IsPowered = weapon.IsPowered,
-                ReadyToFire = weapon.ReadyToFire,
-                InPreset = weapon.InPreset,
-            });
+                items.Add(new ShipWeaponData
+                {
+                    Name = weapon.Name,
+                    IsPowered = weapon.IsPowered,
+                    ReadyToFire = weapon.ReadyToFire,
+                    InPreset = weapon.InPreset,
+                });
+            }
         }
-        _localShip.Weapons.Countermeasures.Clear();
-        foreach (var countermeasure in weapons.Countermeasures)
+
+        var countermeasures = _localShip.Weapons.Countermeasures;
+        if (!CountermeasuresMatch(countermeasures, weapons.Countermeasures))
         {
-            _localShip.Weapons.Countermeasures.Add(new ShipCountermeasureData
+            countermeasures.Clear();
+            foreach (var countermeasure in weapons.Countermeasures)
             {
-                Type = countermeasure.Type.ToString(),
-                Amount = countermeasure.Amount,
-            });
+                countermeasures.Add(new ShipCountermeasureData
+                {
+                    Type = countermeasure.Type.ToString(),
+                    Amount = countermeasure.Amount,
+                });
+            }
         }
 
         if (weapons.Settings is { } settings)
@@ -316,6 +332,51 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
             _localShip.Weapons.Settings.UseFadingPips = settings.UseFadingPips;
             _localShip.Weapons.Settings.GimbalsLocked = settings.GimbalsLocked;
         }
+    }
+
+    private static bool WeaponsMatch(List<ShipWeaponData> current, ValueList<Weapon> incoming)
+    {
+        if (current.Count != incoming.Count) return false;
+
+        for (int i = 0; i < current.Count; i++)
+        {
+            if (current[i].Name != incoming[i].Name
+                || current[i].IsPowered != incoming[i].IsPowered
+                || current[i].ReadyToFire != incoming[i].ReadyToFire
+                || current[i].InPreset != incoming[i].InPreset)
+                return false;
+        }
+        return true;
+    }
+
+    private static bool CountermeasuresMatch(List<ShipCountermeasureData> current, ValueList<Countermeasure> incoming)
+    {
+        if (current.Count != incoming.Count) return false;
+
+        for (int i = 0; i < current.Count; i++)
+        {
+            if (current[i].Type != incoming[i].Type.ToString() || current[i].Amount != incoming[i].Amount)
+                return false;
+        }
+        return true;
+    }
+
+    private static bool FacesMatch(double[] current, ValueList<float> incoming)
+    {
+        for (int i = 0; i < current.Length; i++)
+        {
+            if (current[i] != incoming[i]) return false;
+        }
+        return true;
+    }
+
+    private static bool HierarchyMatch(List<string> current, ValueList<TelemetryLocation> incoming)
+    {
+        for (int i = 0; i < current.Count; i++)
+        {
+            if (current[i] != incoming[i].DisplayName) return false;
+        }
+        return true;
     }
 
     private void MapActor(ActorTelemetry actor)
@@ -381,7 +442,10 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
 
             if (state.Location is { } location)
             {
-                _localShip.Player.State.Location.Hierarchy = [.. location.Hierarchy.Select(x => x.DisplayName)];
+                // Keep the current list while the hierarchy is unchanged; steady frames allocate nothing.
+                var hierarchy = _localShip.Player.State.Location.Hierarchy;
+                if (hierarchy.Count != location.Hierarchy.Count || !HierarchyMatch(hierarchy, location.Hierarchy))
+                    _localShip.Player.State.Location.Hierarchy = [.. location.Hierarchy.Select(x => x.DisplayName)];
                 _localShip.Player.State.Location.Jurisdiction = location.Jurisdiction?.DisplayName ?? string.Empty;
                 _localShip.Player.State.Location.ArmisticeZone = location.ArmisticeZone;
             }
