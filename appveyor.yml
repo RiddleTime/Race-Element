@@ -28,13 +28,9 @@ before_build:
 build_script:
   # Release builds produce the signed single-file ReadyToRun artifact; dev and PR builds
   # only validate compilation, so they take the fast framework-dependent build and skip
-  # the ReadyToRun compilation and single-file bundling.
-  - cmd: |
-      if "%APPVEYOR_REPO_BRANCH%"=="release" (
-        dotnet publish -p:PublishProfile=PublishProfile
-      ) else (
-        dotnet build "Race Element.sln" -c Release --no-restore
-      )
+  # the ReadyToRun compilation and single-file bundling. Kept on one line because the
+  # AppVeyor cmd worker mishandles multi-line parenthesized blocks.
+  - cmd: if "%APPVEYOR_REPO_BRANCH%"=="release" (dotnet publish -p:PublishProfile=PublishProfile) else (dotnet build "Race Element.sln" -c Release --no-restore)
 
 artifacts:
   - path: '**\bin\Release\RaceElement.exe'
