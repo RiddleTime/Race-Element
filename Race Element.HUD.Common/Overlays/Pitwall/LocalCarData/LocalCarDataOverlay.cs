@@ -1,5 +1,4 @@
-﻿using Newtonsoft.Json;
-using RaceElement.Data.Common;
+﻿using RaceElement.Data.Common;
 using RaceElement.Data.Games;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
@@ -105,14 +104,11 @@ internal sealed class LocalCarDataOverlay : CommonAbstractOverlay
     {
         if (_font == null) return new();
 
-        string carModel = JsonConvert.SerializeObject(obj, Formatting.Indented);
-        carModel = $"{header}:\n{carModel.Remove(0, 3)}";
-        carModel = carModel.Remove(carModel.Length - 1, 1);
-        carModel = carModel.Replace("  },\r\n", "");
-        carModel = carModel.Replace(" {", "");
-        SizeF carModelSize = g.MeasureString(carModel, _font, Width);
-        g.DrawStringWithShadow(carModel, _font, Brushes.White, new RectangleF(0, y, carModelSize.Width, carModelSize.Height));
+        string carData = DataSectionFormatter.Format(obj, header, fullRules: false);
+        if (carData.Length == 0) return new();
+        SizeF carDataSize = g.MeasureString(carData, _font, Width);
+        g.DrawStringWithShadow(carData, _font, Brushes.White, new RectangleF(0, y, carDataSize.Width, carDataSize.Height));
 
-        return carModelSize;
+        return carDataSize;
     }
 }

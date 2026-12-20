@@ -6,6 +6,20 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
+        {"2.9.2.0", "Star Citizen"+
+                    "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
+                    "\n\nStar Citizen HUDs"+
+                    "\n- Added Player Vitals HUD: health, oxygen, food, water and body temperature bars with heart rate."+
+                    "\n- Added Travel Time HUD: quantum destination, ETA, distance to destination and current location, only visible while quantum traveling or when a destination is set. Long destination and location text can scroll instead of truncate, and the distance unit is configurable: the game's MM/GM units or astronomical units (AU)."+
+                    "\n- Added LocalShipData overlay in the Pitwall section: shows the ship telemetry data with per-section toggles."+
+                    "\n\nNow Playing HUD"+
+                    "\n- Added a Zone section: the spectrum is split into bass, mid and treble zones with configurable cutoff frequencies, each with its own gradient colors."+
+                    "\n- Added a peak/average band aggregation option, average shows the mean energy of a band instead of its loudest bin."+
+                    "\n- Added an opacity control for every color."+
+                    "\n- The track text can have a drop shadow with adjustable color and opacity."+
+                    "\n- Bars respond faster at higher refresh rates so they no longer smear behind the music."+
+                    "\n- Default refresh rate is now 60 Hz, setting it to 60 or higher is recommended for the snappiest response."+
+                    "\n- Applied to both the common and the ACC copy of the HUD."},
         {"2.9.1.0", "HUD tab"+
                     "\n- Pitwall section now also updates hud preview when changing settings."+
                     "\n- Color controls: RGB values are now shown and can be typed in directly, with the same look and behavior as the other settings, by Martin Kalenda."+

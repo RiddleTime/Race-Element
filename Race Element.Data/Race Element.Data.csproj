@@ -34,6 +34,8 @@
 		<None Remove="Games\Resources\Icons\rF2.ico" />
 		<None Remove="Games\Resources\Icons\WRCG.ico" />
 		<None Remove="Games\Resources\Icons\RBR.ico" />
+		<None Remove="Games\Resources\Icons\SC.ico" />
+		<None Remove="Games\Resources\Logos\SC.jpg" />
 		<None Remove="Games\Resources\Logos\ACE.jpg" />
 		<None Remove="Games\Resources\Logos\ACR.jpg" />
 		<None Remove="Games\Resources\Logos\ATS.jpg" />
@@ -68,6 +70,7 @@
 	<ItemGroup>
 		<PackageReference Include="DeepCopy" Version="1.0.3" />
 		<PackageReference Include="Riok.Mapperly" Version="4.1.1" />
+		<PackageReference Include="ROBdk97.ScLocalTelemetry" Version="1.0.1" />
 		<PackageReference Include="SimConnect.NET" Version="0.2.2" />
 		<PackageReference Include="YamlDotNet" Version="15.1.1" />
 	</ItemGroup>
@@ -100,6 +103,7 @@
 		<EmbeddedResource Include="Games\Resources\Icons\rF2.ico" />
 		<EmbeddedResource Include="Games\Resources\Icons\WRCG.ico" />
 		<EmbeddedResource Include="Games\Resources\Icons\RBR.ico" />
+		<EmbeddedResource Include="Games\Resources\Icons\SC.ico" />
 		<EmbeddedResource Include="Games\Resources\Logos\AC.jpg" />
 		<EmbeddedResource Include="Games\Resources\Logos\ACC.jpg" />
 		<EmbeddedResource Include="Games\Resources\Logos\ACE.jpg" />
@@ -122,6 +126,7 @@
 		<EmbeddedResource Include="Games\Resources\Logos\rF2.jpg" />
 		<EmbeddedResource Include="Games\Resources\Logos\WRCG.jpg" />
 		<EmbeddedResource Include="Games\Resources\Logos\RBR.jpg" />
+		<EmbeddedResource Include="Games\Resources\Logos\SC.jpg" />
 	</ItemGroup>
 
 </Project>

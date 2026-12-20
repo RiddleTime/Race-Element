@@ -28,11 +28,15 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private const int ProgressGap = 2;
     private const float ScrollSpeed = 40f;
     private const float RepeatGap = 24f;
+    private const int TextShadowOffsetPx = 1;
     private const string ArtistSongSeparator = "  -  ";
     private const string SongAlbumSeparator = "  |  ";
 
+    // Lowest frequency the visualizer covers; the zone cutoffs are layered on top.
+    private const float SpectrumFloorHz = 30f;
+
     private CachedBitmap? _cachedBackground;
-    private CachedBitmap? _barSprite;
+    private CachedBitmap[]? _zoneSprites;
     private SpectrumAnalyzer? _analyzer;
     private SpectrumJob? _job;
     private float[]? _previewLevels;
@@ -47,6 +51,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     private int _barAreaHeight;
     private int[] _barX = [];
     private int[] _barWidths = [];
+    private int[] _barZones = [];
     private int _maxBarWidth;
     private NowPlayingInfo? _previewInfo;
     private CachedBitmap? _progressTrackSprite;
@@ -114,13 +119,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             _maxBarWidth = Math.Max(_maxBarWidth, _barWidths[i]);
         }
 
+        AssignZones(bandCount);
         BuildBackground();
-        BuildBarSprite();
+        BuildZoneSprites();
 
         if (_config.Progress.ShowProgress)
             BuildProgressSprites();
 
-        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate);
+        _analyzer = new SpectrumAnalyzer(bandCount, 1.0 / refreshRate, SpectrumFloorHz, _config.Zone.HighCutoffHz, _config.Zone.BandAggregation);
         _job = new SpectrumJob(_analyzer)
         {
             IntervalMillis = Math.Max(2, 1000 / refreshRate),
@@ -147,38 +153,91 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _cachedBackground = new CachedBitmap(width, height, g =>
         {
             Rectangle panel = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(panel, _config.Background.BackgroundColorTop, _config.Background.BackgroundColorBottom, LinearGradientMode.Vertical);
+            using LinearGradientBrush brush = new(panel, WithOpacity(_config.Background.BgColorTop, _config.Background.BgColorTopOpacity), WithOpacity(_config.Background.BgColorBottom, _config.Background.BgColorBottomOpacity), LinearGradientMode.Vertical);
             g.FillRoundedRectangle(brush, panel, rounding);
 
-            using Pen accent = new(_config.Background.AccentColor);
+            using Pen accent = new(WithOpacity(_config.Background.AccentColor, _config.Background.AccentColorOpacity));
             g.DrawLine(accent, rounding, height - 1, width - rounding, height - 1);
         });
     }
 
-    private void BuildBarSprite()
+    /// <summary>
+    /// Maps every band to a bass, mid or treble zone using the configured cutoffs.
+    /// </summary>
+    private void AssignZones(int bandCount)
+    {
+        // Keep the cutoffs ordered: floor < low < mid < high.
+        float high = Math.Max(_config.Zone.HighCutoffHz, SpectrumFloorHz * 2f);
+        float mid = Math.Clamp(_config.Zone.MidCutoffHz, SpectrumFloorHz * 1.5f, high - 1f);
+        float low = Math.Clamp(_config.Zone.LowCutoffHz, SpectrumFloorHz + 1f, mid - 1f);
+
+        _barZones = new int[bandCount];
+        for (int i = 0; i < bandCount; i++)
+        {
+            // Same log spacing the analyzer uses to map bands to frequencies.
+            float center = SpectrumFloorHz * MathF.Pow(high / SpectrumFloorHz, (i + 0.5f) / bandCount);
+            _barZones[i] = center < low ? 0 : center < mid ? 1 : 2;
+        }
+    }
+
+    /// <summary>
+    /// Pre-renders one three-stop gradient sprite per frequency zone, each with its own
+    /// top, middle and baseline color, so every zone keeps the original hot/cold ramp
+    /// look while being grouped by bass, mid and treble.
+    /// </summary>
+    private void BuildZoneSprites()
     {
         int width = _maxBarWidth;
         int height = _barAreaHeight;
 
-        // The framework CachedBitmap renders with anti-aliasing and high quality
-        // interpolation, so the gradient matches the background and text bitmaps.
-        _barSprite = new CachedBitmap(width, height, g =>
+        Color[][] zoneGradients =
+        [
+            [
+                WithOpacity(_config.Colors.BassTopColor, _config.Colors.BassTopOpacity),
+                WithOpacity(_config.Colors.BassMiddleColor, _config.Colors.BassMiddleOpacity),
+                WithOpacity(_config.Colors.BassBottomColor, _config.Colors.BassBottomOpacity),
+            ],
+            [
+                WithOpacity(_config.Colors.MidTopColor, _config.Colors.MidTopOpacity),
+                WithOpacity(_config.Colors.MidMiddleColor, _config.Colors.MidMiddleOpacity),
+                WithOpacity(_config.Colors.MidBottomColor, _config.Colors.MidBottomOpacity),
+            ],
+            [
+                WithOpacity(_config.Colors.TrebleTopColor, _config.Colors.TrebleTopOpacity),
+                WithOpacity(_config.Colors.TrebleMiddleColor, _config.Colors.TrebleMiddleOpacity),
+                WithOpacity(_config.Colors.TrebleBottomColor, _config.Colors.TrebleBottomOpacity),
+            ],
+        ];
+        _zoneSprites = new CachedBitmap[zoneGradients.Length];
+
+        for (int zone = 0; zone < zoneGradients.Length; zone++)
         {
-            Rectangle sprite = new(0, 0, width, height);
-            using LinearGradientBrush brush = new(sprite, _config.Colors.BarColorTop, _config.Colors.BarColorBottom, LinearGradientMode.Vertical)
+            Color[] gradient = zoneGradients[zone];
+
+            // The framework CachedBitmap renders with anti-aliasing and high quality
+            // interpolation, so the gradient matches the background and text bitmaps.
+            _zoneSprites[zone] = new CachedBitmap(width, height, g =>
             {
-                // Three stops so a hot/cold ramp can be built: peak color at the top,
-                // baseline color at the bottom and the middle color at 50%. With the
-                // default colors this still renders as the original two color blend.
-                InterpolationColors = new ColorBlend
+                Rectangle sprite = new(0, 0, width, height);
+                using LinearGradientBrush brush = new(sprite, gradient[0], gradient[2], LinearGradientMode.Vertical)
                 {
-                    Colors = [_config.Colors.BarColorTop, _config.Colors.BarColorMiddle, _config.Colors.BarColorBottom],
-                    Positions = [0f, 0.5f, 1f],
-                },
-            };
-            g.FillRectangle(brush, sprite);
-        });
+                    // Three stops per zone: peak color at the top, baseline color at the
+                    // bottom and the middle color at 50%, like the original bar gradient.
+                    InterpolationColors = new ColorBlend
+                    {
+                        Colors = gradient,
+                        Positions = [0f, 0.5f, 1f],
+                    },
+                };
+                g.FillRectangle(brush, sprite);
+            });
+        }
     }
+
+    /// <summary>
+    /// Applies an opacity value to a color, replacing its alpha channel.
+    /// </summary>
+    private static Color WithOpacity(Color color, int opacity) => Color.FromArgb(opacity, color.R, color.G, color.B);
 
     /// <summary>
     /// Pre-renders the progress track and its filled part at the exact window size, so
@@ -194,14 +253,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _progressTrackSprite = new CachedBitmap(width, height, g =>
         {
             Rectangle sprite = new(0, 0, width, height);
-            using SolidBrush brush = new(_config.Progress.ProgressTrackColor);
+            using SolidBrush brush = new(WithOpacity(_config.Progress.TrackColor, _config.Progress.TrackOpacity));
             g.FillRoundedRectangle(brush, sprite, rounding);
         });
 
         _progressFillSprite = new CachedBitmap(width, height, g =>
         {
             Rectangle sprite = new(0, 0, width, height);
-            using SolidBrush brush = new(_config.Progress.ProgressColor);
+            using SolidBrush brush = new(WithOpacity(_config.Progress.FillColor, _config.Progress.FillOpacity));
             g.FillRoundedRectangle(brush, sprite, rounding);
         });
     }
@@ -226,8 +285,12 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         _cachedBackground?.Dispose();
         _cachedBackground = null;
 
-        _barSprite?.Dispose();
-        _barSprite = null;
+        if (_zoneSprites != null)
+        {
+            foreach (CachedBitmap sprite in _zoneSprites)
+                sprite?.Dispose();
+            _zoneSprites = null;
+        }
 
         _progressTrackSprite?.Dispose();
         _progressTrackSprite = null;
@@ -258,16 +321,16 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     }
 
     /// <summary>
-    /// Blits the bottom part of the pre-rendered gradient sprite per band. Source and
+    /// Blits the bottom part of the pre-rendered zone gradient sprite per band. Source and
     /// destination rectangles have identical pixel dimensions, so every blit is a 1:1
     /// copy without resampling.
     /// </summary>
     private void DrawBars(Graphics g, float[]? levels)
     {
-        if (levels == null || _barSprite == null)
+        if (levels == null || _zoneSprites == null)
             return;
 
-        int spriteHeight = _barSprite.Height;
+        int spriteHeight = _zoneSprites[0].Height;
 
         for (int i = 0; i < levels.Length; i++)
         {
@@ -281,7 +344,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             int y = Padding + spriteHeight - barHeight;
 
             Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
-            _barSprite.Draw(g, source, x, y, barWidth, barHeight);
+            _zoneSprites[_barZones[i]].Draw(g, source, x, y, barWidth, barHeight);
         }
     }
 
@@ -395,13 +458,21 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         Font font = _textFont!;
         SizeF size = FontUtil.MeasureString(font, text);
-        int width = (int)Math.Ceiling(size.Width) + 2;
-        int height = font.Height;
+        // Room for the drop shadow offset so it is not clipped at the right and bottom edge.
+        int shadowOffset = _config.Text.ShowTextShadow ? TextShadowOffsetPx : 0;
+        int width = (int)Math.Ceiling(size.Width) + 2 + shadowOffset;
+        int height = font.Height + shadowOffset;
 
         _textBitmap = new CachedBitmap(width, height, g =>
         {
-            using SolidBrush brush = new(_config.Text.TextColor);
-            g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
+            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
+
+            // The shadow is baked into the same cached bitmap as the text, so every
+            // frame still blits it 1:1 without extra drawing.
+            if (shadowOffset > 0)
+                g.DrawStringWithShadow(text, font, brush, WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity), PointF.Empty, shadowOffset, StringFormat.GenericTypographic);
+            else
+                g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
         });
 
         _scrollStartTimestamp = TimeProvider.System.GetTimestamp();
