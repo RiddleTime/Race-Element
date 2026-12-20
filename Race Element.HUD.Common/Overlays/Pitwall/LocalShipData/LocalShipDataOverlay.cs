@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using RaceElement.Data.Common;
 using RaceElement.Data.Games;
 using RaceElement.HUD.Overlay.Configuration;
@@ -7,7 +6,6 @@ using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
 using System.Drawing;
 using System.Drawing.Text;
-using System.Text.RegularExpressions;
 
 namespace RaceElement.HUD.Common.Overlays.Pitwall.LocalShipData;
 
@@ -130,21 +128,11 @@ internal sealed partial class LocalShipDataOverlay : CommonAbstractOverlay
     {
         if (_font == null) return new();
 
-        string shipData = JsonConvert.SerializeObject(obj, Formatting.Indented);
-        if (shipData.Length < 3) return new();
-        shipData = $"{header}:\n{shipData.Remove(0, 3)}";
-        shipData = shipData.Remove(shipData.Length - 1, 1);
-        shipData = shipData.Replace("  },\r\n", "");
-        shipData = shipData.Replace("  },\r\n", "");
-        shipData = shipData.Replace(" {", "");
-        shipData = shipData.Replace(":\n \r\n", ":\n");
-        shipData = CommaBeforeNewLine().Replace(shipData, "");
+        string shipData = DataSectionFormatter.Format(obj, header, fullRules: true);
+        if (shipData.Length == 0) return new();
         SizeF shipDataSize = g.MeasureString(shipData, _font, Width);
         g.DrawStringWithShadow(shipData, _font, Brushes.White, new RectangleF(0, y, shipDataSize.Width, shipDataSize.Height));
 
         return shipDataSize;
     }
-
-    [GeneratedRegex(@",\s*$", RegexOptions.Multiline)]
-    private static partial Regex CommaBeforeNewLine();
 }

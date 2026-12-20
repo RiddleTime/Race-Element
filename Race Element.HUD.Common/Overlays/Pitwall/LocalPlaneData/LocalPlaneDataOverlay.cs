@@ -1,5 +1,4 @@
-﻿using Newtonsoft.Json;
-using RaceElement.Data.Common;
+﻿using RaceElement.Data.Common;
 using RaceElement.Data.Games;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
@@ -7,7 +6,6 @@ using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
 using System.Drawing;
 using System.Drawing.Text;
-using System.Text.RegularExpressions;
 
 namespace RaceElement.HUD.Common.Overlays.Pitwall.LocalPlaneData;
 
@@ -18,7 +16,7 @@ namespace RaceElement.HUD.Common.Overlays.Pitwall.LocalPlaneData;
     Authors = ["Reinier Klarenberg"],
     SupportedGames = Game.MicrosoftFlightSimulator2020 | Game.MicrosoftFlightSimulator2024
 )]
-internal sealed partial class LocalPlaneDataOverlay : CommonAbstractOverlay
+internal sealed class LocalPlaneDataOverlay : CommonAbstractOverlay
 {
     private readonly LocalPlaneDataConfig _config = new();
     private sealed class LocalPlaneDataConfig : OverlayConfiguration
@@ -104,21 +102,11 @@ internal sealed partial class LocalPlaneDataOverlay : CommonAbstractOverlay
     {
         if (_font == null) return new();
 
-        string carModel = JsonConvert.SerializeObject(obj, Formatting.Indented);
-        if (carModel.Length < 3) return new();
-        carModel = $"{header}:\n{carModel.Remove(0, 3)}";
-        carModel = carModel.Remove(carModel.Length - 1, 1);
-        carModel = carModel.Replace("  },\r\n", "");
-        carModel = carModel.Replace("  },\r\n", "");
-        carModel = carModel.Replace(" {", "");
-        carModel = carModel.Replace(":\n \r\n", ":\n");
-        carModel = CommaBeforeNewLine().Replace(carModel, "");
-        SizeF carModelSize = g.MeasureString(carModel, _font, Width);
-        g.DrawStringWithShadow(carModel, _font, Brushes.White, new RectangleF(0, y, carModelSize.Width, carModelSize.Height));
+        string planeData = DataSectionFormatter.Format(obj, header, fullRules: true);
+        if (planeData.Length == 0) return new();
+        SizeF planeDataSize = g.MeasureString(planeData, _font, Width);
+        g.DrawStringWithShadow(planeData, _font, Brushes.White, new RectangleF(0, y, planeDataSize.Width, planeDataSize.Height));
 
-        return carModelSize;
+        return planeDataSize;
     }
-
-    [GeneratedRegex(@",\s*$", RegexOptions.Multiline)]
-    private static partial Regex CommaBeforeNewLine();
 }
