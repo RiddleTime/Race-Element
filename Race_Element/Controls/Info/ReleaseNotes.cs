@@ -6,7 +6,12 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.1.4", "Now Playing HUD"+
+        {"2.9.2.0", "Star Citizen"+
+                    "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
+                    "\n\nStar Citizen HUDs"+
+                    "\n- Added Player Vitals HUD: health, oxygen, food, water and body temperature bars with heart rate."+
+                    "\n- Added LocalShipData overlay in the Pitwall section: shows the ship telemetry data with per-section toggles."+
+                    "\n\nNow Playing HUD"+
                     "\n- Added a Zone section: the spectrum is split into bass, mid and treble zones with configurable cutoff frequencies, each with its own gradient colors."+
                     "\n- Added a peak/average band aggregation option, average shows the mean energy of a band instead of its loudest bin."+
                     "\n- Added an opacity control for every color."+
