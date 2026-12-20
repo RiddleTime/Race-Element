@@ -55,6 +55,9 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
         _cts?.Cancel();
         try
         {
+            // Give the loop a chance to unwind and dispose the session itself; if it is
+            // stuck on the network call, the loop owns the disposal when it eventually
+            // ends, so nothing ever touches a disposed session.
             _receiveTask?.Wait(2000);
         }
         catch (Exception ex)
@@ -64,15 +67,16 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
 
         _cts?.Dispose();
         _cts = null;
-        _session?.DisposeAsync().AsTask().Wait(2000);
         _session = null;
     }
 
     private async Task ReceiveLoopAsync(CancellationToken ct)
     {
+        if (_session is not { } session)
+            return;
+
         try
         {
-            var session = _session!;
             await session.StartAsync(ct);
 
             await foreach (var update in session.WatchAsync(ct))
@@ -91,6 +95,19 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
         catch (Exception ex)
         {
             Debug.WriteLine($"Star Citizen telemetry receive loop stopped: {ex}");
+        }
+        finally
+        {
+            // The loop owns the session's lifetime: it is released exactly once, after
+            // the last use, even when Stop() gave up waiting for an unwinding loop.
+            try
+            {
+                await session.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Star Citizen telemetry session dispose failed: {ex}");
+            }
         }
     }
 
