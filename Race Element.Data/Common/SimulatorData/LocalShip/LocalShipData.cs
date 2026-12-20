@@ -53,23 +53,32 @@ public sealed record ShipPlayerData
     public ShipPlayerEnvironmentData Environment { get; internal set; } = new();
 }
 
+/// <summary>Health, consumable and body values of the player character.</summary>
 public sealed record ShipPlayerVitalsData
 {
+    /// <summary>Current health.</summary>
     public double Health { get; internal set; }
+    /// <summary>Maximum health.</summary>
     public double MaxHealth { get; internal set; }
 
     /// <summary>Blood oxygen saturation, not the remaining suit oxygen.</summary>
     public double Oxygen { get; internal set; }
+    /// <summary>Maximum blood oxygen saturation.</summary>
     public double MaxOxygen { get; internal set; }
 
+    /// <summary>Current hunger (food) level.</summary>
     public double Hunger { get; internal set; }
+    /// <summary>Maximum hunger (food) level.</summary>
     public double MaxHunger { get; internal set; }
 
+    /// <summary>Current thirst (water) level.</summary>
     public double Thirst { get; internal set; }
+    /// <summary>Maximum thirst (water) level.</summary>
     public double MaxThirst { get; internal set; }
 
     /// <summary>Degrees Celsius.</summary>
     public double BodyTemperature { get; internal set; }
+    /// <summary>Maximum body temperature in degrees Celsius.</summary>
     public double MaxBodyTemperature { get; internal set; }
 
     /// <summary>Beats per minute.</summary>
@@ -85,6 +94,7 @@ public sealed record ShipPlayerVitalsData
     public int IntoxicationLevel { get; internal set; }
 }
 
+/// <summary>Movement, role and seat of the player character.</summary>
 public sealed record ShipPlayerStateData
 {
     /// <summary>How the character is moving: OnFoot, Eva, Seated or Unknown.</summary>
@@ -99,11 +109,13 @@ public sealed record ShipPlayerStateData
     /// <summary>aUEC balance.</summary>
     public long UecBalance { get; internal set; }
 
+    /// <summary>Display name of the player character.</summary>
     public string PlayerName { get; internal set; } = string.Empty;
 
     /// <summary>Operator mode: Flight, Combat, Turret, Mining, QuantumNavigation, ... or Unknown.</summary>
     public string OperatorMode { get; internal set; } = "Unknown";
 
+    /// <summary>Current crime stat level.</summary>
     public uint CrimeStat { get; internal set; }
 
     /// <summary>Currently tracked contract, when supplied.</summary>
@@ -113,42 +125,56 @@ public sealed record ShipPlayerStateData
     public ShipLocationData Location { get; internal set; } = new();
 }
 
+/// <summary>The contract the player character currently tracks.</summary>
 public sealed record ShipContractData
 {
+    /// <summary>Contract revision; details are sent once per revision.</summary>
     public uint Revision { get; internal set; }
+    /// <summary>Contract title.</summary>
     public string Title { get; internal set; } = string.Empty;
+    /// <summary>Name of the contract giver.</summary>
     public string GiverName { get; internal set; } = string.Empty;
+    /// <summary>Text of the current objective.</summary>
     public string CurrentObjective { get; internal set; } = string.Empty;
+    /// <summary>Number of completed objectives.</summary>
     public uint ObjectivesCompleted { get; internal set; }
+    /// <summary>Total number of objectives.</summary>
     public uint ObjectivesTotal { get; internal set; }
+    /// <summary>Deadline in Unix milliseconds when supplied.</summary>
     public long? EndsAtUnixMilliseconds { get; internal set; }
 
     /// <summary>Whether the retained details are waiting for a newer revision.</summary>
     public bool IsPending { get; internal set; }
 
+    /// <summary>Revision the retained details actually belong to.</summary>
     public uint? DetailsRevision { get; internal set; }
 }
 
+/// <summary>Reported location of the player character.</summary>
 public sealed record ShipLocationData
 {
     /// <summary>Location hierarchy, outermost first.</summary>
     public List<string> Hierarchy { get; internal set; } = [];
 
+    /// <summary>Jurisdiction display name when supplied.</summary>
     public string Jurisdiction { get; internal set; } = string.Empty;
 
+    /// <summary>Whether the location is an armistice zone.</summary>
     public bool ArmisticeZone { get; internal set; }
 }
 
+/// <summary>Surrounding environment of the player character.</summary>
 public sealed record ShipPlayerEnvironmentData
 {
     /// <summary>Degrees Celsius.</summary>
     public double ExternalTemperature { get; internal set; }
-
+    /// <summary>Ambient radiation rate.</summary>
     public double AmbientRadiationRate { get; internal set; }
-
+    /// <summary>Whether the surrounding atmosphere is breathable.</summary>
     public bool BreathableAtmosphere { get; internal set; }
 }
 
+/// <summary>General state of the vehicle the player is in.</summary>
 public sealed record ShipGeneralData
 {
     /// <summary>Display name of the ship, for example "Arrow".</summary>
@@ -157,11 +183,13 @@ public sealed record ShipGeneralData
     /// <summary>The game's internal class name.</summary>
     public string ClassName { get; internal set; } = string.Empty;
 
+    /// <summary>Manufacturer display name.</summary>
     public string Manufacturer { get; internal set; } = string.Empty;
 
     /// <summary>Kind of vehicle: Spaceship, Ground, Gravlev, Boat or Unknown.</summary>
     public string VehicleType { get; internal set; } = "Unknown";
 
+    /// <summary>Whether the lights are on.</summary>
     public bool LightsOn { get; internal set; }
 
     /// <summary>Vehicle health as a 0-1 ratio; null when the game didn't report it.</summary>
@@ -180,6 +208,7 @@ public sealed record ShipGeneralData
     public ShipAnnunciatorData Annunciators { get; internal set; } = new();
 }
 
+/// <summary>Combined door state of the vehicle.</summary>
 public sealed record ShipDoorsData
 {
     /// <summary>Open, Closed or Unknown.</summary>
@@ -189,9 +218,9 @@ public sealed record ShipDoorsData
     public string LockState { get; internal set; } = "Unknown";
 }
 
+/// <summary>Cockpit warning lights; each state is Nominal, Off, MinorFlashing, MinorOn, MajorFlashing, MajorOn or Unknown.</summary>
 public sealed record ShipAnnunciatorData
 {
-    /// <summary>Each state is Nominal, Off, MinorFlashing, MinorOn, MajorFlashing, MajorOn or Unknown.</summary>
     public string Power { get; internal set; } = "Unknown";
     public string Weapons { get; internal set; } = "Unknown";
     public string Thrusters { get; internal set; } = "Unknown";
@@ -204,6 +233,7 @@ public sealed record ShipAnnunciatorData
     public string Missile { get; internal set; } = "Unknown";
 }
 
+/// <summary>Flight instruments and physics values of the vehicle.</summary>
 public sealed record ShipPhysicsData
 {
     /// <summary>Speed in metres per second.</summary>
@@ -215,8 +245,10 @@ public sealed record ShipPhysicsData
     /// <summary>Heading in degrees.</summary>
     public float HeadingDegrees { get; internal set; }
 
+    /// <summary>Current G-force.</summary>
     public double GForceCurrent { get; internal set; }
 
+    /// <summary>Maximum recorded G-force.</summary>
     public double GForceMax { get; internal set; }
 
     /// <summary>Altitude in metres; null when unavailable (for example in space).</summary>
@@ -229,8 +261,10 @@ public sealed record ShipPhysicsData
     public double AtmosphericDensity { get; internal set; }
 }
 
+/// <summary>Flight state of the vehicle.</summary>
 public sealed record ShipFlightData
 {
+    /// <summary>Whether the vehicle is landed.</summary>
     public bool IsLanded { get; internal set; }
 
     /// <summary>Landing gear state: Retracted, Deploying, Deployed, Retracting or null when not reported.</summary>
@@ -253,30 +287,51 @@ public sealed record ShipSettingAvailability
     public bool? Active { get; internal set; }
 }
 
+/// <summary>Flight control (IFCS) and HUD settings of the vehicle.</summary>
 public sealed record ShipFlightSettingsData
 {
+    /// <summary>Coupled (3D) mode.</summary>
     public ShipSettingAvailability Coupled { get; internal set; } = new();
+    /// <summary>Enhanced pedestal (ESP) mode.</summary>
     public ShipSettingAvailability Esp { get; internal set; } = new();
+    /// <summary>Gravity compensation.</summary>
     public ShipSettingAvailability GravityCompensation { get; internal set; } = new();
+    /// <summary>G-Safe.</summary>
     public ShipSettingAvailability GSafe { get; internal set; } = new();
+    /// <summary>Cruise mode.</summary>
     public ShipSettingAvailability CruiseMode { get; internal set; } = new();
+    /// <summary>Speed limiter.</summary>
     public ShipSettingAvailability SpeedLimiter { get; internal set; } = new();
+    /// <summary>Proximity assist.</summary>
     public ShipSettingAvailability ProximityAssist { get; internal set; } = new();
+    /// <summary>Proximity assist during landing.</summary>
     public ShipSettingAvailability ProximityAssistLanding { get; internal set; } = new();
+    /// <summary>Stability compensation.</summary>
     public ShipSettingAvailability Stability { get; internal set; } = new();
+    /// <summary>Core mode.</summary>
     public ShipSettingAvailability Core { get; internal set; } = new();
+    /// <summary>Wind compensation.</summary>
     public ShipSettingAvailability WindCompensation { get; internal set; } = new();
+    /// <summary>Command behaviour.</summary>
     public ShipSettingAvailability CommandBehaviour { get; internal set; } = new();
 
+    /// <summary>Whether the space brake enables boost.</summary>
     public bool SpacebrakeEnablesBoost { get; internal set; }
+    /// <summary>Advanced HUD option for SCM.</summary>
     public bool AdvancedHudScm { get; internal set; }
+    /// <summary>Advanced HUD option for NAV.</summary>
     public bool AdvancedHudNav { get; internal set; }
+    /// <summary>Advanced HUD option for labels.</summary>
     public bool AdvancedHudLabels { get; internal set; }
+    /// <summary>Course prediction.</summary>
     public bool CoursePrediction { get; internal set; }
+    /// <summary>Whether G-Safe is disabled by boost.</summary>
     public bool GSafeDisabledByBoost { get; internal set; }
+    /// <summary>Light amplification.</summary>
     public bool LightAmplification { get; internal set; }
 }
 
+/// <summary>Shield state of the vehicle.</summary>
 public sealed record ShipShieldData
 {
     /// <summary>Overall shield level as a 0-1 ratio.</summary>
@@ -286,19 +341,30 @@ public sealed record ShipShieldData
     public double[] Faces { get; internal set; } = [];
 }
 
+/// <summary>Power state per group; one flag per group.</summary>
 public sealed record ShipPowerData
 {
+    /// <summary>Powerplants group.</summary>
     public bool Powerplants { get; internal set; }
+    /// <summary>Engines group.</summary>
     public bool Engines { get; internal set; }
+    /// <summary>Weapons group.</summary>
     public bool Weapons { get; internal set; }
+    /// <summary>Coolers group.</summary>
     public bool Coolers { get; internal set; }
+    /// <summary>Life support group.</summary>
     public bool LifeSupport { get; internal set; }
+    /// <summary>Gravity generators group.</summary>
     public bool GravityGenerators { get; internal set; }
+    /// <summary>Sensors group.</summary>
     public bool Sensors { get; internal set; }
+    /// <summary>Shield generators group.</summary>
     public bool ShieldGenerators { get; internal set; }
+    /// <summary>Shield emitters group.</summary>
     public bool ShieldEmitters { get; internal set; }
 }
 
+/// <summary>Fuel state of the vehicle.</summary>
 public sealed record ShipFuelData
 {
     /// <summary>Hydrogen fuel as a 0-1 ratio.</summary>
@@ -311,8 +377,10 @@ public sealed record ShipFuelData
     public double? ReportedQuantumFuel { get; internal set; }
 }
 
+/// <summary>Boost state of the vehicle.</summary>
 public sealed record ShipBoostData
 {
+    /// <summary>Whether boost is engaged.</summary>
     public bool Engaged { get; internal set; }
 
     /// <summary>Current boost output as a 0-1 ratio.</summary>
@@ -325,6 +393,7 @@ public sealed record ShipBoostData
     public bool Critical { get; internal set; }
 }
 
+/// <summary>Quantum travel state of the vehicle.</summary>
 public sealed record ShipQuantumData
 {
     /// <summary>Quantum travel state: Off, Idle, Aligning, Traveling, Cooldown or Unknown.</summary>
@@ -336,6 +405,7 @@ public sealed record ShipQuantumData
     /// <summary>Reported calibration ratio as a 0-1 value.</summary>
     public double CalibrationRatio { get; internal set; }
 
+    /// <summary>Quantum destination display name when set.</summary>
     public string Destination { get; internal set; } = string.Empty;
 
     /// <summary>ETA in seconds when supplied.</summary>
@@ -345,53 +415,76 @@ public sealed record ShipQuantumData
     public double? RemainingDistanceMeters { get; internal set; }
 }
 
+/// <summary>Weapons and targeting state of the vehicle.</summary>
 public sealed record ShipWeaponsData
 {
+    /// <summary>Active weapon preset index.</summary>
     public uint PresetIndex { get; internal set; }
 
+    /// <summary>Active weapon preset name.</summary>
     public string PresetName { get; internal set; } = string.Empty;
 
+    /// <summary>Weapons of the current vehicle.</summary>
     public List<ShipWeaponData> Items { get; internal set; } = [];
 
+    /// <summary>Countermeasure ammunition of the current vehicle.</summary>
     public List<ShipCountermeasureData> Countermeasures { get; internal set; } = [];
 
     /// <summary>Weapon and targeting settings.</summary>
     public ShipWeaponSettingsData Settings { get; internal set; } = new();
 }
 
+/// <summary>Weapon and targeting settings of the vehicle.</summary>
 public sealed record ShipWeaponSettingsData
 {
+    /// <summary>Fallback convergence distance.</summary>
     public bool FallbackConvergenceDistance { get; internal set; }
+    /// <summary>Magnified UI.</summary>
     public bool MagnifiedUi { get; internal set; }
+    /// <summary>Precision lines.</summary>
     public bool PrecisionLines { get; internal set; }
+    /// <summary>Staggered fire.</summary>
     public bool StaggeredFire { get; internal set; }
+    /// <summary>Use lag pips.</summary>
     public bool UseLagPips { get; internal set; }
+    /// <summary>Use single pips.</summary>
     public bool UseSinglePips { get; internal set; }
+    /// <summary>Use fading pips.</summary>
     public bool UseFadingPips { get; internal set; }
+    /// <summary>Gimbals locked.</summary>
     public bool GimbalsLocked { get; internal set; }
 }
 
+/// <summary>A single weapon of the vehicle.</summary>
 public sealed record ShipWeaponData
 {
+    /// <summary>Weapon display name.</summary>
     public string Name { get; internal set; } = string.Empty;
+    /// <summary>Whether the weapon is powered.</summary>
     public bool IsPowered { get; internal set; }
+    /// <summary>Whether the weapon is ready to fire.</summary>
     public bool ReadyToFire { get; internal set; }
+    /// <summary>Whether the weapon is in the active preset.</summary>
     public bool InPreset { get; internal set; }
 }
 
+/// <summary>Countermeasure ammunition of the vehicle.</summary>
 public sealed record ShipCountermeasureData
 {
     /// <summary>Countermeasure type: Decoy, Noise or Unknown.</summary>
     public string Type { get; internal set; } = "Unknown";
-
+    /// <summary>Remaining amount.</summary>
     public uint Amount { get; internal set; }
 }
 
+/// <summary>The turret the player operates.</summary>
 public sealed record ShipTurretData
 {
+    /// <summary>Turret light amplification.</summary>
     public bool LightAmplification { get; internal set; }
 }
 
+/// <summary>Controller force-feedback intensities.</summary>
 public sealed record ShipForceFeedbackData
 {
     /// <summary>Rotational feedback: X pitch, Y roll, Z yaw.</summary>
@@ -407,13 +500,18 @@ public sealed record ShipForceFeedbackData
     public double StickShaker { get; internal set; }
 }
 
+/// <summary>Force feedback per axis.</summary>
 public sealed record ShipFeedbackAxesData
 {
+    /// <summary>X axis; pitch (angular) or lateral (linear).</summary>
     public ShipAxisFeedbackData X { get; internal set; } = new();
+    /// <summary>Y axis; roll (angular) or longitudinal (linear).</summary>
     public ShipAxisFeedbackData Y { get; internal set; } = new();
+    /// <summary>Z axis; yaw (angular) or vertical (linear).</summary>
     public ShipAxisFeedbackData Z { get; internal set; } = new();
 }
 
+/// <summary>Per-axis feedback intensities, 0-1.</summary>
 public sealed record ShipAxisFeedbackData
 {
     /// <summary>Resistance (spring force), 0-1.</summary>
@@ -423,62 +521,91 @@ public sealed record ShipAxisFeedbackData
     public double Damping { get; internal set; }
 }
 
+/// <summary>Game state and optional performance diagnostics.</summary>
 public sealed record ShipGameTelemetryData
 {
     /// <summary>FrontEnd, Loading, InGame or Unknown.</summary>
     public string State { get; internal set; } = "Unknown";
 
+    /// <summary>Whether the in-game menu is open.</summary>
     public bool MenuOpen { get; internal set; }
 
+    /// <summary>Current game mode.</summary>
     public string GameMode { get; internal set; } = string.Empty;
 
+    /// <summary>Performance diagnostics, when debug info is enabled.</summary>
     public ShipGameDebugData Debug { get; internal set; } = new();
 }
 
+/// <summary>Performance diagnostics reported by the game.</summary>
 public sealed record ShipGameDebugData
 {
+    /// <summary>Client frames per second.</summary>
     public double Fps { get; internal set; }
+    /// <summary>Client frame time in milliseconds.</summary>
     public double FrameTimeMs { get; internal set; }
+    /// <summary>Main thread time in milliseconds.</summary>
     public double MainThreadMs { get; internal set; }
+    /// <summary>Render thread time in milliseconds.</summary>
     public double RenderThreadMs { get; internal set; }
+    /// <summary>GPU time in milliseconds when supplied.</summary>
     public double? GpuMs { get; internal set; }
 
+    /// <summary>Video memory usage.</summary>
     public ShipVideoMemoryData VideoMemory { get; internal set; } = new();
+    /// <summary>Network diagnostics.</summary>
     public ShipNetworkData Network { get; internal set; } = new();
+    /// <summary>Server diagnostics.</summary>
     public ShipServerData Server { get; internal set; } = new();
 
+    /// <summary>Universe clock in Unix milliseconds; distinct from the header game clock.</summary>
     public long UniverseTimeUnixMilliseconds { get; internal set; }
+    /// <summary>Shard identifier.</summary>
     public string ShardId { get; internal set; } = string.Empty;
+    /// <summary>Shard display name.</summary>
     public string ShardName { get; internal set; } = string.Empty;
 }
 
+/// <summary>Video memory usage.</summary>
 public sealed record ShipVideoMemoryData
 {
     /// <summary>MiB used.</summary>
     public uint UsedMb { get; internal set; }
-
     /// <summary>MiB budget.</summary>
     public uint BudgetMb { get; internal set; }
 }
 
+/// <summary>Network diagnostics.</summary>
 public sealed record ShipNetworkData
 {
+    /// <summary>Round-trip ping in milliseconds.</summary>
     public double PingMs { get; internal set; }
+    /// <summary>Packet loss percent.</summary>
     public double PacketLossPercent { get; internal set; }
+    /// <summary>Incoming bits per second.</summary>
     public uint BitsPerSecondIn { get; internal set; }
+    /// <summary>Outgoing bits per second.</summary>
     public uint BitsPerSecondOut { get; internal set; }
 }
 
+/// <summary>Server diagnostics.</summary>
 public sealed record ShipServerData
 {
+    /// <summary>Server frames per second.</summary>
     public double Fps { get; internal set; }
+    /// <summary>Minimum server frame time in milliseconds.</summary>
     public double MinFrameTimeMs { get; internal set; }
+    /// <summary>Maximum server frame time in milliseconds.</summary>
     public double MaxFrameTimeMs { get; internal set; }
+    /// <summary>Server hitches.</summary>
     public uint HitchCount { get; internal set; }
 }
 
+/// <summary>Per-frame metadata.</summary>
 public sealed record ShipHeaderData
 {
+    /// <summary>Sequence of the built game frame when supplied.</summary>
     public ulong? Sequence { get; internal set; }
+    /// <summary>Game clock time in Unix milliseconds when supplied.</summary>
     public long? GameTimeUnixMilliseconds { get; internal set; }
 }
