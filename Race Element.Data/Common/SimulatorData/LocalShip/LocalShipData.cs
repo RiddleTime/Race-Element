@@ -6,22 +6,31 @@ namespace RaceElement.Data.Common.SimulatorData.LocalShip;
 /// </summary>
 public sealed record LocalShipData
 {
+    /// <summary>General vehicle state: name, manufacturer, health, doors and warning lights.</summary>
     public ShipGeneralData General { get; internal set; } = new();
 
+    /// <summary>Flight instruments and physics values: speed, altitude and G-forces.</summary>
     public ShipPhysicsData Physics { get; internal set; } = new();
 
+    /// <summary>Flight state: landed, landing gear, VTOL and flight settings.</summary>
     public ShipFlightData Flight { get; internal set; } = new();
 
+    /// <summary>Overall and per-face shield state.</summary>
     public ShipShieldData Shields { get; internal set; } = new();
 
+    /// <summary>Power state per group.</summary>
     public ShipPowerData Power { get; internal set; } = new();
 
+    /// <summary>Hydrogen and quantum fuel.</summary>
     public ShipFuelData Fuel { get; internal set; } = new();
 
+    /// <summary>Boost engagement, output and reserves.</summary>
     public ShipBoostData Boost { get; internal set; } = new();
 
+    /// <summary>Quantum travel state, destination and progress.</summary>
     public ShipQuantumData Quantum { get; internal set; } = new();
 
+    /// <summary>Weapons, countermeasures and targeting settings.</summary>
     public ShipWeaponsData Weapons { get; internal set; } = new();
 
     /// <summary>The player character (actor), independent of the vehicle.</summary>
@@ -46,10 +55,13 @@ public sealed record LocalShipData
 /// <summary>Player character data: vitals, state and surrounding environment.</summary>
 public sealed record ShipPlayerData
 {
+    /// <summary>Health, consumable and body values.</summary>
     public ShipPlayerVitalsData Vitals { get; internal set; } = new();
 
+    /// <summary>Movement, role and seat of the character.</summary>
     public ShipPlayerStateData State { get; internal set; } = new();
 
+    /// <summary>Surrounding environment of the character.</summary>
     public ShipPlayerEnvironmentData Environment { get; internal set; } = new();
 }
 
@@ -221,15 +233,25 @@ public sealed record ShipDoorsData
 /// <summary>Cockpit warning lights; each state is Nominal, Off, MinorFlashing, MinorOn, MajorFlashing, MajorOn or Unknown.</summary>
 public sealed record ShipAnnunciatorData
 {
+    /// <summary>Power annunciator.</summary>
     public string Power { get; internal set; } = "Unknown";
+    /// <summary>Weapons annunciator.</summary>
     public string Weapons { get; internal set; } = "Unknown";
+    /// <summary>Thrusters annunciator.</summary>
     public string Thrusters { get; internal set; } = "Unknown";
+    /// <summary>Shields annunciator.</summary>
     public string Shields { get; internal set; } = "Unknown";
+    /// <summary>Coolers annunciator.</summary>
     public string Coolers { get; internal set; } = "Unknown";
+    /// <summary>Quantum drive annunciator.</summary>
     public string QuantumDrive { get; internal set; } = "Unknown";
+    /// <summary>Radar annunciator.</summary>
     public string Radar { get; internal set; } = "Unknown";
+    /// <summary>Proximity annunciator.</summary>
     public string Proximity { get; internal set; } = "Unknown";
+    /// <summary>Hit annunciator.</summary>
     public string Hit { get; internal set; } = "Unknown";
+    /// <summary>Missile annunciator.</summary>
     public string Missile { get; internal set; } = "Unknown";
 }
 
@@ -283,7 +305,9 @@ public sealed record ShipFlightData
 /// <summary>A setting's reported enablement/availability and whether it is currently in effect.</summary>
 public sealed record ShipSettingAvailability
 {
+    /// <summary>Whether the setting is enabled/available.</summary>
     public bool? Enabled { get; internal set; }
+    /// <summary>Whether the setting is currently in effect.</summary>
     public bool? Active { get; internal set; }
 }
 
