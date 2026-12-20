@@ -8,6 +8,8 @@ branches:
     - pages
 image: Visual Studio 2026
 configuration: Release
+cache:
+  - '%USERPROFILE%\.nuget\packages'
 install:
   - ps: |
       $installScript = "$env:TEMP\dotnet-install.ps1"
@@ -21,12 +23,24 @@ install:
 
 before_build:
   - cmd: dotnet --version
-  
+  - cmd: dotnet restore "Race Element.sln"
+
 build_script:
-- cmd: dotnet publish -p:PublishProfile=PublishProfile
+  # Release builds produce the signed single-file ReadyToRun artifact; dev and PR builds
+  # only validate compilation, so they take the fast framework-dependent build and skip
+  # the ReadyToRun compilation and single-file bundling.
+  - cmd: |
+      if "%APPVEYOR_REPO_BRANCH%"=="release" (
+        dotnet publish -p:PublishProfile=PublishProfile
+      ) else (
+        dotnet build "Race Element.sln" -c Release --no-restore
+      )
+
 artifacts:
-- path: '**\bin\Release\RaceElement.exe'
-  name: Race Element
+  - path: '**\bin\Release\RaceElement.exe'
+    name: Race Element
+  - path: '**\bin\Release\**\RaceElement.exe'
+    name: Race Element Build
 deploy:
 - provider: Webhook
   on:
