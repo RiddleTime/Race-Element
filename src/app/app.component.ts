@@ -29,7 +29,7 @@ export const routeMeta: RouteMeta = {
         <a href="/" class="hud-title font-['Conthrax']"> Race Element </a>
         <p class="text-center font-['Conthrax'] -mt-3">Solutions for Simulators</p>
         <p class="text-xs uppercase tracking-wider text-white/60 mt-1 text-center">
-          21 SIMS · HUDs & PLUGINS · OPEN SOURCE
+          22 SIMS · HUDs & PLUGINS · OPEN SOURCE
         </p>
       </div>
 

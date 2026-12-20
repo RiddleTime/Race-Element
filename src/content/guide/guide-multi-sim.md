@@ -115,6 +115,15 @@ Both simulators require a plugin to be installed before any data can be read fro
 7. Go to Options -> Gameplay: Set `rFactor2SharedMemoryMapPlugin64` to `ON`
 8. Restart the game
 
+# Star Citizen
+Star Citizen sends ship and player telemetry over its local game telemetry service, which is protected by a passphrase.
+1. Start Star Citizen and open Options (FOIP)
+2. Enable Game Telemetry
+3. Copy the Game Telemetry Passphrase shown in the options
+4. In Race Element, open Settings -> Games -> Star Citizen
+5. Paste the passphrase into the Passphrase field and save
+6. Start flying; Race Element connects to the telemetry service on 127.0.0.1:2942 automatically
+
 # WRC Generations
 1. Open Windows Explorer
 2. Paste `%userprofile%\Documents\My Games\WRCG\` in the address bar and hit Enter.

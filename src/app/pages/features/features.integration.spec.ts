@@ -16,13 +16,13 @@ describe('Features page integration', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
 
-    expect(el.textContent).toContain('21 Simulators');
+    expect(el.textContent).toContain('22 Simulators');
     expect(el.textContent).toContain('HUDs & Plugins');
     expect(el.textContent).toContain('Adaptive Triggers');
-    expect(el.textContent).toContain('21 Simulators Supported');
+    expect(el.textContent).toContain('22 Simulators Supported');
 
     const logos = el.querySelectorAll('img');
-    expect(logos.length).toBe(21);
+    expect(logos.length).toBe(22);
 
     const download = Array.from(el.querySelectorAll('a')).find((a) =>
       a.textContent?.includes('Download'),

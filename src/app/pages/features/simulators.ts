@@ -25,7 +25,7 @@ const LOGOS_BASE =
 
 /**
  * All supported simulators, in display order.
- * "21 simulators" counts Microsoft Flight Simulator as a single simulator,
+ * "22 simulators" counts Microsoft Flight Simulator as a single simulator,
  * although both the 2020 and 2024 builds are supported (hence two logo files).
  */
 export const simulators: Simulator[] = [
@@ -49,5 +49,6 @@ export const simulators: Simulator[] = [
   { name: 'RaceRoom', logo: `${LOGOS_BASE}RaceRoom.jpg` },
   { name: 'Richard Burns Rally', logo: `${LOGOS_BASE}RBR.jpg` },
   { name: 'rFactor 2', logo: `${LOGOS_BASE}rF2.jpg` },
+  { name: 'Star Citizen', logo: `${LOGOS_BASE}SC.jpg` },
   { name: 'WRC Generations', logo: `${LOGOS_BASE}WRCG.jpg` },
 ];

@@ -12,7 +12,7 @@ export const routeMeta: RouteMeta = {
     {
       property: 'og:description',
       content:
-        'Race Element key capabilities: 21 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
+        'Race Element key capabilities: 22 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
     },
     {
       property: 'og:url',
@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
     {
       name: 'twitter:description',
       content:
-        'Race Element key capabilities: 21 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
+        'Race Element key capabilities: 22 simulators, 40+ HUDs, Adaptive Triggers, Setups, Liveries, Streaming, Race Weekend Data and more.',
     },
     {
       name: 'twitter:image',
@@ -110,7 +110,7 @@ export interface Feature {
 
       <div class="glass rounded-xl p-4 md:p-6 mt-6">
         <h2 class="font-['Conthrax'] text-white text-xl md:text-2xl text-center select-none">
-          21 Simulators Supported
+          22 Simulators Supported
         </h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mt-5">
           @for (sim of simulators; track sim.name) {
@@ -169,7 +169,7 @@ export default class FeaturesPageComponent {
    */
   readonly features: Feature[] = [
     {
-      title: '21 Simulators',
+      title: '22 Simulators',
       description:
         'Assetto Corsa Series, iRacing, Forza Series, Le Mans Ultimate, Microsoft Flight Simulator and a lot more!',
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.5-4.5C15 4 14 4 13 4H7c-1 0-2 .5-2.5 1.5L3 10l-1 1.1c-.8.2-1.5 1-1.5 1.9v3c0 .5.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',

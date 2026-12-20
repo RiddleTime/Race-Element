@@ -102,7 +102,7 @@ export const routeMeta: RouteMeta = {
             </p>
           </div>
           <div class="rounded-lg glass p-4 hover:border-[orangered] transition-colors">
-            <h3 class="font-['Conthrax'] text-white text-lg">21 Simulators</h3>
+            <h3 class="font-['Conthrax'] text-white text-lg">22 Simulators</h3>
             <p class="text-sm text-white/70 mt-1">
               Assetto Corsa Series, iRacing, Forza Series, Le Mans Ultimate, Microsoft Flight
               Simulator and a lot more!
