@@ -3,26 +3,24 @@ using RaceElement.Data.Common.SimulatorData.LocalCar;
 using RaceElement.Data.Common.SimulatorData.LocalShip;
 using ROBdk97.ScLocalTelemetry.Client;
 using ROBdk97.ScLocalTelemetry.Models;
+using ROBdk97.ScLocalTelemetry.Streaming;
 using System.Diagnostics;
 
 namespace RaceElement.Data.Games.StarCitizen;
 
 /// <summary>
 /// Reads Star Citizen's local gRPC telemetry service (enabled in the game under FOIP options &gt; Game Telemetry).
-/// The client reconnects while the game isn't running, so Race Element can be started first.
+/// The session reconnects while the game isn't running, so Race Element can be started first.
 /// </summary>
 internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
 {
     private readonly Lock _lock = new();
     private LocalShipData _localShip = new();
 
-    private StarCitizenTelemetryClient? _client;
+    private TelemetrySession? _session;
     private CancellationTokenSource? _cts;
     private Task? _receiveTask;
     private long _lastFrameTickCount;
-
-    /// <summary>Guards the one-shot clear when the game exits or telemetry goes stale; reset as soon as frames resume.</summary>
-    private bool _cleared;
 
     /// <summary>Freshness window used by <see cref="HasTelemetry"/>: frames older than this count as disconnected.</summary>
     private const long TelemetryTimeoutMillis = 5000;
@@ -48,7 +46,7 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
             options.Address = address;
 
         _cts = new CancellationTokenSource();
-        _client = new StarCitizenTelemetryClient(options, logger: null);
+        _session = new TelemetrySession(options);
         _receiveTask = Task.Run(() => ReceiveLoopAsync(_cts.Token));
     }
 
@@ -66,18 +64,24 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
 
         _cts?.Dispose();
         _cts = null;
-        _client?.Dispose();
-        _client = null;
+        _session?.DisposeAsync().AsTask().Wait(2000);
+        _session = null;
     }
 
     private async Task ReceiveLoopAsync(CancellationToken ct)
     {
         try
         {
-            await foreach (var frame in _client!.ReadTelemetryWithReconnectAsync(cancellationToken: ct))
+            var session = _session!;
+            await session.StartAsync(ct);
+
+            await foreach (var update in session.WatchAsync(ct))
             {
-                Interlocked.Exchange(ref _lastFrameTickCount, Environment.TickCount64);
-                MapFrame(frame);
+                // Only real frames prove the stream is alive; expiry/connection updates don't.
+                if (update.Frame is not null)
+                    Interlocked.Exchange(ref _lastFrameTickCount, Environment.TickCount64);
+
+                MapSnapshot(update.Snapshot, update.Frame);
             }
         }
         catch (OperationCanceledException)
@@ -97,54 +101,73 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     {
         lock (_lock)
         {
-            // Clear stale data once when the game exits (process gone) or telemetry goes stale (frames stopped);
-            // incoming frames repopulate it again, so consumers never render leftovers from a previous session.
-            if (!_cleared && (!GameManager.IsGameRunning || !HasTelemetry()))
-            {
-                _localShip = new LocalShipData();
-                _cleared = true;
-            }
-
             localShip = _localShip;
         }
     }
 
     /// <summary>
-    /// Frames are partial: only the sections the game sent are mapped, everything else keeps its previous value.
+    /// Maps the session's merged snapshot. Vehicle-bound sections are reset when the snapshot
+    /// carries none: the session nulls them on seat-leave, death/spawn, stale expiry and
+    /// disconnect, so leftovers from the last ship never render. Actor and game data merge
+    /// instead: a missing section there means no update, not an invalidation.
     /// </summary>
-    private void MapFrame(TelemetryFrame frame)
+    private void MapSnapshot(TelemetrySnapshot snapshot, TelemetryFrame? frame)
     {
         lock (_lock)
         {
-            _cleared = false;
-
-            if (frame.Vehicle is { } vehicle)
+            if (snapshot.Vehicle is { } vehicle)
                 MapVehicle(vehicle);
+            else
+                ResetShipSections();
 
-            if (frame.Weapons is { } weapons)
+            if (snapshot.Weapons is { } weapons)
                 MapWeapons(weapons);
+            else
+                _localShip.Weapons = new();
 
-            if (frame.Actor is { } actor)
+            if (snapshot.Turret is { } turret)
+                MapTurret(turret);
+            else
+                _localShip.Turret = new();
+
+            if (snapshot.ForceFeedback is { } forceFeedback)
+                MapForceFeedback(forceFeedback);
+            else
+                _localShip.ForceFeedback = new();
+
+            if (snapshot.Actor is { } actor)
                 MapActor(actor);
 
-            if (frame.ForceFeedback is { } forceFeedback)
-                MapForceFeedback(forceFeedback);
-
-            if (frame.Turret is { } turret)
-                MapTurret(turret);
-
-            if (frame.Game is { } game)
+            if (snapshot.Game is { } game)
                 MapGame(game);
 
-            // Events are transient per frame; always replace the list.
-            MapEvents(frame.Events);
-
-            if (frame.Header is { } header)
+            if (snapshot.Header is { } header)
             {
                 _localShip.Header.Sequence = header.Sequence;
                 _localShip.Header.GameTimeUnixMilliseconds = header.GameTimeUnixMilliseconds;
             }
+
+            // Events are transient per frame; always replace the list.
+            if (frame is { } telemetryFrame)
+                MapEvents(telemetryFrame.Events);
         }
+    }
+
+    /// <summary>
+    /// Clears the vehicle-bound sections so data from the last ship doesn't render after the
+    /// player leaves it; weapons, turret and force feedback are reset alongside their own
+    /// sections, and player, game, event and header data keep refreshing from their frames.
+    /// </summary>
+    private void ResetShipSections()
+    {
+        _localShip.General = new();
+        _localShip.Physics = new();
+        _localShip.Flight = new();
+        _localShip.Shields = new();
+        _localShip.Power = new();
+        _localShip.Fuel = new();
+        _localShip.Boost = new();
+        _localShip.Quantum = new();
     }
 
     private void MapVehicle(VehicleTelemetry vehicle)
