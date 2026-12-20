@@ -81,7 +81,7 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
                 if (update.Frame is not null)
                     Interlocked.Exchange(ref _lastFrameTickCount, Environment.TickCount64);
 
-                MapSnapshot(update.Snapshot, update.Frame);
+                MapSnapshot(update.Snapshot, update.Frame, update.Kind);
             }
         }
         catch (OperationCanceledException)
@@ -109,12 +109,19 @@ internal sealed class StarCitizenDataProvider : AbstractSimDataProvider
     /// Maps the session's merged snapshot. Vehicle-bound sections are reset when the snapshot
     /// carries none: the session nulls them on seat-leave, death/spawn, stale expiry and
     /// disconnect, so leftovers from the last ship never render. Actor and game data merge
-    /// instead: a missing section there means no update, not an invalidation.
+    /// instead: a missing section there means no update, not an invalidation. On disconnect
+    /// the entire data is reset, so player, game and event data don't render leftovers either.
     /// </summary>
-    private void MapSnapshot(TelemetrySnapshot snapshot, TelemetryFrame? frame)
+    private void MapSnapshot(TelemetrySnapshot snapshot, TelemetryFrame? frame, TelemetryStreamEventKind kind)
     {
         lock (_lock)
         {
+            if (kind == TelemetryStreamEventKind.Disconnected)
+            {
+                _localShip = new LocalShipData();
+                return;
+            }
+
             if (snapshot.Vehicle is { } vehicle)
                 MapVehicle(vehicle);
             else
