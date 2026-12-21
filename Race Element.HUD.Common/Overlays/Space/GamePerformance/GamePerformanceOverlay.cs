@@ -7,7 +7,6 @@ using RaceElement.HUD.Overlay.Internal;
 using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
 using RaceElement.Util;
-using RaceElement.Util.Settings;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -119,13 +118,8 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// Hide when Star Citizen exits, telemetry goes stale, the menu is open, or debug
     /// telemetry isn't enabled in the game (FPS stays 0).
     /// </summary>
-    public sealed override bool ShouldRender()
-    {
-        if (HudSettings.Cached.DemoMode || IsRepositioning)
-            return true;
-
-        return StarCitizenHelper.IsInGame() && StarCitizenHelper.HasDebugTelemetry();
-    }
+    public sealed override bool ShouldRender() =>
+        StarCitizenVisibility.Default(this, StarCitizenHelper.HasDebugTelemetry());
 
     public sealed override void BeforeStart()
     {

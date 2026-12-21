@@ -1,11 +1,9 @@
 using RaceElement.Data.Common;
 using RaceElement.Data.Games;
-using RaceElement.Data.Games.StarCitizen;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
 using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
-using RaceElement.Util.Settings;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -85,15 +83,11 @@ internal sealed class TravelTimeOverlay : CommonAbstractOverlay
     /// </summary>
     public sealed override bool ShouldRender()
     {
-        if (HudSettings.Cached.DemoMode || IsRepositioning)
-            return true;
-
-        if (!StarCitizenHelper.IsInGame())
-            return false;
-
         var quantum = SimDataProvider.LocalShip.Quantum;
-        return quantum.State is "Traveling" or "Aligning" or "Cooldown"
+        bool traveling = quantum.State is "Traveling" or "Aligning" or "Cooldown"
             || quantum.Destination.Length > 0;
+
+        return StarCitizenVisibility.Default(this, traveling);
     }
 
     public sealed override void BeforeStart()
