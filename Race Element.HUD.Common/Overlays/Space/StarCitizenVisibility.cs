@@ -19,6 +19,5 @@ internal static class StarCitizenVisibility
     }
 
     /// <summary>Extension form so overlays can write <c>this.DefaultVisibility()</c>.</summary>
-    public static bool DefaultVisibility(this CommonAbstractOverlay overlay, bool extra = true) =>
-        Default(overlay, extra);
+    public static bool DefaultVisibility(this CommonAbstractOverlay overlay, bool extra = true) => Default(overlay, extra);
 }

@@ -109,11 +109,6 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         RefreshRateHz = _config.General.RefreshRateHz;
     }
 
-    public sealed override void SetupPreviewData()
-    {
-        // The bar buffer is sized and filled in BeforeStart.
-    }
-
     /// <summary>
     /// Hide when Star Citizen exits, telemetry goes stale, the menu is open, or debug
     /// telemetry isn't enabled in the game (FPS stays 0).
