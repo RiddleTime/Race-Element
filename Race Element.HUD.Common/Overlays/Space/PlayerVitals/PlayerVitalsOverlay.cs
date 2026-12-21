@@ -62,7 +62,7 @@ internal sealed class PlayerVitalsOverlay : CommonAbstractOverlay
     }
 
     /// <summary>Hide when Star Citizen exits or telemetry goes stale, so no leftover values are shown.</summary>
-    public sealed override bool ShouldRender() => this.DefaultVisibility(true);
+    public sealed override bool ShouldRender() => this.DefaultVisibility();
 
     public sealed override void BeforeStart()
     {

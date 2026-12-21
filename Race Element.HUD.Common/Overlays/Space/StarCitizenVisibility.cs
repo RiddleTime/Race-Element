@@ -18,7 +18,7 @@ public static class StarCitizenVisibility
         return StarCitizenHelper.IsInGame() && extra;
     }
 
-    /// <summary>Extension form so overlays can write <c>this.DefaultVisibility(extra)</c>.</summary>
-    public static bool DefaultVisibility(this CommonAbstractOverlay overlay, bool extra) =>
+    /// <summary>Extension form so overlays can write <c>this.DefaultVisibility()</c>.</summary>
+    public static bool DefaultVisibility(this CommonAbstractOverlay overlay, bool extra = true) =>
         Default(overlay, extra);
 }
