@@ -8,10 +8,10 @@ namespace RaceElement.HUD.Common.Overlays.Space.GamePerformance;
 /// Samples the ping on its own loop at the provider rate and keeps the highest value per
 /// 200 ms bucket, so brief spikes are never missed between samples.
 /// </summary>
-internal sealed class PingGraphJob : AbstractLoopJob
+internal sealed class PingGraphJob(GamePerformanceOverlay overlay, int width) : AbstractLoopJob
 {
-    public GamePerformanceOverlay Overlay { get; private init; }
-    public readonly double[] Bars;
+    public GamePerformanceOverlay Overlay { get; private init; } = overlay;
+    public readonly double[] Bars = new double[width];
     public int Count;
     public int Write = -1;
     public bool Dirty;
@@ -19,12 +19,6 @@ internal sealed class PingGraphJob : AbstractLoopJob
 
     private double _bucketMax;
     private int _tick;
-
-    public PingGraphJob(GamePerformanceOverlay overlay, int width)
-    {
-        Overlay = overlay;
-        Bars = new double[width];
-    }
 
     /// <summary>Deterministic pattern for the preview image.</summary>
     public void FillPreview()
