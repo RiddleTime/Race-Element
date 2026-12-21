@@ -8,8 +8,7 @@ public static class ReleaseNotes
     {
         {"2.9.2.2", "Star Citizen HUDs"+
                     "\n- Added Game Performance HUD: client FPS, ping, packet loss, shard, VRAM, frame times and server hitches, plus a full-width ping bar graph. Requires debug telemetry enabled in the game's FOIP options."+
-                    "\n- Server hitches are shown as a 30 second delta instead of the cumulative counter."+
-                    "\n- The HUD honors the always-visible toggle and hides when telemetry goes stale, the menu is open, or debug telemetry is off."},
+                    "\n- The SC HUDs now honor the always-visible toggle."},
         {"2.9.2.0", "Star Citizen"+
                     "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
                     "\n\nStar Citizen HUDs"+
