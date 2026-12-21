@@ -64,6 +64,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private bool _srvEnabled;
     private long _tick;
     private bool _liveStarted;
+    private bool _barsDirty;
 
     // Last raw telemetry inputs, so steady frames reuse the cached formatted values.
     private double _rFps = -1, _rPing = -1, _rLoss = -1;
@@ -176,6 +177,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                 _barWrite = _barWidth - 1;
                 for (int i = 0; i < _barWidth; i++)
                     _pingBars[i] = 40 + 25 * Math.Sin(i * 0.2);
+                _barsDirty = true;
             }
         }
 
@@ -451,6 +453,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
             _barWrite = (_barWrite + 1) % _barWidth;
             _pingBars[_barWrite] = dbg.Network.PingMs;
             _barCount = Math.Min(_barCount + 1, _barWidth);
+            _barsDirty = true;
         }
 
         if (_srvEnabled)
@@ -482,8 +485,12 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         if (_pingGraph == null)
             return;
 
-        double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
-        _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+        if (_barsDirty)
+        {
+            _barsDirty = false;
+            double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
+            _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+        }
 
         // Source rect keeps the blit at 1:1 over exactly the filled bars.
         _pingGraph.Draw(g, new Rectangle(0, 0, _barCount, _sparkHeight), Padding, y, _barCount, _sparkHeight);
