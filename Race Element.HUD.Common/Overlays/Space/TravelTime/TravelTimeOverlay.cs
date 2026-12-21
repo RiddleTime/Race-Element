@@ -83,15 +83,11 @@ internal sealed class TravelTimeOverlay : CommonAbstractOverlay
     /// </summary>
     public sealed override bool ShouldRender()
     {
-        if (!SimDataProvider.HasTelemetry())
-            return false;
+        var quantum = SimDataProvider.LocalShip.Quantum;
+        bool traveling = quantum.State is "Traveling" or "Aligning" or "Cooldown"
+            || quantum.Destination.Length > 0;
 
-        var ship = SimDataProvider.LocalShip;
-        if (ship.Game.State != "InGame" || ship.Game.MenuOpen)
-            return false;
-
-        return ship.Quantum.State is "Traveling" or "Aligning" or "Cooldown"
-            || ship.Quantum.Destination.Length > 0;
+        return this.DefaultVisibility(traveling);
     }
 
     public sealed override void BeforeStart()

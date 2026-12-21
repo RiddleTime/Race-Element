@@ -62,8 +62,7 @@ internal sealed class PlayerVitalsOverlay : CommonAbstractOverlay
     }
 
     /// <summary>Hide when Star Citizen exits or telemetry goes stale, so no leftover values are shown.</summary>
-    public sealed override bool ShouldRender() =>
-        SimDataProvider.HasTelemetry() && SimDataProvider.LocalShip.Game.State == "InGame" && !SimDataProvider.LocalShip.Game.MenuOpen;
+    public sealed override bool ShouldRender() => this.DefaultVisibility();
 
     public sealed override void BeforeStart()
     {
@@ -152,7 +151,7 @@ internal sealed class PlayerVitalsOverlay : CommonAbstractOverlay
             return;
         _lastHeartRate = value;
 
-        Font font = _font;
+        Font font = _font!;
         int width = _heartRateText.Width;
         int height = _heartRateText.Height;
         Color color = Color.FromArgb(_config.Colors.TextOpacity, _config.Colors.HeartRateColor);

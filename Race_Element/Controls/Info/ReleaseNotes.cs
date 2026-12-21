@@ -6,6 +6,9 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
+        {"2.9.2.2", "Star Citizen HUDs"+
+                    "\n- Added Game Performance HUD: client FPS, ping, packet loss, shard, VRAM, frame times and server hitches, plus a full-width ping bar graph. Requires debug telemetry enabled in the game's FOIP options."+
+                    "\n- The SC HUDs now honor the always-visible toggle."},
         {"2.9.2.0", "Star Citizen"+
                     "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
                     "\n\nStar Citizen HUDs"+
