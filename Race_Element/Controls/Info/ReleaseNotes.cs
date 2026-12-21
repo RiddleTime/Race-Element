@@ -6,13 +6,10 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.2.2", "Star Citizen"+
-                    "\n\nStar Citizen HUDs"+
+        {"2.9.2.2", "Star Citizen HUDs"+
                     "\n- Added Game Performance HUD: client FPS, ping, packet loss, shard, VRAM, frame times and server hitches, plus a full-width ping bar graph. Requires debug telemetry enabled in the game's FOIP options."+
                     "\n- Server hitches are shown as a 30 second delta instead of the cumulative counter."+
-                    "\n- The HUD honors the always-visible toggle and hides when telemetry goes stale, the menu is open, or debug telemetry is off."+
-                    "\n\nRace Element"+
-                    "\n- Cached bitmaps, raw-input value caching and sample-rate graph rendering keep the HUD at pure blits with no per-frame garbage."},
+                    "\n- The HUD honors the always-visible toggle and hides when telemetry goes stale, the menu is open, or debug telemetry is off."},
         {"2.9.2.0", "Star Citizen"+
                     "\n- Added support for Star Citizen. Enable Game Telemetry in the game options (FOIP) and enter the passphrase in Settings -> Games -> Star Citizen."+
                     "\n\nStar Citizen HUDs"+
