@@ -73,7 +73,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["LOSS"] = "0.4 %",
         ["SHARD"] = "12 · Lorville",
         ["VRAM"] = "6144 / 8192 MB",
-        ["CPU"] = "CPU 8.2  GPU 4.1  RT 6.0",
+        ["FT"] = "CPU 8.2  GPU 4.1  RT 6.0",
         ["SRV"] = "30 fps · 2 hitches/30s",
     };
 
@@ -84,7 +84,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["PING"] = "999 ms",
         ["LOSS"] = "99.9 %",
         ["VRAM"] = "99999 / 999999 MB",
-        ["CPU"] = "CPU 99.9  GPU 99.9  RT 99.9",
+        ["FT"] = "CPU 99.9  GPU 99.9  RT 99.9",
         ["SRV"] = "999 fps · 9999 hitches/30s",
     };
 
@@ -228,7 +228,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         if (_config.Rows.PacketLoss) labels.Add("LOSS");
         if (_config.Rows.Shard) labels.Add("SHARD");
         if (_config.Rows.Vram) labels.Add("VRAM");
-        if (_config.Rows.FrameTimes) labels.Add("CPU");
+        if (_config.Rows.FrameTimes) labels.Add("FT");
         if (_config.Rows.Server) labels.Add("SRV");
         return [.. labels];
     }
@@ -284,7 +284,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                     texts[i] = $"{dbg.VideoMemory.UsedMb} / {dbg.VideoMemory.BudgetMb} MB";
                     colors[i] = VramColor(dbg.VideoMemory.UsedMb, dbg.VideoMemory.BudgetMb);
                     break;
-                case "CPU":
+                case "FT":
                     texts[i] = $"CPU {dbg.MainThreadMs:0.0}  GPU {(dbg.GpuMs?.ToString("0.0") ?? "—")}  RT {dbg.RenderThreadMs:0.0}";
                     colors[i] = _config.Colors.TextColor;
                     break;
@@ -351,11 +351,13 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         int width = Math.Max(1, (int)Math.Ceiling(FontUtil.MeasureWidth(font, text)) + 2);
         int height = _rowHeight;
         Color opaque = Color.FromArgb(_config.Colors.TextOpacity, color);
+        // Same vertical offset the row labels use, so values and headers align.
+        float top = (_rowHeight - FontHeight()) / 2f;
 
         return new CachedBitmap(width, height, g =>
         {
             using SolidBrush brush = new(opaque);
-            g.DrawStringWithShadow(text, font, brush, new RectangleF(0, 0, width, height), StringFormat.GenericTypographic);
+            g.DrawStringWithShadow(text, font, brush, new RectangleF(0, top, width, height), StringFormat.GenericTypographic);
         });
     }
 
