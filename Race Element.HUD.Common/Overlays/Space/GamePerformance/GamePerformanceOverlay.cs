@@ -136,7 +136,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         // Value column sized from the widest enabled template.
         int widestTemplate = 0;
         foreach (string label in _labels)
-            if (_templates.TryGetValue(label, out string template))
+            if (_templates.TryGetValue(label, out string? template) && template != null)
                 widestTemplate = Math.Max(widestTemplate, (int)Math.Ceiling(FontUtil.MeasureWidth(_font, template)));
         _valueWidth = Math.Max(widestTemplate, 1);
 
@@ -153,8 +153,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
 
         if (_config.Rows.PingGraph)
         {
-            // Bars take the space left of the caption, 1px per sample.
-            const int CaptionGap = 8;
+            // Full-width bar strip, 1px per sample.
             int available = Width - 2 * Padding;
             _barWidth = Math.Max(1, available);
             _pingBars = new double[_barWidth];

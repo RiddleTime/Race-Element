@@ -151,7 +151,7 @@ internal sealed class PlayerVitalsOverlay : CommonAbstractOverlay
             return;
         _lastHeartRate = value;
 
-        Font font = _font;
+        Font font = _font!;
         int width = _heartRateText.Width;
         int height = _heartRateText.Height;
         Color color = Color.FromArgb(_config.Colors.TextOpacity, _config.Colors.HeartRateColor);
