@@ -58,9 +58,12 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private int _barWidth;
     private int _barWrite = -1;
     private int _barCount;
+    private readonly double[] _hitchHistory = new double[150];
+    private int _hitchWrite = -1;
+    private int _hitchCount;
+    private bool _srvEnabled;
     private long _tick;
     private bool _liveStarted;
-    private bool _previewSparkDrawn;
 
     // Preview values used in the settings preview image.
     private static readonly Dictionary<string, string> _previewTexts = new()
@@ -71,7 +74,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["SHARD"] = "12 · Lorville",
         ["VRAM"] = "6144 / 8192 MB",
         ["CPU"] = "CPU 8.2  GPU 4.1  RT 6.0",
-        ["SRV"] = "30 fps · 3 hitches",
+        ["SRV"] = "30 fps · 2 hitches/30s",
     };
 
     // Widest expected value templates, used to size the value column.
@@ -82,7 +85,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["LOSS"] = "99.9 %",
         ["VRAM"] = "99999 / 999999 MB",
         ["CPU"] = "CPU 99.9  GPU 99.9  RT 99.9",
-        ["SRV"] = "999 fps · 9999 hitches",
+        ["SRV"] = "999 fps · 9999 hitches/30s",
     };
 
     private readonly StringFormat _formatNear = new()
@@ -98,8 +101,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
 
     public sealed override void SetupPreviewData()
     {
-        // The bar buffer is sized in BeforeStart; the preview pattern is filled there.
-        _previewSparkDrawn = false;
+        // The bar buffer is sized and filled in BeforeStart.
     }
 
     /// <summary>
@@ -120,6 +122,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         _font = FontUtil.FontSegoeMono(_config.General.FontSize);
 
         _labels = BuildLabels();
+        _srvEnabled = Array.IndexOf(_labels, "SRV") >= 0;
 
         int widestLabel = 0;
         foreach (string label in _labels)
@@ -193,6 +196,14 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
 
         // Static chrome: background, border and row captions.
         _cachedChrome?.Draw(g);
+
+        // 5 Hz sampling shared by the ping graph and the hitch window.
+        if (!IsPreviewing && (_config.Rows.PingGraph || _srvEnabled))
+        {
+            int interval = Math.Max(1, (int)(RefreshRateHz / 5));
+            if (++_tick % interval == 0)
+                Sample();
+        }
 
         (string[] Texts, Color[] Colors) values = IsPreviewing ? BuildPreview() : ReadValues();
 
@@ -278,7 +289,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                     colors[i] = _config.Colors.TextColor;
                     break;
                 case "SRV":
-                    texts[i] = $"{dbg.Server.Fps:0} fps · {dbg.Server.HitchCount} hitches";
+                    texts[i] = $"{dbg.Server.Fps:0} fps · {HitchDelta(dbg.Server.HitchCount)} hitches/30s";
                     colors[i] = _config.Colors.TextColor;
                     break;
             }
@@ -378,48 +389,62 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     }
 
     /// <summary>
-    /// Samples the ping five times a second, pushes it into the bar ring buffer and
-    /// re-renders the bar bitmap at sample rate; between samples it's a pure blit of
-    /// only the filled bars, so the drawn length is accurate.
+    /// Samples the ping and the cumulative hitch count five times a second into their
+    /// ring buffers; the live start clears preview leftovers once.
+    /// </summary>
+    private void Sample()
+    {
+        ShipGameDebugData dbg = SimDataProvider.LocalShip.Game.Debug;
+
+        if (!_liveStarted)
+        {
+            _liveStarted = true;
+            Array.Clear(_pingBars);
+            _barWrite = -1;
+            _barCount = 0;
+            Array.Clear(_hitchHistory);
+            _hitchWrite = -1;
+            _hitchCount = 0;
+        }
+
+        if (_config.Rows.PingGraph)
+        {
+            _barWrite = (_barWrite + 1) % _barWidth;
+            _pingBars[_barWrite] = dbg.Network.PingMs;
+            _barCount = Math.Min(_barCount + 1, _barWidth);
+        }
+
+        if (_srvEnabled)
+        {
+            _hitchWrite = (_hitchWrite + 1) % _hitchHistory.Length;
+            _hitchHistory[_hitchWrite] = dbg.Server.HitchCount;
+            _hitchCount = Math.Min(_hitchCount + 1, _hitchHistory.Length);
+        }
+    }
+
+    /// <summary>
+    /// Hitches in the last 30 seconds: the cumulative counter minus the oldest sample
+    /// in the window, clamped at zero.
+    /// </summary>
+    private long HitchDelta(uint hitch)
+    {
+        if (_hitchCount == 0)
+            return 0;
+        double oldest = _hitchHistory[(_hitchWrite - _hitchCount + 1 + _hitchHistory.Length * 4) % _hitchHistory.Length];
+        return Math.Max(0, (long)hitch - (long)oldest);
+    }
+
+    /// <summary>
+    /// Re-renders the bar bitmap at sample rate and blits only the filled bars, so the
+    /// drawn length is accurate.
     /// </summary>
     private void DrawBars(Graphics g, int y)
     {
         if (_pingGraph == null)
             return;
 
-        double ping;
-        bool sample;
-
-        if (IsPreviewing)
-        {
-            ping = 42;
-            sample = !_previewSparkDrawn;
-            _previewSparkDrawn = true;
-        }
-        else
-        {
-            ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
-            int interval = Math.Max(1, (int)(RefreshRateHz / 5));
-            sample = ++_tick % interval == 0;
-            if (sample)
-            {
-                if (!_liveStarted)
-                {
-                    // Drop preview leftovers once, so the live graph starts clean.
-                    _liveStarted = true;
-                    Array.Clear(_pingBars);
-                    _barWrite = -1;
-                    _barCount = 0;
-                }
-
-                _barWrite = (_barWrite + 1) % _barWidth;
-                _pingBars[_barWrite] = ping;
-                _barCount = Math.Min(_barCount + 1, _barWidth);
-            }
-        }
-
-        if (sample)
-            _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+        double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
+        _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
 
         // Source rect keeps the blit at 1:1 over exactly the filled bars.
         _pingGraph.Draw(g, new Rectangle(0, 0, _barCount, _sparkHeight), Padding, y, _barCount, _sparkHeight);
