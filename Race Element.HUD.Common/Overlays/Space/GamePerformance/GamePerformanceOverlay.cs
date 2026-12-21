@@ -24,7 +24,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
 
     private Font? _font;
     private CachedBitmap? _cachedChrome;
-    private CachedBitmap? _sparkline;
+    private CachedBitmap? _pingGraph;
 
     private const float ScrollSpeed = 40f;
     private const int RepeatGap = 24;
@@ -46,7 +46,6 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private int _rowHeight;
     private int _valueWidth;
     private int _sparkHeight;
-    private int _sparkY;
 
     // Enabled rows in order. FPS and PING are always shown; the rest follow the config.
     // Every row scrolls like TravelTime's destination row when its text is too long.
@@ -140,24 +139,24 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         _valueWidth = Math.Max(widestTemplate, 1);
 
         _sparkHeight = 2 * _rowHeight;
-        _sparkY = Padding + _labels.Length * _rowHeight + (_labels.Length - 1) * RowGap + RowGap;
 
         Width = Padding * 2 + _labelWidth + 6 + _valueWidth;
-        Height = Padding * 2 + _labels.Length * _rowHeight + (_labels.Length - 1) * RowGap
-            + (_config.Rows.Sparkline ? RowGap + _sparkHeight : 0);
+        int rows = _labels.Length + (_config.Rows.PingGraph ? 1 : 0);
+        Height = Padding * 2 + _labels.Length * _rowHeight + (_config.Rows.PingGraph ? _sparkHeight : 0)
+            + (rows - 1) * RowGap;
 
         _rows = new ScrollRow[_labels.Length];
         for (int i = 0; i < _rows.Length; i++)
             _rows[i] = new ScrollRow();
 
-        if (_config.Rows.Sparkline)
+        if (_config.Rows.PingGraph)
         {
             // Bars take the space left of the caption, 1px per sample.
             const int CaptionGap = 8;
             int available = Width - 2 * Padding;
             _barWidth = Math.Max(1, available);
             _pingBars = new double[_barWidth];
-            _sparkline = new CachedBitmap(_barWidth, _sparkHeight, _ => { });
+            _pingGraph = new CachedBitmap(_barWidth, _sparkHeight, _ => { });
 
             if (IsPreviewing)
             {
@@ -176,8 +175,8 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     {
         _cachedChrome?.Dispose();
         _cachedChrome = null;
-        _sparkline?.Dispose();
-        _sparkline = null;
+        _pingGraph?.Dispose();
+        _pingGraph = null;
         foreach (ScrollRow row in _rows)
             row.Bitmap?.Dispose();
         _rows = [];
@@ -192,19 +191,24 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         if (_font == null || _rows.Length == 0)
             return;
 
-        // Static chrome: background, border, row captions and the sparkline separator.
+        // Static chrome: background, border and row captions.
         _cachedChrome?.Draw(g);
 
         (string[] Texts, Color[] Colors) values = IsPreviewing ? BuildPreview() : ReadValues();
 
+        // Rows stack top-down; the bar strip sits directly under the PING row.
+        int y = Padding;
         for (int i = 0; i < _labels.Length; i++)
         {
             UpdateRow(_rows[i], values.Texts[i], values.Colors[i]);
-            DrawRow(g, _rows[i], i);
+            DrawRow(g, _rows[i], y);
+            y += _rowHeight + RowGap;
+            if (_config.Rows.PingGraph && i == 1)
+            {
+                DrawBars(g, y);
+                y += _sparkHeight + RowGap;
+            }
         }
-
-        if (_config.Rows.Sparkline)
-            DrawBars(g);
     }
 
     private string[] BuildLabels()
@@ -348,13 +352,12 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// Draws a row: a static blit while it fits, otherwise a marquee that wraps through
     /// the value column with a second copy behind the first, clipped to the column.
     /// </summary>
-    private void DrawRow(Graphics g, ScrollRow row, int index)
+    private void DrawRow(Graphics g, ScrollRow row, int y)
     {
         CachedBitmap? bitmap = row.Bitmap;
         if (bitmap == null)
             return;
 
-        int y = Padding + index * (_rowHeight + RowGap);
         if (bitmap.Width <= _valueWidth)
         {
             bitmap.Draw(g, _valueX, y, bitmap.Width, bitmap.Height);
@@ -379,9 +382,9 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// re-renders the bar bitmap at sample rate; between samples it's a pure blit of
     /// only the filled bars, so the drawn length is accurate.
     /// </summary>
-    private void DrawBars(Graphics g)
+    private void DrawBars(Graphics g, int y)
     {
-        if (_sparkline == null)
+        if (_pingGraph == null)
             return;
 
         double ping;
@@ -416,10 +419,10 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         }
 
         if (sample)
-            _sparkline.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+            _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
 
         // Source rect keeps the blit at 1:1 over exactly the filled bars.
-        _sparkline.Draw(g, new Rectangle(0, 0, _barCount, _sparkHeight), Padding, _sparkY, _barCount, _sparkHeight);
+        _pingGraph.Draw(g, new Rectangle(0, 0, _barCount, _sparkHeight), Padding, y, _barCount, _sparkHeight);
     }
 
     /// <summary>Draws one 1px bar per sample, scaled to the buffer maximum.</summary>
@@ -462,17 +465,13 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
             }
 
             using SolidBrush textBrush = new(Color.FromArgb(_config.Colors.TextOpacity, _config.Colors.TextColor));
+            int y = Padding;
             for (int i = 0; i < _labels.Length; i++)
             {
-                int y = Padding + i * (_rowHeight + RowGap);
                 DrawText(g, _labels[i], Padding, y + (_rowHeight - FontHeight()) / 2f, textBrush);
-            }
-
-            if (_config.Rows.Sparkline)
-            {
-                int separatorY = Padding + _labels.Length * _rowHeight + (_labels.Length - 1) * RowGap + RowGap / 2;
-                using Pen separatorPen = new(Color.FromArgb(_config.Colors.TextOpacity / 2, _config.Colors.TextColor));
-                g.DrawLine(separatorPen, Padding, separatorY, Width - Padding, separatorY);
+                y += _rowHeight + RowGap;
+                if (_config.Rows.PingGraph && i == 1)
+                    y += _sparkHeight + RowGap;
             }
         });
     }

@@ -42,8 +42,8 @@ internal sealed class GamePerformanceConfiguration : OverlayConfiguration
         [ToolTip("Shows the server frame rate and hitch count row.")]
         public bool Server { get; init; } = false;
 
-        [ToolTip("Shows a ping sparkline of the last 30 seconds below the rows.")]
-        public bool Sparkline { get; init; } = false;
+        [ToolTip("Shows a full-width ping bar graph row below the ping row.")]
+        public bool PingGraph { get; init; } = false;
     }
 
     [ConfigGrouping("Colors", "Adjust colors")]
