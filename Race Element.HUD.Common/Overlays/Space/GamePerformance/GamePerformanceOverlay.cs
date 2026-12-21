@@ -53,19 +53,15 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private string[] _labels = [];
     private ScrollRow[] _rows = [];
 
-    // Ping bars: 1px per sample, ring buffer sized to the available bar width, sampled
-    // five times a second and redrawn at sample rate.
-    private double[] _pingBars = [];
+    // Ping bars live in a separate loop job; the hitch window stays here.
+    private PingGraphJob? _pingJob;
     private int _barWidth;
-    private int _barWrite = -1;
-    private int _barCount;
     private readonly double[] _hitchHistory = new double[150];
     private int _hitchWrite = -1;
     private int _hitchCount;
     private bool _srvEnabled;
     private long _tick;
     private bool _liveStarted;
-    private bool _barsDirty;
 
     // Last raw telemetry inputs, so steady frames reuse the cached formatted values.
     private double _rFps = -1, _rPing = -1, _rLoss = -1;
@@ -153,21 +149,16 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
 
         if (_config.Rows.PingGraph)
         {
-            // Full-width bar strip, 1px per sample.
+            // Full-width bar strip, 1px per bucket.
             int available = Width - 2 * Padding;
             _barWidth = Math.Max(1, available);
-            _pingBars = new double[_barWidth];
             _pingGraph = new CachedBitmap(_barWidth, _sparkHeight, _ => { });
+            _pingJob = new PingGraphJob(this, _barWidth) { IntervalMillis = 10 };
 
             if (IsPreviewing)
-            {
-                // Deterministic pattern for the preview image.
-                _barCount = _barWidth;
-                _barWrite = _barWidth - 1;
-                for (int i = 0; i < _barWidth; i++)
-                    _pingBars[i] = 40 + 25 * Math.Sin(i * 0.2);
-                _barsDirty = true;
-            }
+                _pingJob.FillPreview();
+            else
+                _pingJob.Run();
         }
 
         _cachedChrome = BuildChrome();
@@ -179,6 +170,8 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         _cachedChrome = null;
         _pingGraph?.Dispose();
         _pingGraph = null;
+        _pingJob?.Dispose();
+        _pingJob = null;
         foreach (ScrollRow row in _rows)
             row.Bitmap?.Dispose();
         _rows = [];
@@ -196,12 +189,12 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         // Static chrome: background, border and row captions.
         _cachedChrome?.Draw(g);
 
-        // 5 Hz sampling shared by the ping graph and the hitch window.
-        if (!IsPreviewing && (_config.Rows.PingGraph || _srvEnabled))
+        // 5 Hz hitch window sampling; the ping graph runs on its own job.
+        if (!IsPreviewing && _srvEnabled)
         {
             int interval = Math.Max(1, (int)(RefreshRateHz / 5));
             if (++_tick % interval == 0)
-                Sample();
+                SampleHitches();
         }
 
         (string[] Texts, Color[] Colors) values = IsPreviewing ? BuildPreview() : ReadValues();
@@ -419,38 +412,24 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     }
 
     /// <summary>
-    /// Samples the ping and the cumulative hitch count five times a second into their
-    /// ring buffers; the live start clears preview leftovers once.
+    /// Samples the cumulative hitch count five times a second into its ring buffer;
+    /// the live start clears preview leftovers once.
     /// </summary>
-    private void Sample()
+    private void SampleHitches()
     {
         ShipGameDebugData dbg = SimDataProvider.LocalShip.Game.Debug;
 
         if (!_liveStarted)
         {
             _liveStarted = true;
-            Array.Clear(_pingBars);
-            _barWrite = -1;
-            _barCount = 0;
             Array.Clear(_hitchHistory);
             _hitchWrite = -1;
             _hitchCount = 0;
         }
 
-        if (_config.Rows.PingGraph)
-        {
-            _barWrite = (_barWrite + 1) % _barWidth;
-            _pingBars[_barWrite] = dbg.Network.PingMs;
-            _barCount = Math.Min(_barCount + 1, _barWidth);
-            _barsDirty = true;
-        }
-
-        if (_srvEnabled)
-        {
-            _hitchWrite = (_hitchWrite + 1) % _hitchHistory.Length;
-            _hitchHistory[_hitchWrite] = dbg.Server.HitchCount;
-            _hitchCount = Math.Min(_hitchCount + 1, _hitchHistory.Length);
-        }
+        _hitchWrite = (_hitchWrite + 1) % _hitchHistory.Length;
+        _hitchHistory[_hitchWrite] = dbg.Server.HitchCount;
+        _hitchCount = Math.Min(_hitchCount + 1, _hitchHistory.Length);
     }
 
     /// <summary>
@@ -466,45 +445,52 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     }
 
     /// <summary>
-    /// Re-renders the bar bitmap at sample rate and blits only the filled bars, so the
-    /// drawn length is accurate.
+    /// Re-renders the bar bitmap when the job pushed a bucket and blits only the filled
+    /// bars, so the drawn length is accurate.
     /// </summary>
     private void DrawBars(Graphics g, int y)
     {
-        if (_pingGraph == null)
+        if (_pingGraph == null || _pingJob == null)
             return;
 
-        if (_barsDirty)
+        if (_pingJob.Dirty)
         {
-            _barsDirty = false;
+            _pingJob.Dirty = false;
             double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
             _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
         }
 
+        int count = _pingJob.Count;
         // Source rect keeps the blit at 1:1 over exactly the filled bars.
-        _pingGraph.Draw(g, new Rectangle(0, 0, _barCount, _sparkHeight), Padding, y, _barCount, _sparkHeight);
+        _pingGraph.Draw(g, new Rectangle(0, 0, count, _sparkHeight), Padding, y, count, _sparkHeight);
     }
 
-    /// <summary>Draws one 1px bar per sample, scaled to the buffer maximum.</summary>
+    /// <summary>Draws one 1px bar per bucket, scaled to the buffer maximum.</summary>
     private void RenderBars(Graphics g, Color color)
     {
-        int count = _barCount;
-        if (count < 1)
+        if (_pingJob == null)
             return;
 
-        double max = 0;
-        for (int i = 0; i < count; i++)
-            max = Math.Max(max, _pingBars[(_barWrite - count + 1 + i + _pingBars.Length * 4) % _pingBars.Length]);
-        if (max <= 0)
-            max = 1;
-
-        int height = _sparkHeight;
-        using SolidBrush brush = new(color);
-        for (int i = 0; i < count; i++)
+        lock (_pingJob._lock)
         {
-            double value = _pingBars[(_barWrite - count + 1 + i + _pingBars.Length * 4) % _pingBars.Length];
-            int barHeight = Math.Max(1, (int)Math.Round(value / max * (height - 1)));
-            g.FillRectangle(brush, i, height - barHeight, 1, barHeight);
+            int count = _pingJob.Count;
+            if (count < 1)
+                return;
+
+            double max = 0;
+            for (int i = 0; i < count; i++)
+                max = Math.Max(max, _pingJob.Bars[(_pingJob.Write - count + 1 + i + _pingJob.Bars.Length * 4) % _pingJob.Bars.Length]);
+            if (max <= 0)
+                max = 1;
+
+            int height = _sparkHeight;
+            using SolidBrush brush = new(color);
+            for (int i = 0; i < count; i++)
+            {
+                double value = _pingJob.Bars[(_pingJob.Write - count + 1 + i + _pingJob.Bars.Length * 4) % _pingJob.Bars.Length];
+                int barHeight = Math.Max(1, (int)Math.Round(value / max * (height - 1)));
+                g.FillRectangle(brush, i, height - barHeight, 1, barHeight);
+            }
         }
     }
 
