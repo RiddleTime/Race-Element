@@ -1,11 +1,13 @@
 using RaceElement.Data.Common;
 using RaceElement.Data.Common.SimulatorData.LocalShip;
 using RaceElement.Data.Games;
+using RaceElement.Data.Games.StarCitizen;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
 using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
 using RaceElement.Util;
+using RaceElement.Util.Settings;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -119,11 +121,10 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// </summary>
     public sealed override bool ShouldRender()
     {
-        if (!SimDataProvider.HasTelemetry())
-            return false;
+        if (HudSettings.Cached.DemoMode || IsRepositioning)
+            return true;
 
-        var ship = SimDataProvider.LocalShip;
-        return ship.Game.State == "InGame" && !ship.Game.MenuOpen && ship.Game.Debug.Fps > 0;
+        return StarCitizenHelper.IsInGame() && StarCitizenHelper.HasDebugTelemetry();
     }
 
     public sealed override void BeforeStart()

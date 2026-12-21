@@ -1,9 +1,11 @@
 using RaceElement.Data.Common;
 using RaceElement.Data.Games;
+using RaceElement.Data.Games.StarCitizen;
 using RaceElement.HUD.Overlay.Configuration;
 using RaceElement.HUD.Overlay.Internal;
 using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
+using RaceElement.Util.Settings;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -62,8 +64,13 @@ internal sealed class PlayerVitalsOverlay : CommonAbstractOverlay
     }
 
     /// <summary>Hide when Star Citizen exits or telemetry goes stale, so no leftover values are shown.</summary>
-    public sealed override bool ShouldRender() =>
-        SimDataProvider.HasTelemetry() && SimDataProvider.LocalShip.Game.State == "InGame" && !SimDataProvider.LocalShip.Game.MenuOpen;
+    public sealed override bool ShouldRender()
+    {
+        if (HudSettings.Cached.DemoMode || IsRepositioning)
+            return true;
+
+        return StarCitizenHelper.IsInGame();
+    }
 
     public sealed override void BeforeStart()
     {
