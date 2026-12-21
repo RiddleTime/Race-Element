@@ -87,7 +87,7 @@ internal sealed class TravelTimeOverlay : CommonAbstractOverlay
         bool traveling = quantum.State is "Traveling" or "Aligning" or "Cooldown"
             || quantum.Destination.Length > 0;
 
-        return StarCitizenVisibility.Default(this, traveling);
+        return this.DefaultVisibility(traveling);
     }
 
     public sealed override void BeforeStart()

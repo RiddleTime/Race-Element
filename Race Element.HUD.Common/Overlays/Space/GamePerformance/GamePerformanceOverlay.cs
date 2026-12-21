@@ -119,7 +119,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// telemetry isn't enabled in the game (FPS stays 0).
     /// </summary>
     public sealed override bool ShouldRender() =>
-        StarCitizenVisibility.Default(this, StarCitizenHelper.HasDebugTelemetry());
+        this.DefaultVisibility(StarCitizenHelper.HasDebugTelemetry());
 
     public sealed override void BeforeStart()
     {
