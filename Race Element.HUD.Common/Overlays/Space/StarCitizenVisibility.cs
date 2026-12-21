@@ -8,7 +8,7 @@ namespace RaceElement.HUD.Common.Overlays.Space;
 /// Shared visibility gate for Star Citizen overlays: honors the global always-visible
 /// toggle and repositioning, then the in-game telemetry gate, plus the caller's extra.
 /// </summary>
-public static class StarCitizenVisibility
+internal static class StarCitizenVisibility
 {
     public static bool Default(CommonAbstractOverlay overlay, bool extra)
     {
