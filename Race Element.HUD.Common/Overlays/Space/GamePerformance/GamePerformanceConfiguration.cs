@@ -1,4 +1,4 @@
-    using RaceElement.HUD.Overlay.Configuration;
+using RaceElement.HUD.Overlay.Configuration;
 using System.Drawing;
 
 namespace RaceElement.HUD.Common.Overlays.Space.GamePerformance;

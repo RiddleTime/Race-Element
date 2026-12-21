@@ -65,6 +65,14 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private long _tick;
     private bool _liveStarted;
 
+    // Last raw telemetry inputs, so steady frames reuse the cached formatted values.
+    private double _rFps = -1, _rPing = -1, _rLoss = -1;
+    private double _rVramUsed = -1, _rVramBudget = -1, _rMain = -1, _rRender = -1, _rGpu = -1;
+    private double _rServerFps = -1;
+    private long _rHitchDelta = -1;
+    private string? _rShard;
+    private (string[] Texts, Color[] Colors)? _cached;
+
     // Preview values used in the settings preview image.
     private static readonly Dictionary<string, string> _previewTexts = new()
     {
@@ -252,10 +260,38 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         return (texts, colors);
     }
 
-    /// <summary>Reads the current performance values from the live telemetry.</summary>
+    /// <summary>
+    /// Reads the current performance values from the live telemetry, rebuilding the
+    /// formatted arrays only when a raw input actually changed; steady frames return the
+    /// cached result and allocate nothing.
+    /// </summary>
     private (string[], Color[]) ReadValues()
     {
         ShipGameDebugData dbg = SimDataProvider.LocalShip.Game.Debug;
+        string shard = FormatShard(dbg);
+        long delta = HitchDelta(dbg.Server.HitchCount);
+        double gpu = dbg.GpuMs ?? -1;
+
+        bool changed = dbg.Fps != _rFps || dbg.Network.PingMs != _rPing
+            || dbg.Network.PacketLossPercent != _rLoss
+            || dbg.VideoMemory.UsedMb != _rVramUsed || dbg.VideoMemory.BudgetMb != _rVramBudget
+            || dbg.MainThreadMs != _rMain || dbg.RenderThreadMs != _rRender || gpu != _rGpu
+            || dbg.Server.Fps != _rServerFps || delta != _rHitchDelta || shard != _rShard;
+
+        if (!changed && _cached is not null)
+            return _cached.Value;
+
+        _rFps = dbg.Fps;
+        _rPing = dbg.Network.PingMs;
+        _rLoss = dbg.Network.PacketLossPercent;
+        _rVramUsed = dbg.VideoMemory.UsedMb;
+        _rVramBudget = dbg.VideoMemory.BudgetMb;
+        _rMain = dbg.MainThreadMs;
+        _rRender = dbg.RenderThreadMs;
+        _rGpu = gpu;
+        _rServerFps = dbg.Server.Fps;
+        _rHitchDelta = delta;
+        _rShard = shard;
 
         string[] texts = new string[_labels.Length];
         Color[] colors = new Color[_labels.Length];
@@ -277,7 +313,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                     colors[i] = LossColor(dbg.Network.PacketLossPercent);
                     break;
                 case "SHARD":
-                    texts[i] = FormatShard(dbg);
+                    texts[i] = shard;
                     colors[i] = _config.Colors.TextColor;
                     break;
                 case "VRAM":
@@ -289,13 +325,14 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                     colors[i] = _config.Colors.TextColor;
                     break;
                 case "SRV":
-                    texts[i] = $"{dbg.Server.Fps:0} fps · {HitchDelta(dbg.Server.HitchCount)} hitches/30s";
+                    texts[i] = $"{dbg.Server.Fps:0} fps · {delta} hitches/30s";
                     colors[i] = _config.Colors.TextColor;
                     break;
             }
         }
 
-        return (texts, colors);
+        _cached = (texts, colors);
+        return _cached.Value;
     }
 
     private static string FormatShard(ShipGameDebugData dbg)
