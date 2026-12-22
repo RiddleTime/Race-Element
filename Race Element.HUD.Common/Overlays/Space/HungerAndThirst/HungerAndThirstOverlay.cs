@@ -12,7 +12,7 @@ namespace RaceElement.HUD.Common.Overlays.Space.HungerAndThirst;
 
 [Overlay(
     Name = "Hunger and Thirst",
-    Description = "Hunger and thirst bars with an estimated time until the warning level is reached (Star Citizen).",
+    Description = "Hunger and thirst bars with a live countdown to the configurable warning threshold, estimated from recent drain rate (Star Citizen).",
     OverlayType = OverlayType.Drive,
     SupportedGames = Game.StarCitizen,
     Authors = ["Reinier Klarenberg"]
