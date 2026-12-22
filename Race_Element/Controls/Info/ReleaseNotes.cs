@@ -10,7 +10,7 @@ public static class ReleaseNotes
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
                     "\n- Game Performance HUD: the server row now only shows server fps. The fps row always fits 3 digits without scrolling. Slightly smaller padding and a lower minimum font size."+
-                    "\n- Added Hunger And Thirst HUD."},
+                    "\n- Added Hunger And Thirst HUD: hunger and thirst bars with percentage and a live countdown to your configurable warning threshold, estimated from the recent drain rate."},
         {"2.9.2.2", "Star Citizen HUDs"+
                     "\n- Added Game Performance HUD: client FPS, ping, packet loss, shard, VRAM, frame times and server hitches, plus a full-width ping bar graph. Requires debug telemetry enabled in the game's FOIP options."+
                     "\n- The SC HUDs now honor the always-visible toggle."},
