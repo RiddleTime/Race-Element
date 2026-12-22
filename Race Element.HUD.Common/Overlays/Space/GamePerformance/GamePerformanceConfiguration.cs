@@ -12,7 +12,7 @@ internal sealed class GamePerformanceConfiguration : OverlayConfiguration
     public sealed class GeneralGrouping
     {
         [ToolTip("Size of the font")]
-        [FloatRange(8.0f, 32.0f, 0.5f, 1)]
+        [FloatRange(5.0f, 32.0f, 0.5f, 1)]
         public float FontSize { get; init; } = 12f;
 
         [ToolTip("Scrolls the shard text horizontally when it is too long for the HUD.\nWhen disabled the text is shortened to fit instead.")]
@@ -39,7 +39,7 @@ internal sealed class GamePerformanceConfiguration : OverlayConfiguration
         [ToolTip("Shows the main thread, render thread and GPU frame time row.")]
         public bool FrameTimes { get; init; } = false;
 
-        [ToolTip("Shows the server frame rate and hitch count row.")]
+        [ToolTip("Shows the server frame rate row.")]
         public bool Server { get; init; } = false;
 
         [ToolTip("Shows a full-width ping bar graph row below the ping row.")]
