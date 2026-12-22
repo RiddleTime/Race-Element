@@ -15,7 +15,7 @@ namespace RaceElement.HUD.Common.Overlays.Space.GamePerformance;
 
 [Overlay(
     Name = "Game Performance",
-    Description = "Client FPS, ping, packet loss, shard, VRAM, frame times and server hitches (Star Citizen). Requires debug telemetry enabled in the game's FOIP options.",
+    Description = "Client FPS, ping, packet loss, shard, VRAM, frame times and server FPS (Star Citizen). Requires debug telemetry enabled in the game's FOIP options.",
     OverlayType = OverlayType.Drive,
     SupportedGames = Game.StarCitizen,
     Authors = ["Reinier Klarenberg"])]
@@ -40,7 +40,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     }
 
     // Layout, computed once in BeforeStart.
-    private const int Padding = 10;
+    private const int Padding = 8;
     private const int RowGap = 6;
     private int _labelWidth;
     private int _valueX;
@@ -53,21 +53,14 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     private string[] _labels = [];
     private ScrollRow[] _rows = [];
 
-    // Ping bars live in a separate loop job; the hitch window stays here.
+    // Ping bars live in a separate loop job.
     private PingGraphJob? _pingJob;
     private int _barWidth;
-    private readonly double[] _hitchHistory = new double[150];
-    private int _hitchWrite = -1;
-    private int _hitchCount;
-    private bool _srvEnabled;
-    private long _tick;
-    private bool _liveStarted;
 
     // Last raw telemetry inputs, so steady frames reuse the cached formatted values.
     private double _rFps = -1, _rPing = -1, _rLoss = -1;
     private double _rVramUsed = -1, _rVramBudget = -1, _rMain = -1, _rRender = -1, _rGpu = -1;
     private double _rServerFps = -1;
-    private long _rHitchDelta = -1;
     private string? _rShard;
     private (string[] Texts, Color[] Colors)? _cached;
 
@@ -80,7 +73,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["SHARD"] = "12 · Lorville",
         ["VRAM"] = "6144 / 8192 MB",
         ["FT"] = "CPU 8.2  GPU 4.1  RT 6.0",
-        ["SRV"] = "30 fps · 2 hitches/30s",
+        ["SRV"] = "30 fps",
     };
 
     // Widest expected value templates, used to size the value column.
@@ -91,7 +84,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         ["LOSS"] = "99.9 %",
         ["VRAM"] = "99999 / 999999 MB",
         ["FT"] = "CPU 99.9  GPU 99.9  RT 99.9",
-        ["SRV"] = "999 fps · 9999 hitches/30s",
+        ["SRV"] = "999 fps",
     };
 
     private readonly StringFormat _formatNear = new()
@@ -117,7 +110,6 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         _font = FontUtil.FontSegoeMono(_config.General.FontSize);
 
         _labels = BuildLabels();
-        _srvEnabled = Array.IndexOf(_labels, "SRV") >= 0;
 
         int widestLabel = 0;
         foreach (string label in _labels)
@@ -189,21 +181,13 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         // Static chrome: background, border and row captions.
         _cachedChrome?.Draw(g);
 
-        // 5 Hz hitch window sampling; the ping graph runs on its own job.
-        if (!IsPreviewing && _srvEnabled)
-        {
-            int interval = Math.Max(1, (int)(RefreshRateHz / 5));
-            if (++_tick % interval == 0)
-                SampleHitches();
-        }
-
         (string[] Texts, Color[] Colors) values = IsPreviewing ? BuildPreview() : ReadValues();
 
         // Rows stack top-down; the bar strip sits directly under the PING row.
         int y = Padding;
         for (int i = 0; i < _labels.Length; i++)
         {
-            UpdateRow(_rows[i], values.Texts[i], values.Colors[i]);
+            UpdateRow(_rows[i], values.Texts[i], values.Colors[i], _labels[i] == "FPS");
             DrawRow(g, _rows[i], y);
             y += _rowHeight + RowGap;
             if (_config.Rows.PingGraph && i == 1)
@@ -253,14 +237,13 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     {
         ShipGameDebugData dbg = SimDataProvider.LocalShip.Game.Debug;
         string shard = FormatShard(dbg);
-        long delta = HitchDelta(dbg.Server.HitchCount);
         double gpu = dbg.GpuMs ?? -1;
 
         bool changed = dbg.Fps != _rFps || dbg.Network.PingMs != _rPing
             || dbg.Network.PacketLossPercent != _rLoss
             || dbg.VideoMemory.UsedMb != _rVramUsed || dbg.VideoMemory.BudgetMb != _rVramBudget
             || dbg.MainThreadMs != _rMain || dbg.RenderThreadMs != _rRender || gpu != _rGpu
-            || dbg.Server.Fps != _rServerFps || delta != _rHitchDelta || shard != _rShard;
+            || dbg.Server.Fps != _rServerFps || shard != _rShard;
 
         if (!changed && _cached is not null)
             return _cached.Value;
@@ -274,7 +257,6 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         _rRender = dbg.RenderThreadMs;
         _rGpu = gpu;
         _rServerFps = dbg.Server.Fps;
-        _rHitchDelta = delta;
         _rShard = shard;
 
         string[] texts = new string[_labels.Length];
@@ -309,7 +291,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
                     colors[i] = _config.Colors.TextColor;
                     break;
                 case "SRV":
-                    texts[i] = $"{dbg.Server.Fps:0} fps · {delta} hitches/30s";
+                    texts[i] = $"{dbg.Server.Fps:0} fps";
                     colors[i] = _config.Colors.TextColor;
                     break;
             }
@@ -348,9 +330,10 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     /// <summary>
     /// Rebuilds a row's sprite at its natural width when the text or threshold color
     /// changed. With scrolling enabled the full text is kept and the row marquees;
-    /// otherwise it is truncated to fit the value column.
+    /// otherwise it is truncated to fit the value column. The FPS row always truncates,
+    /// since the value column is sized to fit three digits.
     /// </summary>
-    private void UpdateRow(ScrollRow row, string text, Color color)
+    private void UpdateRow(ScrollRow row, string text, Color color, bool neverScroll)
     {
         if (text == row.Text && color == row.Color && row.Bitmap != null)
             return;
@@ -358,7 +341,7 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         row.Color = color;
 
         row.Bitmap?.Dispose();
-        row.Bitmap = CreateTextBitmap(_config.General.ScrollText ? text : TruncateToFit(text), color);
+        row.Bitmap = CreateTextBitmap(_config.General.ScrollText && !neverScroll ? text : TruncateToFit(text), color);
         row.ScrollStart = TimeProvider.System.GetTimestamp();
     }
 
@@ -409,39 +392,6 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         if (secondX < _valueX + _valueWidth)
             bitmap.Draw(g, secondX, y, bitmap.Width, bitmap.Height);
         g.ResetClip();
-    }
-
-    /// <summary>
-    /// Samples the cumulative hitch count five times a second into its ring buffer;
-    /// the live start clears preview leftovers once.
-    /// </summary>
-    private void SampleHitches()
-    {
-        ShipGameDebugData dbg = SimDataProvider.LocalShip.Game.Debug;
-
-        if (!_liveStarted)
-        {
-            _liveStarted = true;
-            Array.Clear(_hitchHistory);
-            _hitchWrite = -1;
-            _hitchCount = 0;
-        }
-
-        _hitchWrite = (_hitchWrite + 1) % _hitchHistory.Length;
-        _hitchHistory[_hitchWrite] = dbg.Server.HitchCount;
-        _hitchCount = Math.Min(_hitchCount + 1, _hitchHistory.Length);
-    }
-
-    /// <summary>
-    /// Hitches in the last 30 seconds: the cumulative counter minus the oldest sample
-    /// in the window, clamped at zero.
-    /// </summary>
-    private long HitchDelta(uint hitch)
-    {
-        if (_hitchCount == 0)
-            return 0;
-        double oldest = _hitchHistory[(_hitchWrite - _hitchCount + 1 + _hitchHistory.Length * 4) % _hitchHistory.Length];
-        return Math.Max(0, (long)hitch - (long)oldest);
     }
 
     /// <summary>
