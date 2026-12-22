@@ -6,6 +6,9 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
+        {"2.9.2.4", "Star Citizen HUDs"+
+                    "\n- Game Performance HUD: the server row now only shows server fps. The fps row always fits 3 digits without scrolling. Slightly smaller padding and a lower minimum font size."+
+                    "\n- Added Hunger And Thirst HUD."},
         {"2.9.2.2", "Star Citizen HUDs"+
                     "\n- Added Game Performance HUD: client FPS, ping, packet loss, shard, VRAM, frame times and server hitches, plus a full-width ping bar graph. Requires debug telemetry enabled in the game's FOIP options."+
                     "\n- The SC HUDs now honor the always-visible toggle."},
