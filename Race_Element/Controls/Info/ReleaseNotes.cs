@@ -6,7 +6,9 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.2.4", "Star Citizen HUDs"+
+        {"2.9.2.4", "Race Element"+
+                    "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
+                    "\n\nStar Citizen HUDs"+
                     "\n- Game Performance HUD: the server row now only shows server fps. The fps row always fits 3 digits without scrolling. Slightly smaller padding and a lower minimum font size."+
                     "\n- Added Hunger And Thirst HUD."},
         {"2.9.2.2", "Star Citizen HUDs"+
