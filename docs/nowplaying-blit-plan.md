@@ -49,9 +49,10 @@ Measured (benchmark, this machine):
 
 | Path | ms/frame |
 |---|---|
-| Old per-band source-rect `DrawImage` | 0.081 |
-| Raw `LockBits` copy (benchmark-only variant) | 0.014 |
-| **`CachedBitmap.Blit` (shipped)** | **0.020** (~4x faster than old) |
+| Old per-band source-rect `DrawImage` | 0.083 |
+| Raw `LockBits` copy (benchmark-only variant) | 0.013 |
+| Solid `FillRectangle` per band (loses gradient) | 0.023 |
+| **`CachedBitmap.Blit` (shipped)** | **0.026** (~3x faster than old) |
 
 The shipped path is slightly slower than the raw benchmark variant because it locks/unlocks
 the frame per band — the price of the contained API. Still a large win at 60 Hz.

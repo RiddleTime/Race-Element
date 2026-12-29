@@ -74,7 +74,8 @@
 ### Build & test verification (this machine, .NET 11 SDK)
 
 - `dotnet build "Race Element.sln" -c Debug` — **succeeded, 0 errors** after the adaptations below.
-- `dotnet test "Race Element.Tests"` — **8/8 passed** (6 migration smoke tests + 2 engine benchmarks).
+- `dotnet test "Race Element.Tests"` — **12/12 passed** (6 migration smoke tests + engine benchmarks +
+  NowPlaying blit benchmark).
 
 ### Code changes made
 
@@ -91,20 +92,23 @@
 - `Race Element.Tests`: now `net11.0-windows` (needed to reference `Race Element.HUD`), plus
   `ManagedDrawingTests.cs` (smoke) and `EngineBenchmarkTests.cs` (measurements).
 
-### Measured numbers (128/512 px workloads, xUnit, this machine)
+### Measured numbers (latest run, xUnit, this machine)
 
 | Workload | SDM (managed) | GDI+ |
 |---|---|---|
-| 128×128 render+build cached bitmap | 0.68 ms | 0.05 ms |
-| 128×128 cached draw (steady-state HUD path) | 0.008 ms | 0.006 ms |
-| **512×512 HUD-style frame (64 elements + text + path)** | **0.74 ms** | **0.85 ms** |
-| **Chained draws (240 consecutive calls, no state changes)** | **0.78 ms (0.0033 ms/call)** | **1.28 ms (0.0053 ms/call)** |
-| MeasureString (HUD-style strings) | 0.0011 ms/call | 0.0001 ms/call |
+| 128×128 render+build cached bitmap | 0.57 ms | 0.05 ms |
+| 128×128 cached draw (steady-state HUD path) | 0.010 ms | 0.004 ms |
+| 512×512 HUD-style frame (64 elements + text + path) | 0.67 ms | 0.65 ms |
+| **Chained draws (240 consecutive calls, no state changes)** | **0.69 ms (0.0029 ms/call)** | **1.28 ms (0.0053 ms/call)** |
+| MeasureString (HUD-style strings) | 0.0012 ms/call | 0.0001 ms/call |
 | MeasureString metric fidelity (Consolas 13) | ΔW ≤ 0.03 px vs GDI+ | reference |
+| NowPlaying bar blit (`CachedBitmap.Blit` vs old `DrawImage`) | 0.026 ms/frame | 0.083 ms/frame |
 
 Observation: GDI+ wins on tiny single-call workloads and on `MeasureString` (native text-extent
-measurement is ~9× faster per call); SDM wins on the HUD-relevant larger frame (~12% faster) and on
-dense chained draw calls (~40% faster per call).
+measurement is ~9× faster per call); SDM wins decisively on dense chained draw calls (~46% faster
+per call). The larger frame workload is close to a wash on this machine (an earlier run had SDM ~12%
+faster; results vary run to run). The reliable SDM win is per-call dispatch overhead in dense draws,
+plus the NowPlaying blit path (~3× faster).
 
 **Text measurement stays on SDM — do not mix engines.** With an identical system font the metrics
 agree (ΔW ≤ 0.03 px), but the HUD fonts come from `FontUtil` (`PrivateFontCollection`); casting the
