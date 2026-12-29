@@ -6,8 +6,8 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.2.5", "Race Element"+
-                    "\n- Beta build. The HUD drawing layer now runs on a fully managed engine (System.Drawing.Managed) instead of native GDI+ — same look, no native dependency."+
+        {"2.9.2.6", "Race Element"+
+                    "\n- Beta build. The HUD drawing layer now runs on a fully managed engine (System.Drawing.Managed) instead of native GDI+ — same look, no native dependency, and no GPU needed."+
                     "\n- Now Playing HUD: spectrum bars blit ~3x faster via direct pixel copies; the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times right in the app, with configurable element count, complexity and size."+
                     "\n- Every branch and PR build now produces the real single-file artifact, so what you test is what you ship."+
