@@ -344,8 +344,7 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     /// <summary>
     /// Blits the bottom part of the pre-rendered zone gradient sprite per band. When all
     /// zone colors are fully opaque (the default), each band goes through
-    /// <see cref="CachedBitmap.Blit"/> — an opaque 1:1 pixel copy that measures ~4x faster
-    /// than the source-rect <see cref="Graphics.DrawImage"/> path. Semi-transparent zones
+    /// <see cref="CachedBitmap.Blit"/> — an opaque 1:1 pixel copy. Semi-transparent zones
     /// fall back to the blending <see cref="Graphics.DrawImage"/> path so their look is
     /// preserved.
     /// </summary>
