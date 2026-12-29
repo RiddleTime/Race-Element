@@ -1,0 +1,74 @@
+# Drawing Migration Plan: System.Drawing.Managed (SystemDrawing-NT)
+
+**Branch:** `drawing-nt` (based on `dev`)
+**Goal:** Replace the GDI+ drawing layer with [IceTeaGroup.SystemDrawing-NT](https://www.nuget.org/packages/IceTeaGroup.SystemDrawing-NT/)
+(System.Drawing.Managed, "SDM"), staying fully CPU-only, and measure the impact with a dedicated benchmark HUD.
+
+## Phase 1 research findings
+
+### Current drawing architecture
+
+- **Live HUD path:** `CommonAbstractOverlay` (extends WinForms `NativeWindow` via `FloatingWindow`) renders each
+  overlay's `Render(Graphics g)` into a `Bitmap` (`Format32bppPArgb`), then presents it with
+  `bitmap.GetHbitmap(...)` + `UpdateLayeredWindow` (Win32). `FloatingWindow.PerformWmPaint_WmPrintClient`
+  additionally uses `Graphics.FromHdc(hdc)` for WM_PAINT/WM_PRINTCLIENT.
+- **Preview path:** `PreviewCache` / `ImageControlCreator` render overlays into a `CachedBitmap`, save PNG,
+  and feed a WPF `BitmapImage`.
+- **Custom `CachedBitmap` helper** (`Race_Element.HUD/Overlay/OverlayUtil/CachedBitmap.cs`): pre-renders static
+  content into a `Bitmap`, keeps a `System.Drawing.Imaging.CachedBitmap` for fast `Graphics.DrawCachedBitmap`
+  redraws, and falls back to `DrawImage` for scaling/opacity (ColorMatrix). Used by ~15 overlays and utilities
+  (InfoPanel, InfoTable, PanelText, progress bars, TravelTime, GamePerformance, PlayerVitals, HungerAndThirst,
+  TwitchChat, MousePosition, StartScreen, Grid cells, FontUtil).
+- **Fonts:** `FontUtil` loads embedded TTFs via `AddFontMemResourceEx` + `PrivateFontCollection.AddMemoryFont`.
+- **Existing benchmark:** "CB Benchmark" HUD (`Race_Element.HUD.ACC/Overlays/Pitwall/CachedBitmapBenchmark`)
+  already compares raw render vs `CachedBitmap` draw times.
+- **Package references:** only `Race Element.Core` references `System.Drawing.Common` (11.0.1). All other
+  projects get `System.Drawing` from the Windows Desktop framework (WinForms/WPF) or transitively from Core.
+
+### SystemDrawing-NT (SDM) facts (verified)
+
+- Latest prerelease: **4.2.1-beta.16**. Dependency groups: net8.0/net9.0/net10.0 (+ `-windows7.0`) and
+  net48 — compatible with our `net11.0` / `net11.0-windows` targets. MIT, no native assets, no GPU package needed.
+- Drop-in: same namespaces/types/members as System.Drawing.Common. It implements
+  `System.Drawing.Imaging.CachedBitmap` and `Graphics.DrawCachedBitmap` (verified in its API docs),
+  `PrivateFontCollection`, `Graphics.GetHdc`/Windows handle APIs, `GetHbitmap` (32bpp premultiplied DIB),
+  `FillRoundedRectangle`/`DrawRoundedRectangle`, `ColorMatrix`/`ImageAttributes`, `MeasureString`.
+- **Automatic replacement:** the package's MSBuild targets give `System.Drawing.Common` (framework or package)
+  the extern alias `sdc` in every C# project that references it directly or transitively; plain `System.Drawing.*`
+  names then bind to SDM. Opt-out via `SystemDrawingManagedReplacesSystemDrawing=false` if ever needed.
+- Implicit casts exist only for `Image`/`Font`/`Icon` — **not** for `Graphics`.
+
+### Compatibility risks found in this codebase
+
+1. **`PaintEventArgs.Graphics` stays System.Drawing.Common** (WinForms type). `FloatingWindow` constructs
+   `new PaintEventArgs(graphics, rect)` and `CommonAbstractOverlay.PerformPaint` uses `e.Graphics`.
+   After the package swap, plain `Graphics` names bind to SDM, so passing an SDM `Graphics` into the
+   WinForms `PaintEventArgs` will not compile. **Adaptation:** drop `PaintEventArgs` from the internal
+   paint path — change `PerformPaint(PaintEventArgs e)` to `PerformPaint(Graphics g)` (SDM). The only
+   override is `CommonAbstractOverlay` (sealed), so the change is contained.
+2. **`Graphics.FromHdc` / `GetHbitmap`** — SDM implements these on Windows (verified in docs); keep unchanged.
+3. **`PrivateFontCollection.AddMemoryFont`** — implemented by SDM; keep `FontUtil` unchanged, verify at runtime.
+4. **Pixel formats / text metrics** — SDM claims GDI+-faithful output (1,300+ reference images); `Format32bppPArgb`
+   is supported. Verify visually via the benchmark HUD and preview images.
+
+### Migration plan
+
+- **Package:** add `IceTeaGroup.SystemDrawing-NT` 4.2.1-beta.16 to `Race Element.Core`, replacing
+  `System.Drawing.Common`. Transitive replacement covers all HUD/util projects and the WPF app
+  (framework `System.Drawing.Common` gets the `sdc` alias automatically). CPU-only: no GPU package.
+- **Code changes (expected minimal):**
+  - `FloatingWindow.cs`: `PerformPaint(PaintEventArgs)` → `PerformPaint(Graphics)`; two call sites updated.
+  - `CommonAbstractOverlay.cs`: `PerformPaint` override signature + `e.Graphics` → `g`.
+  - `CachedBitmap`: unchanged (SDM implements `CachedBitmap`/`DrawCachedBitmap`); public API stays stable.
+- **Benchmark HUD (Phase 3):** new `DrawingBenchmarkOverlay` under Pitwall, configurable element count and
+  complexity; exercises `CachedBitmap`, dynamic text, shapes, alpha blending, anti-aliasing, repeated draws;
+  shows min/avg/max ms + FPS on the HUD.
+- **Smoke test:** headless xUnit tests (Race Element.Tests) rendering `CachedBitmap` + an overlay render and
+  asserting non-empty pixels — runnable via `dotnet test`.
+- **Success criteria:** solution builds (Debug + Release), `dotnet test` passes, benchmark HUD produces numbers.
+- **Rollback:** revert the single package reference change in `Race Element.Core.csproj` and the two
+  `PerformPaint` signature edits; the branch is never merged, so `dev` stays on GDI+.
+
+## Results
+
+_(filled in Phases 2–4)_
