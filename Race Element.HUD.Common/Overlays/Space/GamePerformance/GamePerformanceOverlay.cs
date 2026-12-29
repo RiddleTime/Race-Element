@@ -411,8 +411,13 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
         }
 
         int count = _pingJob.Count;
-        // Source rect keeps the blit at 1:1 over exactly the filled bars.
-        _pingGraph.Draw(g, new Rectangle(0, 0, count, _sparkHeight), Padding, y, count, _sparkHeight);
+        // Source rect keeps the blit at 1:1 over exactly the filled bars. The spark is a
+        // raw pixel copy only while the text color is fully opaque; semi-transparent
+        // colors keep the blending DrawImage path.
+        if (_config.Colors.TextOpacity == 255 && FrameBitmap != null)
+            _pingGraph.Blit(FrameBitmap, new Rectangle(0, 0, count, _sparkHeight), Padding, y, count, _sparkHeight);
+        else
+            _pingGraph.Draw(g, new Rectangle(0, 0, count, _sparkHeight), Padding, y, count, _sparkHeight);
     }
 
     /// <summary>Draws one 1px bar per bucket, scaled to the buffer maximum.</summary>

@@ -439,7 +439,14 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
         int fillWidth = (int)Math.Round(fraction * width);
         if (fillWidth > 0)
-            _progressFillSprite.Draw(g, new Rectangle(0, 0, fillWidth, height), x, y, fillWidth, height);
+        {
+            // The fill sprite is only a raw pixel copy when its color is fully opaque;
+            // semi-transparent fills keep the blending DrawImage path.
+            if (_config.Progress.FillOpacity == 255 && FrameBitmap != null)
+                _progressFillSprite.Blit(FrameBitmap, new Rectangle(0, 0, fillWidth, height), x, y, fillWidth, height);
+            else
+                _progressFillSprite.Draw(g, new Rectangle(0, 0, fillWidth, height), x, y, fillWidth, height);
+        }
     }
 
     /// <summary>
