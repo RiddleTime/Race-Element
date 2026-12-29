@@ -100,10 +100,19 @@
 | **512×512 HUD-style frame (64 elements + text + path)** | **0.74 ms** | **0.85 ms** |
 | **Chained draws (240 consecutive calls, no state changes)** | **0.78 ms (0.0033 ms/call)** | **1.28 ms (0.0053 ms/call)** |
 | MeasureString (HUD-style strings) | 0.0011 ms/call | 0.0001 ms/call |
+| MeasureString metric fidelity (Consolas 13) | ΔW ≤ 0.03 px vs GDI+ | reference |
 
 Observation: GDI+ wins on tiny single-call workloads and on `MeasureString` (native text-extent
 measurement is ~9× faster per call); SDM wins on the HUD-relevant larger frame (~12% faster) and on
-dense chained draw calls (~40% faster per call). In the live HUD path the hot operation is `CachedBitmap.Draw`
+dense chained draw calls (~40% faster per call).
+
+**Text measurement stays on SDM — do not mix engines.** With an identical system font the metrics
+agree (ΔW ≤ 0.03 px), but the HUD fonts come from `FontUtil` (`PrivateFontCollection`); casting the
+SDM font to System.Drawing.Common loses the private font, so GDI+ would measure a *fallback* font and
+report wrong widths (verified: Segoe UI Mono measured 16.49 px/glyph on SDM vs variable fallback
+widths on GDI+). Mixing GDI+ measurement with SDM rendering would drift HUD layouts. The ~1 µs/call
+measurement cost is negligible; if measurement ever becomes hot, cache results per string+font
+instead of switching engines. In the live HUD path the hot operation is `CachedBitmap.Draw`
 per frame (chrome pre-rendered once), where both are sub-0.01 ms — neither is a bottleneck. Numbers
 are machine-specific; the in-app **Drawing Benchmark** HUD (Pitwall category) can re-measure with
 configurable element count/complexity/dimension.

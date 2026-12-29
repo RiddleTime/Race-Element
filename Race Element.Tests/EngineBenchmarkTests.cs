@@ -44,6 +44,31 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         Assert.True(sdmFrame > 0 && gdiFrame > 0);
     }
 
+    /// <summary>
+    /// Checks whether SDM and GDI+ report the same text metrics for the same
+    /// strings/font — the prerequisite for safely mixing GDI+ measurement with
+    /// SDM rendering in HUD layout code.
+    /// </summary>
+    [Fact]
+    public void MeasureStringMetricsConsistent()
+    {
+        string[] texts = ["Lap 1: 1:23.456", "Delta 0.512", "Fuel 62.4%", "POS 3", "Gap 1.204", "Tyre 42.1°C", "W", "M", "i", "0"];
+
+        using Font consolas = new("Consolas", 13);
+        using Bitmap surface = new(1, 1);
+        using Graphics g = Graphics.FromImage(surface);
+        using sdc::System.Drawing.Bitmap gdiSurface = new(1, 1);
+        using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiSurface);
+        sdc::System.Drawing.Font gdiConsolas = consolas;
+
+        foreach (string t in texts)
+        {
+            SizeF sdm = g.MeasureString(t, consolas);
+            SizeF gdi = gg.MeasureString(t, gdiConsolas);
+            output.WriteLine($"'{t}' — SDM: {sdm.Width:F2}x{sdm.Height:F2}, GDI+: {gdi.Width:F2}x{gdi.Height:F2}, ΔW: {Math.Abs(sdm.Width - gdi.Width):F2}");
+        }
+    }
+
     [Fact]
     public void MeasureChainedDrawCommands()
     {
