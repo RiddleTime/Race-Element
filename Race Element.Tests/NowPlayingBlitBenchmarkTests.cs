@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using RaceElement.HUD.Overlay.OverlayUtil;
+using CachedBitmap = RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -60,11 +62,48 @@ public class NowPlayingBlitBenchmarkTests(ITestOutputHelper output)
         double current = MeasureSourceRectDrawImage();
         double lockBits = MeasureLockBitsCopy();
         double fill = MeasureSolidFill();
+        double blit = MeasureCachedBitmapBlit();
 
-        output.WriteLine($"Per-band source-rect DrawImage (current): {current:F4} ms/frame");
-        output.WriteLine($"Opaque LockBits pixel copy:               {lockBits:F4} ms/frame");
-        output.WriteLine($"Solid FillRectangle per band:             {fill:F4} ms/frame");
-        Assert.True(current > 0 && lockBits > 0 && fill > 0);
+        output.WriteLine($"Per-band source-rect DrawImage (old path):    {current:F4} ms/frame");
+        output.WriteLine($"Opaque LockBits pixel copy:                   {lockBits:F4} ms/frame");
+        output.WriteLine($"Solid FillRectangle per band:                 {fill:F4} ms/frame");
+        output.WriteLine($"CachedBitmap.Blit (shipped integrated path):  {blit:F4} ms/frame");
+        Assert.True(current > 0 && lockBits > 0 && fill > 0 && blit > 0);
+    }
+
+    private double MeasureCachedBitmapBlit()
+    {
+        CachedBitmap[] sprites = new CachedBitmap[3];
+        for (int z = 0; z < 3; z++)
+            sprites[z] = new CachedBitmap(6, BarAreaHeight, g =>
+            {
+                using SolidBrush brush = new(ZoneColors[z]);
+                g.FillRectangle(brush, new Rectangle(0, 0, 6, BarAreaHeight));
+            });
+
+        using Bitmap frame = new(FrameWidth, FrameHeight, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(frame);
+
+        for (int f = 0; f < Warmup; f++) BlitFrame(sprites, frame, g, f);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int f = 0; f < Frames; f++) BlitFrame(sprites, frame, g, f);
+        sw.Stop();
+        double ms = sw.Elapsed.TotalMilliseconds / Frames;
+
+        foreach (CachedBitmap s in sprites) s.Dispose();
+        return ms;
+    }
+
+    private void BlitFrame(CachedBitmap[] sprites, Bitmap frame, Graphics g, int f)
+    {
+        SetLevels(f);
+        g.Clear(Color.Transparent);
+        for (int i = 0; i < Bands; i++)
+        {
+            int barHeight = Math.Clamp((int)Math.Round(_levels[i] * BarAreaHeight), 1, BarAreaHeight);
+            sprites[i % 3].Blit(frame, new Rectangle(0, BarAreaHeight - barHeight, _barWidth[i], barHeight), _barX[i], Padding + BarAreaHeight - barHeight, _barWidth[i], barHeight);
+        }
     }
 
     private void SetLevels(int frame)

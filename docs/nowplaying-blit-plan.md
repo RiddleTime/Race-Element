@@ -30,19 +30,31 @@ opaque 1:1 pixel copy — no alpha blending required at defaults.
 At 60 Hz the LockBits option saves ~0.068 ms/frame (~4 ms CPU/s) on the bar path and keeps the
 gradient look. SDM `Bitmap.LockBits`/`BitmapData` works (verified by the benchmark).
 
-## Recommended implementation (when approved)
+## Implemented design (integrated into `CachedBitmap`)
 
-1. In `NowPlayingOverlay.BuildZoneSprites`, additionally cache a `BitmapData` (ReadOnly) per zone
-   sprite built from the sprite's underlying bitmap, plus the frame-side copy helper.
-   `CachedBitmap` currently hides its bitmap — add an internal accessor or build the zone sprites
-   as raw bitmaps owned by the overlay.
-2. `DrawBars`: when the zone sprite opacity is 255 (default), copy each band slice with
-   `LockBits` + `Marshal.Copy` into the frame bitmap (lock the frame once per frame, unlock after).
-   Fall back to today's `DrawImage` when any zone opacity < 255 (blend path).
-3. Keep `CachedBitmap`'s public API stable; the change is contained in `NowPlayingOverlay` (+ a
-   small internal accessor if needed).
-4. Verify: benchmark test stays as regression guard; visual check of the HUD (gradient bars look
-   identical at defaults).
+The pixel blit lives in `CachedBitmap` itself, so any overlay can use it without touching
+`LockBits` directly:
+
+- `CachedBitmap.Blit(Bitmap dest, Rectangle source, int x, int y, int width, int height)`
+  copies an opaque 1:1 region into `dest` via `LockBits` + `Marshal.Copy` (source locked
+  once, lazily, read-only; destination locked per call). Falls back to the normal
+  `Graphics.DrawImage` path for opacity < 1, scaled slices, out-of-bounds regions, or
+  non-PArgb destinations — callers never need to check conditions.
+- `FloatingWindow.FrameBitmap` exposes the current frame bitmap (set right before
+  `PerformPaint`) so overlays can pass it to `Blit`.
+- `NowPlayingOverlay.DrawBars`: opaque zones (default config) go through `Blit`;
+  semi-transparent zones fall back to the blending `Draw` path.
+
+Measured (benchmark, this machine):
+
+| Path | ms/frame |
+|---|---|
+| Old per-band source-rect `DrawImage` | 0.081 |
+| Raw `LockBits` copy (benchmark-only variant) | 0.014 |
+| **`CachedBitmap.Blit` (shipped)** | **0.020** (~4x faster than old) |
+
+The shipped path is slightly slower than the raw benchmark variant because it locks/unlocks
+the frame per band — the price of the contained API. Still a large win at 60 Hz.
 
 ## Risks
 

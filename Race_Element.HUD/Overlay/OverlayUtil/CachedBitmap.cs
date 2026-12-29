@@ -17,6 +17,8 @@ public sealed class CachedBitmap : IDisposable
     private Bitmap _bitmap;
     private Renderer _renderer;
     private System.Drawing.Imaging.CachedBitmap _internalCachedBitmap;
+    private BitmapData _sourceData;
+    private byte[] _blitBuffer = [];
 
     /// <summary>
     /// Creates a cached bitmap using the given renderer
@@ -139,10 +141,71 @@ public sealed class CachedBitmap : IDisposable
         }
     }
 
+    /// <summary>
+    /// Blits a region of the cached bitmap into a destination bitmap as a raw pixel copy
+    /// when the blit is opaque and 1:1 (no scaling, no alpha blending). Falls back to the
+    /// normal <see cref="Graphics.DrawImage"/> path otherwise, so callers can always use
+    /// this method without checking conditions themselves. The source is locked once,
+    /// lazily, and stays locked until <see cref="Dispose"/>.
+    /// </summary>
+    /// <param name="dest">The destination bitmap (e.g. the floating window's frame).</param>
+    /// <param name="source">The source rectangle within this bitmap.</param>
+    /// <param name="x">Destination top-left x.</param>
+    /// <param name="y">Destination top-left y.</param>
+    /// <param name="width">Destination width; must equal source width for the fast path.</param>
+    /// <param name="height">Destination height; must equal source height for the fast path.</param>
+    public void Blit(Bitmap dest, Rectangle source, int x, int y, int width, int height)
+    {
+        if (dest == null || _bitmap == null)
+            return;
+
+        lock (_lockObj)
+        {
+            bool fastPath = Opacity >= 1f
+                && width == source.Width && height == source.Height
+                && source.X >= 0 && source.Y >= 0
+                && source.Right <= Width && source.Bottom <= Height
+                && x >= 0 && y >= 0
+                && x + width <= dest.Width && y + height <= dest.Height
+                && dest.PixelFormat == PixelFormat.Format32bppPArgb;
+
+            if (!fastPath)
+            {
+                using Graphics g = Graphics.FromImage(dest);
+                Draw(g, source, x, y, width, height);
+                return;
+            }
+
+            _sourceData ??= _bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
+
+            BitmapData dst = dest.LockBits(new Rectangle(0, 0, dest.Width, dest.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppPArgb);
+            try
+            {
+                int bytes = source.Width * 4;
+                if (_blitBuffer.Length < bytes)
+                    _blitBuffer = new byte[bytes];
+                for (int row = 0; row < source.Height; row++)
+                {
+                    IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * 4);
+                    IntPtr dRow = IntPtr.Add(dst.Scan0, (y + row) * dst.Stride + x * 4);
+                    System.Runtime.InteropServices.Marshal.Copy(sRow, _blitBuffer, 0, bytes);
+                    System.Runtime.InteropServices.Marshal.Copy(_blitBuffer, 0, dRow, bytes);
+                }
+            }
+            finally
+            {
+                dest.UnlockBits(dst);
+            }
+        }
+    }
+
     public void Dispose()
     {
         lock (_lockObj)
         {
+            if (_sourceData != null && _bitmap != null)
+                _bitmap.UnlockBits(_sourceData);
+            _sourceData = null;
             _bitmap?.Dispose();
             _internalCachedBitmap?.Dispose();
         }
