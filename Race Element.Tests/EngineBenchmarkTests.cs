@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using Xunit;
 using Xunit.Abstractions;
+using RaceElement.HUD.Overlay.Util;
 
 namespace RaceElement.Tests;
 
@@ -51,6 +52,42 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
 
         output.WriteLine($"Chained {calls} consecutive draws — SDM: {sdmFrame:F4} ms/frame ({sdmFrame / calls:F5} ms/call), GDI+: {gdiFrame:F4} ms/frame ({gdiFrame / calls:F5} ms/call)");
         Assert.True(sdmFrame > 0 && gdiFrame > 0);
+    }
+
+    [Fact]
+    public void MeasureStringComparison()
+    {
+        const int rounds = 500;
+        string[] texts = ["Lap 1: 1:23.456", "Delta 0.512", "Fuel 62.4%", "POS 3", "Gap 1.204", "Tyre 42.1°C"];
+
+        using Font font = FontUtil.FontSegoeMono(13);
+        using Bitmap measureSurface = new(1, 1);
+        using Graphics g = Graphics.FromImage(measureSurface);
+
+        for (int i = 0; i < Warmup; i++)
+            foreach (string t in texts) g.MeasureString(t, font);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int i = 0; i < rounds; i++)
+            foreach (string t in texts) g.MeasureString(t, font);
+        sw.Stop();
+        double sdm = sw.Elapsed.TotalMilliseconds / (rounds * texts.Length);
+
+        using sdc::System.Drawing.Bitmap gdiSurface = new(1, 1);
+        using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiSurface);
+        sdc::System.Drawing.Font gdiFont = font; // implicit SDM → System.Drawing.Common font cast
+
+        for (int i = 0; i < Warmup; i++)
+            foreach (string t in texts) gg.MeasureString(t, gdiFont);
+
+        sw = Stopwatch.StartNew();
+        for (int i = 0; i < rounds; i++)
+            foreach (string t in texts) gg.MeasureString(t, gdiFont);
+        sw.Stop();
+        double gdi = sw.Elapsed.TotalMilliseconds / (rounds * texts.Length);
+
+        output.WriteLine($"MeasureString — SDM: {sdm:F5} ms/call, GDI+: {gdi:F5} ms/call");
+        Assert.True(sdm > 0 && gdi > 0);
     }
 
     /// <summary>
