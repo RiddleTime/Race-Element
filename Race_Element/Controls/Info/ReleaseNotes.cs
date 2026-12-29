@@ -11,8 +11,7 @@ public static class ReleaseNotes
                     "\n- Now Playing HUD: spectrum bars blit ~3x faster via direct pixel copies; the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times right in the app, with configurable element count, complexity and size."+
                     "\n- Every branch and PR build now produces the real single-file artifact, so what you test is what you ship."+
-                    "\n- Coming soon: direct pixel access opens the door to glow, bloom and blur effects on HUDs, and an optional GPU backend exists in the managed engine — CPU-only for now, but the door is open."+
-                    "\n- Note: the CPU savings apply to the HUD rendering work only — Race Element still runs data collection, overlays and the rest of the app alongside rendering, so the overall app CPU drop is smaller."},
+                    "\n- Coming soon: direct pixel access opens the door to glow, bloom and blur effects on HUDs, and an optional GPU backend exists in the managed engine — CPU-only for now, but the door is open."},
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
