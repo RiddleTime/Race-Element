@@ -1,4 +1,5 @@
-﻿using DdsFileTypePlus;
+﻿extern alias sdc;
+using DdsFileTypePlus;
 using PaintDotNet;
 using RaceElement.Util;
 using RaceElement.Util.Settings;
@@ -47,7 +48,7 @@ internal class DDSutil
                     if (!accManagerSettings.Generate4kDDS && pngsToDDS.ElementAt(i).Key.Contains("_1"))
                         bitmap = ResizeBitmap(bitmap, 2048, 2048);
 
-                    Surface surface = Surface.CopyFromBitmap(bitmap);
+                    Surface surface = ToSurface(bitmap);
 
                     FileInfo targetFile = new($"{customSkinDir}\\{pngsToDDS.ElementAt(i).Key}");
                     if (targetFile.Exists)
@@ -98,6 +99,18 @@ internal class DDSutil
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// PaintDotNet's Surface.CopyFromBitmap takes a System.Drawing.Common bitmap;
+    /// bridge the SDM bitmap through a PNG stream via the sdc alias.
+    /// </summary>
+    private static Surface ToSurface(Bitmap bmp)
+    {
+        using MemoryStream png = new();
+        bmp.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+        png.Position = 0;
+        return Surface.CopyFromBitmap(new sdc::System.Drawing.Bitmap(png));
     }
 
     private static Bitmap ResizeBitmap(Bitmap bmp, int width, int height)

@@ -272,7 +272,7 @@ public abstract class CommonAbstractOverlay : FloatingWindow
         this.Dispose();
     }
 
-    protected sealed override void PerformPaint(PaintEventArgs e)
+    protected sealed override void PerformPaint(Graphics g)
     {
         if (base.Handle == IntPtr.Zero)
             return;
@@ -292,13 +292,13 @@ public abstract class CommonAbstractOverlay : FloatingWindow
                     if (IsRepositioning)
                     {
                         using SolidBrush backgroundBrush = new(Color.FromArgb(95, Color.LimeGreen));
-                        e.Graphics.FillRectangle(backgroundBrush, new Rectangle(0, 0, Width, Height));
+                        g.FillRectangle(backgroundBrush, new Rectangle(0, 0, Width, Height));
                     }
 
                     if (_allowRescale && Scale != 1f)
-                        e.Graphics.ScaleTransform(Scale, Scale);
+                        g.ScaleTransform(Scale, Scale);
 
-                    Render(e.Graphics);
+                    Render(g);
                 }
                 catch (Exception ex)
                 {
@@ -310,7 +310,7 @@ public abstract class CommonAbstractOverlay : FloatingWindow
             {
                 if (!hasClosed)
                 {
-                    e.Graphics.Clear(Color.Transparent);
+                    g.Clear(Color.Transparent);
                     hasClosed = true;
                 }
             }

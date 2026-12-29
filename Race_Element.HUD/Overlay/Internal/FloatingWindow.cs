@@ -54,7 +54,7 @@ public class FloatingWindow : NativeWindow, IDisposable
     /// Override to provide custom painting. Called on a temporary bitmap that is then
     /// presented via UpdateLayeredWindow.
     /// </summary>
-    protected virtual void PerformPaint(PaintEventArgs e) { }
+    protected virtual void PerformPaint(Graphics g) { }
 
     #endregion
 
@@ -72,7 +72,7 @@ public class FloatingWindow : NativeWindow, IDisposable
             using var bitmap = new Bitmap(Size.Width, Size.Height, PixelFormat.Format32bppPArgb);
             using var graphics = Graphics.FromImage(bitmap);
 
-            PerformPaint(new PaintEventArgs(graphics, _drawingRect));
+            PerformPaint(graphics);
 
             IntPtr screenDc = User32.GetDC(IntPtr.Zero);
             IntPtr memDc = Gdi32.CreateCompatibleDC(screenDc);
@@ -309,7 +309,7 @@ public class FloatingWindow : NativeWindow, IDisposable
             using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
             using (var g = Graphics.FromImage(bitmap))
             {
-                PerformPaint(new PaintEventArgs(g, bounds));
+                PerformPaint(g);
                 graphics.DrawImageUnscaled(bitmap, 0, 0);
             }
 

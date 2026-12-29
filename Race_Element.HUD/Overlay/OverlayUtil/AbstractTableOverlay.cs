@@ -113,7 +113,7 @@ namespace RaceElement.HUD.Overlay.OverlayUtil
 
             g.FillRectangle(sectionHeader.BackgroundColor, NextX, NextY, maxTextwidth, DefaultFont.Height);
 
-            TextRenderer.DrawText(g, TruncateString(sectionHeader.Name, sectionHeader.ColumnLength), DefaultFont, new Point(NextX, NextY + TextOffset), DefaultTextColor);
+            DrawText(g, TruncateString(sectionHeader.Name, sectionHeader.ColumnLength), new Point(NextX, NextY + TextOffset), DefaultTextColor);
 
             NextX = 0;
             NextY += DefaultFont.Height + _rowGap;
@@ -157,7 +157,7 @@ namespace RaceElement.HUD.Overlay.OverlayUtil
                     int maxTextwidth = columnMetaData.ColumnLength * fontMaxCharWidth;
                     g.FillRectangle(cellBackground, NextX, NextY, maxTextwidth, DefaultFont.Height);
 
-                    TextRenderer.DrawText(g, TruncateString(rowValues[colNum].Value, columnMetaData.ColumnLength), DefaultFont, new Point(NextX, NextY + TextOffset), TextColor.Color);
+                    DrawText(g, TruncateString(rowValues[colNum].Value, columnMetaData.ColumnLength), new Point(NextX, NextY + TextOffset), TextColor.Color);
                     NextX += maxTextwidth + _columnGap;
                 }
                 NextY += DefaultFont.Height + _rowGap;
@@ -174,7 +174,7 @@ namespace RaceElement.HUD.Overlay.OverlayUtil
                 int maxTextwidth = headerLabel.ColumnLength * fontMaxCharWidth;
                 g.FillRectangle(headerLabel.BackgroundColor, NextX, NextY, maxTextwidth, DefaultFont.Height);
 
-                TextRenderer.DrawText(g, TruncateString(headerLabel.Name, headerLabel.ColumnLength), DefaultFont, new Point(NextX, NextY + TextOffset), DefaultTextColorBrush.Color);
+                DrawText(g, TruncateString(headerLabel.Name, headerLabel.ColumnLength), new Point(NextX, NextY + TextOffset), DefaultTextColorBrush.Color);
 
                 NextX += maxTextwidth + _columnGap;
             }
@@ -182,6 +182,12 @@ namespace RaceElement.HUD.Overlay.OverlayUtil
             NextX = 0;
         }
 
+
+        private static void DrawText(Graphics g, string text, Point point, Color color)
+        {
+            using SolidBrush brush = new(color);
+            g.DrawString(text, DefaultFont, brush, point);
+        }
 
         private string TruncateString(string text, int maxStringLength)
         {
