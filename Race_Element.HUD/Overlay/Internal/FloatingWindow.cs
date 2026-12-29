@@ -38,6 +38,12 @@ public class FloatingWindow : NativeWindow, IDisposable
     private Rectangle _drawingRect;
     private Point _location = new(50, 50);
 
+    /// <summary>
+    /// The off-screen bitmap the current paint frame is drawn into, set right before
+    /// <see cref="PerformPaint"/>. Overlays can use it for direct pixel blits.
+    /// </summary>
+    public Bitmap? FrameBitmap { get; private set; }
+
     // Mouse state
     private int _deltaX;
     private int _deltaY;
@@ -72,6 +78,7 @@ public class FloatingWindow : NativeWindow, IDisposable
             using var bitmap = new Bitmap(Size.Width, Size.Height, PixelFormat.Format32bppPArgb);
             using var graphics = Graphics.FromImage(bitmap);
 
+            FrameBitmap = bitmap;
             PerformPaint(graphics);
 
             IntPtr screenDc = User32.GetDC(IntPtr.Zero);
@@ -309,6 +316,7 @@ public class FloatingWindow : NativeWindow, IDisposable
             using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
             using (var g = Graphics.FromImage(bitmap))
             {
+                FrameBitmap = bitmap;
                 PerformPaint(g);
                 graphics.DrawImageUnscaled(bitmap, 0, 0);
             }
