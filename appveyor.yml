@@ -30,11 +30,11 @@ before_build:
   - cmd: dotnet restore "Race Element.sln"
 
 build_script:
-  # Release builds produce the signed single-file ReadyToRun artifact; dev and PR builds
-  # only validate compilation, so they take the fast framework-dependent build and skip
-  # the ReadyToRun compilation and single-file bundling. Kept on one line because the
-  # AppVeyor cmd worker mishandles multi-line parenthesized blocks.
-  - cmd: if "%APPVEYOR_REPO_BRANCH%"=="release" (dotnet publish -p:PublishProfile=PublishProfile) else (dotnet build "Race Element.sln" -c Release --no-restore)
+  # Every branch and PR build produces the signed-ready single-file ReadyToRun artifact
+  # (slower, but the real exe everywhere); the solution build additionally compiles the
+  # test projects. Signing/deploy stays release-only.
+  - cmd: dotnet publish "Race_Element/Race Element.csproj" -p:PublishProfile=PublishProfile --no-restore
+  - cmd: dotnet build "Race Element.sln" -c Release --no-restore
 
 artifacts:
   - path: '**\bin\Release\RaceElement.exe'
