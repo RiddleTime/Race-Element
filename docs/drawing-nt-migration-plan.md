@@ -98,9 +98,10 @@
 | 128×128 render+build cached bitmap | 0.68 ms | 0.05 ms |
 | 128×128 cached draw (steady-state HUD path) | 0.008 ms | 0.006 ms |
 | **512×512 HUD-style frame (64 elements + text + path)** | **0.74 ms** | **0.85 ms** |
+| **Chained draws (240 consecutive calls, no state changes)** | **0.78 ms (0.0033 ms/call)** | **1.28 ms (0.0053 ms/call)** |
 
 Observation: GDI+ wins on tiny single-call workloads (native overhead advantage); SDM wins on the
-HUD-relevant larger frame (~12% faster). In the live HUD path the hot operation is `CachedBitmap.Draw`
+HUD-relevant larger frame (~12% faster) and on dense chained draw calls (~40% faster per call). In the live HUD path the hot operation is `CachedBitmap.Draw`
 per frame (chrome pre-rendered once), where both are sub-0.01 ms — neither is a bottleneck. Numbers
 are machine-specific; the in-app **Drawing Benchmark** HUD (Pitwall category) can re-measure with
 configurable element count/complexity/dimension.

@@ -43,6 +43,89 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         Assert.True(sdmFrame > 0 && gdiFrame > 0);
     }
 
+    [Fact]
+    public void MeasureChainedDrawCommands()
+    {
+        const int calls = 240;
+        (double sdmFrame, double gdiFrame) = MeasureChained(calls);
+
+        output.WriteLine($"Chained {calls} consecutive draws — SDM: {sdmFrame:F4} ms/frame ({sdmFrame / calls:F5} ms/call), GDI+: {gdiFrame:F4} ms/frame ({gdiFrame / calls:F5} ms/call)");
+        Assert.True(sdmFrame > 0 && gdiFrame > 0);
+    }
+
+    /// <summary>
+    /// One long chain of consecutive draw calls per frame with no state changes
+    /// in between: stresses per-call dispatch overhead, the pattern dense HUDs hit.
+    /// </summary>
+    private static (double sdmMs, double gdiMs) MeasureChained(int calls)
+    {
+        int blocks = calls / 8;
+        using Font font = new("Arial", 12);
+
+        using Bitmap target = new(512, 512, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(target);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using SolidBrush a = new(Color.FromArgb(200, Color.LimeGreen));
+        using SolidBrush b = new(Color.FromArgb(120, Color.OrangeRed));
+        using Pen pen = new(Color.White, 1);
+
+        for (int i = 0; i < Warmup; i++) ChainSdm(g, blocks, a, b, pen, font);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) ChainSdm(g, blocks, a, b, pen, font);
+        sw.Stop();
+        double sdm = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        using sdc::System.Drawing.Bitmap gdiTarget = new(512, 512, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiTarget);
+        gg.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using sdc::System.Drawing.SolidBrush sa = new(Color.FromArgb(200, Color.LimeGreen));
+        using sdc::System.Drawing.SolidBrush sb = new(Color.FromArgb(120, Color.OrangeRed));
+        using sdc::System.Drawing.Pen spen = new(Color.White, 1);
+
+        for (int i = 0; i < Warmup; i++) ChainGdi(gg, blocks, sa, sb, spen, font);
+
+        sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) ChainGdi(gg, blocks, sa, sb, spen, font);
+        sw.Stop();
+        double gdi = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        return (sdm, gdi);
+    }
+
+    private static void ChainSdm(Graphics g, int blocks, Brush a, Brush b, Pen pen, Font font)
+    {
+        for (int r = 0; r < blocks; r++)
+        {
+            int x = (r % 8) * 8;
+            g.FillRectangle(a, new Rectangle(x, 4, 64, 64));
+            g.FillRectangle(b, new Rectangle(x, 80, 64, 64));
+            g.DrawLine(pen, new Point(x, 160), new Point(x + 64, 160));
+            g.DrawEllipse(pen, new Rectangle(x, 176, 64, 64));
+            g.DrawRectangle(pen, new Rectangle(x, 256, 64, 64));
+            g.DrawArc(pen, new Rectangle(x, 336, 64, 64), 0, 180);
+            g.FillEllipse(a, new Rectangle(x, 416, 64, 64));
+            g.DrawString("chain", font, b, new Point(x, 496));
+        }
+    }
+
+    private static void ChainGdi(sdc::System.Drawing.Graphics g, int blocks, sdc::System.Drawing.SolidBrush a,
+        sdc::System.Drawing.SolidBrush b, sdc::System.Drawing.Pen pen, sdc::System.Drawing.Font font)
+    {
+        for (int r = 0; r < blocks; r++)
+        {
+            int x = (r % 8) * 8;
+            g.FillRectangle(a, new Rectangle(x, 4, 64, 64));
+            g.FillRectangle(b, new Rectangle(x, 80, 64, 64));
+            g.DrawLine(pen, new Point(x, 160), new Point(x + 64, 160));
+            g.DrawEllipse(pen, new Rectangle(x, 176, 64, 64));
+            g.DrawRectangle(pen, new Rectangle(x, 256, 64, 64));
+            g.DrawArc(pen, new Rectangle(x, 336, 64, 64), 0, 180);
+            g.FillEllipse(a, new Rectangle(x, 416, 64, 64));
+            g.DrawString("chain", font, b, new Point(x, 496));
+        }
+    }
+
     private static (double sdmMs, double gdiMs) MeasureFrames(int dim, int elements)
     {
         using Font font = new("Arial", 12);
