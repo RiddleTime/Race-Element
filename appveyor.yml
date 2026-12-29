@@ -33,7 +33,7 @@ build_script:
   # Every branch and PR build produces the signed-ready single-file ReadyToRun artifact
   # (slower, but the real exe everywhere); the solution build additionally compiles the
   # test projects. Signing/deploy stays release-only.
-  - cmd: dotnet publish "Race_Element/Race Element.csproj" -p:PublishProfile=PublishProfile --no-restore
+  - cmd: dotnet publish "Race_Element/Race Element.csproj" -p:PublishProfile=PublishProfile
   - cmd: dotnet build "Race Element.sln" -c Release --no-restore
 
 artifacts:
