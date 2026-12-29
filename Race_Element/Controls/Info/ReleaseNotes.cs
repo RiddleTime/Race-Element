@@ -7,13 +7,11 @@ public static class ReleaseNotes
     internal static readonly Dictionary<string, string> Notes = new()
     {
         {"2.9.2.5", "Race Element"+
-                    "\n- Beta build. The whole HUD drawing layer now runs on a fully managed engine (System.Drawing.Managed) instead of native GDI+ — same look, no native dependency, and room to grow."+
-                    "\n- Dense draw-heavy HUDs got noticeably faster: ~46% cheaper per draw call in chained-draw tests."+
-                    "\n- Now Playing spectrum bars blit ~3x faster via direct pixel copies, and the progress bar and ping spark got the same treatment."+
+                    "\n- Beta build. The HUD drawing layer now runs on a fully managed engine (System.Drawing.Managed) instead of native GDI+ — same look, no native dependency."+
+                    "\n- Now Playing HUD: spectrum bars blit ~3x faster via direct pixel copies; the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times right in the app, with configurable element count, complexity and size."+
-                    "\n- Now Playing supports up to 128 spectrum bands."+
                     "\n- Every branch and PR build now produces the real single-file artifact, so what you test is what you ship."+
-                    "\n- Coming soon: direct pixel access opens the door to glow, bloom and blur effects on HUDs, and an optional GPU backend exists in the managed engine — CPU-only for now, but the door is open. More speed and new effects on the way ;)"},
+                    "\n- Coming soon: direct pixel access opens the door to glow, bloom and blur effects on HUDs, and an optional GPU backend exists in the managed engine — CPU-only for now, but the door is open."},
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
