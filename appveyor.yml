@@ -6,6 +6,10 @@ branches:
   except:
     - gh-pages
     - pages
+
+# Pull requests into an allowed branch (e.g. dev) are built automatically; this skips
+# the separate head-branch build so a branch with an open PR isn't built twice.
+skip_branch_with_pr: true
 image: Visual Studio 2026
 configuration: Release
 cache:
