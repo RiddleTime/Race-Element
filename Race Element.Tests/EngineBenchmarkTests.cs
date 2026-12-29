@@ -1,0 +1,198 @@
+extern alias sdc;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace RaceElement.Tests;
+
+/// <summary>
+/// Measures the same cached-bitmap workload on System.Drawing.Managed (SDM, the
+/// migrated default) and on GDI+ via the sdc-aliased System.Drawing.Common,
+/// so before/after numbers can be recorded in docs/drawing-nt-migration-plan.md.
+/// Render = re-render content into the source bitmap + build a CachedBitmap.
+/// Draw = blit the cached bitmap onto the target.
+/// </summary>
+public class EngineBenchmarkTests(ITestOutputHelper output)
+{
+    private const int Dimension = 128;
+    private const int Warmup = 100;
+    private const int Iterations = 500;
+
+    [Fact]
+    public void MeasureSdmVsGdiPlus()
+    {
+        (double render, double draw) = MeasureSdm();
+        (double gdiRender, double gdiDraw) = MeasureGdiPlus();
+
+        output.WriteLine($"SDM   render: {render:F4} ms, cached-draw: {draw:F4} ms, total: {render + draw:F4} ms");
+        output.WriteLine($"GDI+  render: {gdiRender:F4} ms, cached-draw: {gdiDraw:F4} ms, total: {gdiRender + gdiDraw:F4} ms");
+        Assert.True(render > 0 && draw > 0 && gdiRender > 0 && gdiDraw > 0);
+    }
+
+    [Fact]
+    public void MeasureFrameWorkloadAtScale()
+    {
+        const int dim = 512;
+        const int elements = 64;
+        (double sdmFrame, double gdiFrame) = MeasureFrames(dim, elements);
+
+        output.WriteLine($"Frame {dim}x{dim} {elements} elements — SDM: {sdmFrame:F4} ms, GDI+: {gdiFrame:F4} ms");
+        Assert.True(sdmFrame > 0 && gdiFrame > 0);
+    }
+
+    private static (double sdmMs, double gdiMs) MeasureFrames(int dim, int elements)
+    {
+        using Font font = new("Arial", 12);
+
+        // SDM: render a full HUD-style frame each iteration.
+        using Bitmap sdmTarget = new(dim, dim, PixelFormat.Format32bppPArgb);
+        using Graphics sg = Graphics.FromImage(sdmTarget);
+        sg.SmoothingMode = SmoothingMode.AntiAlias;
+        using SolidBrush fill = new(Color.FromArgb(200, Color.LimeGreen));
+        using SolidBrush alpha = new(Color.FromArgb(80, Color.OrangeRed));
+        using Pen pen = new(Color.FromArgb(160, Color.White), 1);
+
+        for (int i = 0; i < Warmup; i++) RenderSdmFrame(sg, dim, elements, font, fill, alpha, pen);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) RenderSdmFrame(sg, dim, elements, font, fill, alpha, pen);
+        sw.Stop();
+        double sdm = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        // GDI+: same frame.
+        using sdc::System.Drawing.Bitmap gdiTarget = new(dim, dim, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiTarget);
+        gg.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using sdc::System.Drawing.SolidBrush sFill = new(Color.FromArgb(200, Color.LimeGreen));
+        using sdc::System.Drawing.SolidBrush sAlpha = new(Color.FromArgb(80, Color.OrangeRed));
+        using sdc::System.Drawing.Pen sPen = new(Color.FromArgb(160, Color.White), 1);
+
+        for (int i = 0; i < Warmup; i++) RenderGdiFrame(gg, dim, elements, font, sFill, sAlpha, sPen);
+
+        sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) RenderGdiFrame(gg, dim, elements, font, sFill, sAlpha, sPen);
+        sw.Stop();
+        double gdi = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        return (sdm, gdi);
+    }
+
+    private static void RenderSdmFrame(Graphics g, int dim, int elements, Font font, Brush fill, Brush alpha, Pen pen)
+    {
+        g.Clear(Color.Transparent);
+        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(elements)));
+        int cell = Math.Max(2, (dim - 8) / columns);
+        for (int i = 0; i < elements; i++)
+        {
+            int x = 4 + (i % columns) * cell;
+            int y = 4 + (i / columns) * cell;
+            g.FillRectangle(i % 2 == 0 ? fill : alpha, new Rectangle(x, y, Math.Max(2, cell - 4), Math.Max(2, cell - 4)));
+            g.DrawString($"{i}", font, Brushes.White, new Point(x, y));
+        }
+        using GraphicsPath path = new();
+        path.AddEllipse(2, 2, dim - 4, dim - 4);
+        g.DrawPath(pen, path);
+    }
+
+    private static void RenderGdiFrame(sdc::System.Drawing.Graphics g, int dim, int elements, sdc::System.Drawing.Font font,
+        sdc::System.Drawing.SolidBrush fill, sdc::System.Drawing.SolidBrush alpha, sdc::System.Drawing.Pen pen)
+    {
+        g.Clear(Color.Transparent);
+        using sdc::System.Drawing.SolidBrush white = new(Color.White);
+        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(elements)));
+        int cell = Math.Max(2, (dim - 8) / columns);
+        for (int i = 0; i < elements; i++)
+        {
+            int x = 4 + (i % columns) * cell;
+            int y = 4 + (i / columns) * cell;
+            g.FillRectangle(i % 2 == 0 ? fill : alpha, new Rectangle(x, y, Math.Max(2, cell - 4), Math.Max(2, cell - 4)));
+            g.DrawString($"{i}", font, white, new Point(x, y));
+        }
+        using sdc::System.Drawing.Drawing2D.GraphicsPath path = new();
+        path.AddEllipse(2, 2, dim - 4, dim - 4);
+        g.DrawPath(pen, path);
+    }
+
+    private static (double renderMs, double drawMs) MeasureSdm()
+    {
+        using Font font = new("Arial", 12);
+        using RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap cached = new(Dimension, Dimension, g =>
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using SolidBrush brush = new(Color.LimeGreen);
+            g.FillRectangle(brush, new Rectangle(0, 0, Dimension, Dimension));
+            using SolidBrush textBrush = new(Color.White);
+            g.DrawString("Benchmark 12345", font, textBrush, new Point(4, 4));
+        });
+
+        using Bitmap target = new(Dimension, Dimension, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(target);
+
+        for (int i = 0; i < Warmup; i++)
+        {
+            cached.Render();
+            cached.Draw(g);
+        }
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) cached.Render();
+        sw.Stop();
+        double render = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) cached.Draw(g);
+        sw.Stop();
+        double draw = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        return (render, draw);
+    }
+
+    private static (double renderMs, double drawMs) MeasureGdiPlus()
+    {
+        using sdc::System.Drawing.Font font = new("Arial", 12);
+        using sdc::System.Drawing.Bitmap bitmap = new(Dimension, Dimension, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
+        g.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+        using sdc::System.Drawing.Bitmap target = new(Dimension, Dimension, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using sdc::System.Drawing.Graphics tg = sdc::System.Drawing.Graphics.FromImage(target);
+
+        for (int i = 0; i < Warmup; i++)
+        {
+            RenderGdi(bitmap, g, font);
+            using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
+            tg.DrawCachedBitmap(cb, 0, 0);
+        }
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++)
+        {
+            RenderGdi(bitmap, g, font);
+            using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
+            cb.Dispose();
+        }
+        sw.Stop();
+        double render = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        // One cached bitmap, many draws — the steady-state HUD pattern.
+        using sdc::System.Drawing.Imaging.CachedBitmap cachedOnce = new(bitmap, g);
+        sw = Stopwatch.StartNew();
+        for (int i = 0; i < Iterations; i++) tg.DrawCachedBitmap(cachedOnce, 0, 0);
+        sw.Stop();
+        double draw = sw.Elapsed.TotalMilliseconds / Iterations;
+
+        return (render, draw);
+    }
+
+    private static void RenderGdi(sdc::System.Drawing.Bitmap bitmap, sdc::System.Drawing.Graphics g, sdc::System.Drawing.Font font)
+    {
+        g.Clear(Color.Transparent);
+        using sdc::System.Drawing.SolidBrush brush = new(Color.LimeGreen);
+        g.FillRectangle(brush, new Rectangle(0, 0, Dimension, Dimension));
+        using sdc::System.Drawing.SolidBrush textBrush = new(Color.White);
+        g.DrawString("Benchmark 12345", font, textBrush, new Point(4, 4));
+    }
+}
