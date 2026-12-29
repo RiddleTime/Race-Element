@@ -6,12 +6,12 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.2.6", "Race Element"+
-                    "\n- Beta build. The HUD drawing layer now runs on a fully managed engine (System.Drawing.Managed) instead of native GDI+ — same look, no native dependency, and no GPU needed."+
-                    "\n- Now Playing HUD: spectrum bars blit ~3x faster via direct pixel copies; the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
-                    "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times right in the app, with configurable element count, complexity and size."+
-                    "\n- Every branch and PR build now produces the real single-file artifact, so what you test is what you ship."+
-                    "\n- Coming soon: direct pixel access opens the door to glow, bloom and blur effects on HUDs, and an optional GPU backend exists in the managed engine — CPU-only for now, but the door is open."},
+        {"2.9.2.6", "Race Element (beta)"+
+                    "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency, CPU only."+
+                    "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
+                    "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
+                    "\n- Branch and PR builds now produce the real single-file artifact."+
+                    "\n- Coming soon: pixel-level effects (glow, bloom, blur) on HUDs. The managed engine also has an optional GPU backend, not enabled yet, CPU-only for now."},
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
