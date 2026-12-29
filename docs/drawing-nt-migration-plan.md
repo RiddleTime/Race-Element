@@ -71,4 +71,54 @@
 
 ## Results
 
-_(filled in Phases 2–4)_
+### Build & test verification (this machine, .NET 11 SDK)
+
+- `dotnet build "Race Element.sln" -c Debug` — **succeeded, 0 errors** after the adaptations below.
+- `dotnet test "Race Element.Tests"` — **8/8 passed** (6 migration smoke tests + 2 engine benchmarks).
+
+### Code changes made
+
+- `Race Element.Core.csproj`: `System.Drawing.Common 11.0.1` → `IceTeaGroup.SystemDrawing-NT 4.2.1-beta.16`
+  (transitive replacement covers all HUD/util projects and the WPF app).
+- `FloatingWindow.cs` / `CommonAbstractOverlay.cs`: internal paint path no longer uses WinForms
+  `PaintEventArgs` (`PerformPaint(Graphics g)`); SDM `Graphics` flows straight into `Render`.
+- `AbstractTableOverlay.cs`: WinForms `TextRenderer.DrawText` → SDM `Graphics.DrawString`.
+- `DDSutil.cs`: PaintDotNet `Surface.CopyFromBitmap` bridged through a PNG stream via the `sdc` alias
+  (SDM bitmap → System.Drawing.Common bitmap implicit cast does not apply to PaintDotNet's overload).
+- `CachedBitmap` helper: **unchanged** — SDM implements `System.Drawing.Imaging.CachedBitmap` and
+  `Graphics.DrawCachedBitmap`; the fast path (`DrawCachedBitmap`) and the ColorMatrix opacity path both
+  work. `FontUtil` (`PrivateFontCollection.AddMemoryFont`) also unchanged and verified by test.
+- `Race Element.Tests`: now `net11.0-windows` (needed to reference `Race Element.HUD`), plus
+  `ManagedDrawingTests.cs` (smoke) and `EngineBenchmarkTests.cs` (measurements).
+
+### Measured numbers (128/512 px workloads, xUnit, this machine)
+
+| Workload | SDM (managed) | GDI+ |
+|---|---|---|
+| 128×128 render+build cached bitmap | 0.68 ms | 0.05 ms |
+| 128×128 cached draw (steady-state HUD path) | 0.008 ms | 0.006 ms |
+| **512×512 HUD-style frame (64 elements + text + path)** | **0.74 ms** | **0.85 ms** |
+
+Observation: GDI+ wins on tiny single-call workloads (native overhead advantage); SDM wins on the
+HUD-relevant larger frame (~12% faster). In the live HUD path the hot operation is `CachedBitmap.Draw`
+per frame (chrome pre-rendered once), where both are sub-0.01 ms — neither is a bottleneck. Numbers
+are machine-specific; the in-app **Drawing Benchmark** HUD (Pitwall category) can re-measure with
+configurable element count/complexity/dimension.
+
+### Remaining limitations
+
+- `Bitmap.GetHbitmap` / `Graphics.FromHdc` carry SDM obsolete warnings (SDM0002) — functional on
+  Windows, kept as-is.
+- The optional GPU package was deliberately NOT added (CPU-only requirement).
+- Visual smoke of live HUDs (Hybrid Info, Damage, Speedometer) requires the app + a running sim;
+  the headless tests cover the drawing primitives instead. Preview images in the HUD options screen
+  use the same PNG pipeline and are exercised by the smoke tests.
+
+## How to build/test this branch
+
+1. `dotnet build "Race Element.sln" -c Release`
+2. `dotnet test "Race Element.Tests"` (smoke tests + engine benchmark output with
+   `--logger "console;verbosity=detailed"`)
+3. In the app: enable the **Drawing Benchmark** pitwall HUD to measure live frame times.
+
+Rollback: revert the Core package reference and the four adapted files; `dev` is untouched.
