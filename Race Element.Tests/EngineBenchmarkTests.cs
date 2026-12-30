@@ -8,6 +8,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Xunit;
 using Xunit.Abstractions;
+using RaceElement.HUD.Overlay.OverlayUtil;
 using RaceElement.HUD.Overlay.Util;
 
 namespace RaceElement.Tests;
@@ -24,16 +25,44 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
     private const int Dimension = 128;
     private const int Warmup = 1000;
     private const int Iterations = 500;
+    private const int Runs = 3;
+
+    /// <summary>
+    /// Warms up once, then takes <see cref="Runs"/> independent measurements and
+    /// returns the median and sample standard deviation in ms per iteration.
+    /// The median rejects outlier frames; the sd shows run-to-run spread.
+    /// </summary>
+    private static (double median, double sd) Measure(Action action, int warmup, int iterations)
+    {
+        for (int i = 0; i < warmup; i++)
+            action();
+
+        double[] perRun = new double[Runs];
+        for (int r = 0; r < Runs; r++)
+        {
+            Stopwatch sw = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+                action();
+            sw.Stop();
+            perRun[r] = sw.Elapsed.TotalMilliseconds / iterations;
+        }
+
+        Array.Sort(perRun);
+        double median = perRun[Runs / 2];
+        double mean = perRun.Average();
+        double variance = perRun.Sum(v => (v - mean) * (v - mean)) / (Runs - 1);
+        return (median, Math.Sqrt(variance));
+    }
 
     [Fact]
     public void MeasureSdmVsGdiPlus()
     {
-        (double render, double draw) = MeasureSdm();
-        (double gdiRender, double gdiDraw) = MeasureGdiPlus();
+        ((double median, double sd) render, (double median, double sd) draw) = MeasureSdm();
+        ((double median, double sd) gdiRender, (double median, double sd) gdiDraw) = MeasureGdiPlus();
 
-        output.WriteLine($"SDM   render: {render:F4} ms, cached-draw: {draw:F4} ms, total: {render + draw:F4} ms");
-        output.WriteLine($"GDI+  render: {gdiRender:F4} ms, cached-draw: {gdiDraw:F4} ms, total: {gdiRender + gdiDraw:F4} ms");
-        Assert.True(render > 0 && draw > 0 && gdiRender > 0 && gdiDraw > 0);
+        output.WriteLine($"SDM   render: {render.median:F4} ± {render.sd:F4} ms, cached-draw: {draw.median:F4} ± {draw.sd:F4} ms");
+        output.WriteLine($"GDI+  render: {gdiRender.median:F4} ± {gdiRender.sd:F4} ms, cached-draw: {gdiDraw.median:F4} ± {gdiDraw.sd:F4} ms");
+        Assert.True(render.median > 0 && draw.median > 0 && gdiRender.median > 0 && gdiDraw.median > 0);
     }
 
     [Fact]
@@ -45,6 +74,125 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
 
         output.WriteLine($"Frame {dim}x{dim} {elements} elements — SDM: {sdmFrame:F4} ms, GDI+: {gdiFrame:F4} ms");
         Assert.True(sdmFrame > 0 && gdiFrame > 0);
+    }
+
+    /// <summary>
+    /// Mirrors the Drawing Benchmark HUD's frame (cached chrome layer + element grid of
+    /// rounded rectangles + anti-aliased path) across sizes, element counts and per-element
+    /// complexity, with median ± sd over independent runs.
+    /// </summary>
+    [Theory]
+    [InlineData(128, 16, 1)]
+    [InlineData(256, 64, 2)]
+    [InlineData(512, 64, 3)]
+    public void MeasureCdBenchmarkFrame(int dimension, int elementCount, int complexity)
+    {
+        ((double median, double sd) sdm, (double median, double sd) gdi) = MeasureCdBenchmark(dimension, elementCount, complexity);
+
+        output.WriteLine($"CB-style {dimension}x{dimension}, {elementCount} elements x{complexity} — SDM: {sdm.median:F4} ± {sdm.sd:F4} ms, GDI+: {gdi.median:F4} ± {gdi.sd:F4} ms");
+        Assert.True(sdm.median > 0 && gdi.median > 0);
+    }
+
+    private static ((double median, double sd) sdm, (double median, double sd) gdi) MeasureCdBenchmark(int dim, int elements, int complexity)
+    {
+        // System font on both sides: the job uses a private font, but casting it to GDI+
+        // would silently change metrics; the workload pattern is what matters here.
+        using Font font = new("Arial", 12);
+
+        using Bitmap frame = new(dim, dim, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(frame);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.CompositingQuality = CompositingQuality.GammaCorrected;
+        using RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap chrome = new(dim, dim, cg =>
+        {
+            cg.Clear(Color.Transparent);
+            using SolidBrush background = new(Color.FromArgb(120, Color.Black));
+            cg.FillRoundedRectangle(background, new Rectangle(0, 0, dim, dim), 6);
+            using Pen border = new(Color.FromArgb(160, Color.White), 1);
+            cg.DrawRoundedRectangle(border, new Rectangle(0, 0, dim - 1, dim - 1), 6);
+        });
+
+        var sdm = Measure(() => RenderCdBenchmark(g, chrome, dim, elements, complexity, font), 300, 200);
+
+        using sdc::System.Drawing.Bitmap gdiFrame = new(dim, dim, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiFrame);
+        gg.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        gg.CompositingQuality = sdc::System.Drawing.Drawing2D.CompositingQuality.GammaCorrected;
+
+        // Chrome layer: GDI+ has no rounded rectangles, so the chrome uses plain rects;
+        // the workload (cached layer + grid + text + path) stays comparable.
+        using sdc::System.Drawing.Graphics chromeG = sdc::System.Drawing.Graphics.FromImage(gdiFrame);
+        {
+            using sdc::System.Drawing.SolidBrush background = new(Color.FromArgb(120, Color.Black));
+            chromeG.FillRectangle(background, new Rectangle(0, 0, dim, dim));
+            using sdc::System.Drawing.Pen border = new(Color.FromArgb(160, Color.White), 1);
+            chromeG.DrawRectangle(border, new Rectangle(0, 0, dim - 1, dim - 1));
+        }
+        using sdc::System.Drawing.Imaging.CachedBitmap chromeGdi = new(gdiFrame, chromeG);
+        sdc::System.Drawing.Font gdiFont = font;
+
+        var gdi = Measure(() => RenderCdBenchmarkGdi(gg, chromeGdi, dim, elements, complexity, gdiFont), 300, 200);
+
+        return (sdm, gdi);
+    }
+
+    private static void RenderCdBenchmark(Graphics g, RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap chrome, int dim, int elements, int complexity, Font font)
+    {
+        g.Clear(Color.Transparent);
+        chrome.Draw(g);
+
+        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(elements)));
+        int cell = Math.Max(2, (dim - 8) / columns);
+        using SolidBrush fill = new(Color.FromArgb(200, Color.LimeGreen));
+        using SolidBrush alpha = new(Color.FromArgb(80, Color.OrangeRed));
+        using Pen pen = new(Color.FromArgb(160, Color.White), 1);
+
+        for (int i = 0; i < elements; i++)
+        {
+            int x = 4 + (i % columns) * cell;
+            int y = 4 + (i / columns) * cell;
+            Brush brush = i % 2 == 0 ? fill : alpha;
+            for (int c = 0; c < complexity; c++)
+            {
+                int size = Math.Max(2, cell - 2 - c * 2);
+                g.FillRoundedRectangle(brush, new Rectangle(x, y, size, size), 2);
+            }
+            g.DrawString($"{i}", font, Brushes.White, new Point(x, y));
+        }
+
+        using GraphicsPath path = new();
+        path.AddEllipse(2, 2, dim - 4, dim - 4);
+        g.DrawPath(pen, path);
+    }
+
+    private static void RenderCdBenchmarkGdi(sdc::System.Drawing.Graphics g, sdc::System.Drawing.Imaging.CachedBitmap chrome,
+        int dim, int elements, int complexity, sdc::System.Drawing.Font font)
+    {
+        g.Clear(Color.Transparent);
+        g.DrawCachedBitmap(chrome, 0, 0);
+
+        int columns = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(elements)));
+        int cell = Math.Max(2, (dim - 8) / columns);
+        using sdc::System.Drawing.SolidBrush fill = new(Color.FromArgb(200, Color.LimeGreen));
+        using sdc::System.Drawing.SolidBrush alpha = new(Color.FromArgb(80, Color.OrangeRed));
+        using sdc::System.Drawing.Pen pen = new(Color.FromArgb(160, Color.White), 1);
+
+        for (int i = 0; i < elements; i++)
+        {
+            int x = 4 + (i % columns) * cell;
+            int y = 4 + (i / columns) * cell;
+            sdc::System.Drawing.Brush brush = i % 2 == 0 ? fill : alpha;
+            for (int c = 0; c < complexity; c++)
+            {
+                int size = Math.Max(2, cell - 2 - c * 2);
+                g.FillRectangle(brush, new Rectangle(x, y, size, size));
+            }
+            g.DrawString($"{i}", font, sdc::System.Drawing.Brushes.White, new Point(x, y));
+        }
+
+        using sdc::System.Drawing.Drawing2D.GraphicsPath path = new();
+        path.AddEllipse(2, 2, dim - 4, dim - 4);
+        g.DrawPath(pen, path);
     }
 
     /// <summary>
@@ -280,7 +428,7 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         g.DrawPath(pen, path);
     }
 
-    private static (double renderMs, double drawMs) MeasureSdm()
+    private static ((double median, double sd) render, (double median, double sd) draw) MeasureSdm()
     {
         using Font font = new("Arial", 12);
         using RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap cached = new(Dimension, Dimension, g =>
@@ -295,26 +443,13 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         using Bitmap target = new(Dimension, Dimension, PixelFormat.Format32bppPArgb);
         using Graphics g = Graphics.FromImage(target);
 
-        for (int i = 0; i < Warmup; i++)
-        {
-            cached.Render();
-            cached.Draw(g);
-        }
-
-        Stopwatch sw = Stopwatch.StartNew();
-        for (int i = 0; i < Iterations; i++) cached.Render();
-        sw.Stop();
-        double render = sw.Elapsed.TotalMilliseconds / Iterations;
-
-        sw = Stopwatch.StartNew();
-        for (int i = 0; i < Iterations; i++) cached.Draw(g);
-        sw.Stop();
-        double draw = sw.Elapsed.TotalMilliseconds / Iterations;
+        var render = Measure(() => cached.Render(), Warmup, Iterations);
+        var draw = Measure(() => cached.Draw(g), Warmup, Iterations);
 
         return (render, draw);
     }
 
-    private static (double renderMs, double drawMs) MeasureGdiPlus()
+    private static ((double median, double sd) render, (double median, double sd) draw) MeasureGdiPlus()
     {
         using sdc::System.Drawing.Font font = new("Arial", 12);
         using sdc::System.Drawing.Bitmap bitmap = new(Dimension, Dimension, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
@@ -324,36 +459,20 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
 
         // Like-for-like with SDM's CachedBitmap.Render(): same quality settings, and a
         // fresh Graphics per render, as CachedBitmap.Render() does.
-        for (int i = 0; i < Warmup; i++)
+        var render = Measure(() =>
         {
             using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
             SetCachedBitmapSettings(g);
             RenderGdi(bitmap, g, font);
             using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
-            tg.DrawCachedBitmap(cb, 0, 0);
-        }
-
-        Stopwatch sw = Stopwatch.StartNew();
-        for (int i = 0; i < Iterations; i++)
-        {
-            using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
-            SetCachedBitmapSettings(g);
-            RenderGdi(bitmap, g, font);
-            using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
-            cb.Dispose();
-        }
-        sw.Stop();
-        double render = sw.Elapsed.TotalMilliseconds / Iterations;
+        }, Warmup, Iterations);
 
         // One cached bitmap, many draws — the steady-state HUD pattern.
         using sdc::System.Drawing.Graphics cg = sdc::System.Drawing.Graphics.FromImage(bitmap);
         SetCachedBitmapSettings(cg);
         RenderGdi(bitmap, cg, font);
         using sdc::System.Drawing.Imaging.CachedBitmap cachedOnce = new(bitmap, cg);
-        sw = Stopwatch.StartNew();
-        for (int i = 0; i < Iterations; i++) tg.DrawCachedBitmap(cachedOnce, 0, 0);
-        sw.Stop();
-        double draw = sw.Elapsed.TotalMilliseconds / Iterations;
+        var draw = Measure(() => tg.DrawCachedBitmap(cachedOnce, 0, 0), Warmup, Iterations);
 
         return (render, draw);
     }
