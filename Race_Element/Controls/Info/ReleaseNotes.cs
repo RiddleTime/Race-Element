@@ -10,7 +10,6 @@ public static class ReleaseNotes
                     "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency, cached HUD rendering several times faster."+
                     "\n\nHUDs"+
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress fill got the same treatment. Supports up to 128 spectrum bands."+
-                    "\n- Game Performance HUD: fixed a flicker in the ping bar graph when the bars redraw."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
                     "\n- Optional GPU backend: HUDs render on the GPU only when it is genuinely faster, disabled by default, toggle in Settings (takes effect on restart)."},
         {"2.9.2.4", "Race Element"+
