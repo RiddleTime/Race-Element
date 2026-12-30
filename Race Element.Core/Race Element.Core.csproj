@@ -21,5 +21,6 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
     <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="4.2.1-beta.16" />
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT.Gpu" Version="4.2.1-beta.16" />
   </ItemGroup>
 </Project>
