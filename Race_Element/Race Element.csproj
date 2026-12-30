@@ -12,9 +12,9 @@
     <SuiteName>Race Element</SuiteName>
     <OpenBrowserOnPublish>false</OpenBrowserOnPublish>
     <DisallowUrlActivation>true</DisallowUrlActivation>
-    <ApplicationVersion>2.9.2.6</ApplicationVersion>
-    <AssemblyVersion>2.9.2.6</AssemblyVersion>
-    <Version>2.9.2.6</Version>
+    <ApplicationVersion>3.0.0.0</ApplicationVersion>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <Version>3.0.0.0</Version>
     <GenerateAssemblyInfo>True</GenerateAssemblyInfo>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>

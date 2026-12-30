@@ -6,7 +6,7 @@ public static class ReleaseNotes
 {
     internal static readonly Dictionary<string, string> Notes = new()
     {
-        {"2.9.2.6", "Race Element"+
+        {"3.0.0.0", "Race Element"+
                     "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency, cached HUD rendering several times faster."+
                     "\n\nHUDs"+
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress fill got the same treatment. Supports up to 128 spectrum bands."+
