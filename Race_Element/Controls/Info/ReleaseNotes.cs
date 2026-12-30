@@ -8,6 +8,7 @@ public static class ReleaseNotes
     {
         {"2.9.2.6", "Race Element"+
                     "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency."+
+                    "\n- Updated the managed engine to 4.2.1-beta.17: cached HUD rendering is several times faster (opaque pixels skip gamma math) and text measurement is faster (single-line ASCII needs no full layout)."+
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
                     "\n- Branch and PR builds now produce the real single-file artifact."+

@@ -3,6 +3,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Drawing.Text;
+using System.IO;
+using System.Runtime.InteropServices;
 using Xunit;
 using Xunit.Abstractions;
 using RaceElement.HUD.Overlay.Util;
@@ -19,7 +22,7 @@ namespace RaceElement.Tests;
 public class EngineBenchmarkTests(ITestOutputHelper output)
 {
     private const int Dimension = 128;
-    private const int Warmup = 100;
+    private const int Warmup = 1000;
     private const int Iterations = 500;
 
     [Fact]
@@ -100,7 +103,23 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
 
         using sdc::System.Drawing.Bitmap gdiSurface = new(1, 1);
         using sdc::System.Drawing.Graphics gg = sdc::System.Drawing.Graphics.FromImage(gdiSurface);
-        sdc::System.Drawing.Font gdiFont = font; // implicit SDM → System.Drawing.Common font cast
+
+        // Same font on both sides: load the embedded Segoe UI Mono into a GDI+ private
+        // collection, instead of casting the SDM font (which would silently fall back to
+        // Microsoft Sans Serif).
+        using sdc::System.Drawing.Text.PrivateFontCollection pfc = new();
+        byte[] fontBytes;
+        using Stream stm = typeof(FontUtil).Assembly.GetManifestResourceStream("RaceElement.HUD.Fonts.segoe-ui-mono-w01-bold.ttf")!;
+        {
+            using MemoryStream ms = new((int)stm.Length);
+            stm.CopyTo(ms);
+            fontBytes = ms.ToArray();
+        }
+        IntPtr ptr = Marshal.AllocCoTaskMem(fontBytes.Length);
+        Marshal.Copy(fontBytes, 0, ptr, fontBytes.Length);
+        pfc.AddMemoryFont(ptr, fontBytes.Length);
+        Marshal.FreeCoTaskMem(ptr);
+        using sdc::System.Drawing.Font gdiFont = new(pfc.Families[0], 13);
 
         for (int i = 0; i < Warmup; i++)
             foreach (string t in texts) gg.MeasureString(t, gdiFont);
@@ -299,14 +318,16 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
     {
         using sdc::System.Drawing.Font font = new("Arial", 12);
         using sdc::System.Drawing.Bitmap bitmap = new(Dimension, Dimension, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-        using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
-        g.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
         using sdc::System.Drawing.Bitmap target = new(Dimension, Dimension, sdc::System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
         using sdc::System.Drawing.Graphics tg = sdc::System.Drawing.Graphics.FromImage(target);
 
+        // Like-for-like with SDM's CachedBitmap.Render(): same quality settings, and a
+        // fresh Graphics per render, as CachedBitmap.Render() does.
         for (int i = 0; i < Warmup; i++)
         {
+            using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
+            SetCachedBitmapSettings(g);
             RenderGdi(bitmap, g, font);
             using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
             tg.DrawCachedBitmap(cb, 0, 0);
@@ -315,6 +336,8 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         Stopwatch sw = Stopwatch.StartNew();
         for (int i = 0; i < Iterations; i++)
         {
+            using sdc::System.Drawing.Graphics g = sdc::System.Drawing.Graphics.FromImage(bitmap);
+            SetCachedBitmapSettings(g);
             RenderGdi(bitmap, g, font);
             using sdc::System.Drawing.Imaging.CachedBitmap cb = new(bitmap, g);
             cb.Dispose();
@@ -323,13 +346,24 @@ public class EngineBenchmarkTests(ITestOutputHelper output)
         double render = sw.Elapsed.TotalMilliseconds / Iterations;
 
         // One cached bitmap, many draws — the steady-state HUD pattern.
-        using sdc::System.Drawing.Imaging.CachedBitmap cachedOnce = new(bitmap, g);
+        using sdc::System.Drawing.Graphics cg = sdc::System.Drawing.Graphics.FromImage(bitmap);
+        SetCachedBitmapSettings(cg);
+        RenderGdi(bitmap, cg, font);
+        using sdc::System.Drawing.Imaging.CachedBitmap cachedOnce = new(bitmap, cg);
         sw = Stopwatch.StartNew();
         for (int i = 0; i < Iterations; i++) tg.DrawCachedBitmap(cachedOnce, 0, 0);
         sw.Stop();
         double draw = sw.Elapsed.TotalMilliseconds / Iterations;
 
         return (render, draw);
+    }
+
+    private static void SetCachedBitmapSettings(sdc::System.Drawing.Graphics g)
+    {
+        g.SmoothingMode = sdc::System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        g.CompositingQuality = sdc::System.Drawing.Drawing2D.CompositingQuality.GammaCorrected;
+        g.InterpolationMode = sdc::System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+        g.TextRenderingHint = sdc::System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
     }
 
     private static void RenderGdi(sdc::System.Drawing.Bitmap bitmap, sdc::System.Drawing.Graphics g, sdc::System.Drawing.Font font)

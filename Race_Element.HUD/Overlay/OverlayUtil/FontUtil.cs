@@ -1,5 +1,4 @@
-﻿using RaceElement.HUD.Overlay.OverlayUtil;
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Text;
 using System.IO;
@@ -48,17 +47,7 @@ public sealed class FontUtil
     public static float MeasureHeight(Font font, string text) => MeasureString(font, text).Height;
 
     public static SizeF MeasureString(Font font, string text)
-    {
-        SizeF size = new();
-
-        CachedBitmap c = new(1, 1, g =>
-        {
-            size = g.MeasureString(text, font);
-        });
-        c.Dispose();
-
-        return size;
-    }
+        => System.Drawing.Text.TextMeasurer.MeasureString(text, font);
 
 
 
