@@ -11,7 +11,7 @@ public static class ReleaseNotes
                     "\n\nHUDs"+
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress fill got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
-                    "\n- Optional GPU backend: HUDs render on the GPU only when it is genuinely faster, disabled by default, toggle in Settings (takes effect on restart)."},
+                    "\n- Optional GPU backend: HUDs render on the GPU only when it is genuinely faster, disabled by default, toggle in Settings (takes effect on restart). Enabling it adds extra memory usage, including VRAM."+
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
