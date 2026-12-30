@@ -7,12 +7,11 @@ public static class ReleaseNotes
     internal static readonly Dictionary<string, string> Notes = new()
     {
         {"2.9.2.6", "Race Element"+
-                    "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency."+
-                    "\n- Updated the managed engine to 4.2.1-beta.17: cached HUD rendering is several times faster (opaque pixels skip gamma math) and text measurement is faster (single-line ASCII needs no full layout)."+
+                    "\n- The HUD drawing layer now runs on a managed engine (System.Drawing.Managed) instead of native GDI+. Same look, no native dependency, cached HUD rendering several times faster."+
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
-                    "\n- Branch and PR builds now produce the real single-file artifact."+
-                    "\n- The managed engine now has an optional GPU backend: HUDs render on the GPU only when it is genuinely faster (large blurs, shadows and resizes), everything else stays on the CPU. Disabled by default, can be turned on in Settings (takes effect on restart)."},
+                    "\n- Optional GPU backend for HUDs: renders on the GPU only when it is genuinely faster, disabled by default, toggle in Settings (takes effect on restart)."+
+                    "\n- Branch and PR builds now produce the real single-file artifact."},
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
