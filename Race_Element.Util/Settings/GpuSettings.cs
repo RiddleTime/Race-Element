@@ -7,7 +7,7 @@ namespace RaceElement.Util.Settings;
 /// </summary>
 public sealed class GpuSettingsJson : IGenericSettingsJson
 {
-    public bool GpuAccelerationEnabled { get; set; } = true;
+    public bool GpuAccelerationEnabled { get; set; } = false;
 }
 
 public sealed class GpuSettings : AbstractSettingsJson<GpuSettingsJson>
@@ -18,6 +18,6 @@ public sealed class GpuSettings : AbstractSettingsJson<GpuSettingsJson>
 
     public override GpuSettingsJson Default() => new()
     {
-        GpuAccelerationEnabled = true,
+        GpuAccelerationEnabled = false,
     };
 }

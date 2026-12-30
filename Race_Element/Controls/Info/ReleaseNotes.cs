@@ -12,7 +12,7 @@ public static class ReleaseNotes
                     "\n- Now Playing HUD: spectrum bars blit about 3x faster via direct pixel copies, and the progress bar and ping spark got the same treatment. Supports up to 128 spectrum bands."+
                     "\n- Added the Drawing Benchmark HUD (Pitwall): watch live render times in the app, with configurable element count, complexity and size."+
                     "\n- Branch and PR builds now produce the real single-file artifact."+
-                    "\n- The managed engine now has an optional GPU backend: HUDs render on the GPU only when it is genuinely faster (large blurs, shadows and resizes), everything else stays on the CPU. Enabled by default, can be turned off in Settings (takes effect on restart)."},
+                    "\n- The managed engine now has an optional GPU backend: HUDs render on the GPU only when it is genuinely faster (large blurs, shadows and resizes), everything else stays on the CPU. Disabled by default, can be turned on in Settings (takes effect on restart)."},
         {"2.9.2.4", "Race Element"+
                     "\n- Updated YamlDotNet package due to vulnerability (CVE-2026-142212)."+
                     "\n\nStar Citizen HUDs"+
