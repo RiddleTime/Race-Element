@@ -28,6 +28,9 @@
 ## Code Signing Policy
 Free code signing provided by [SignPath.io](https://signpath.io?utm_source=foundation&utm_medium=github&utm_campaign=race-element), certificate by [SignPath Foundation](https://signpath.org?utm_source=foundation&utm_medium=github&utm_campaign=race-element)
 
+## Third-Party Licenses
+All open-source libraries used by the app (System.Drawing.Managed, AutoMapper, NAudio, LiteDB, ScottPlot, ...) are listed with their licenses in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+
 ## Contributors
 <!-- START_CONTRIBUTORS -->
 - [RiddleTime](https://github.com/RiddleTime)
