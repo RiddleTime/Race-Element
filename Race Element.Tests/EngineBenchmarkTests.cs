@@ -16,7 +16,7 @@ namespace RaceElement.Tests;
 /// <summary>
 /// Measures the same cached-bitmap workload on System.Drawing.Managed (SDM, the
 /// migrated default) and on GDI+ via the sdc-aliased System.Drawing.Common,
-/// so before/after numbers can be recorded in docs/drawing-nt-migration-plan.md.
+/// so before/after numbers can be recorded in the release notes / migration summary.
 /// Render = re-render content into the source bitmap + build a CachedBitmap.
 /// Draw = blit the cached bitmap onto the target.
 /// </summary>
