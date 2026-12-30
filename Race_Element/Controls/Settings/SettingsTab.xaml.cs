@@ -14,6 +14,7 @@ public partial class SettingsTab : UserControl
     public static SettingsTab Instance { get; private set; }
 
     private readonly GpuSettings _gpuSettings;
+    private bool _loadingSettings;
 
     public SettingsTab()
     {
@@ -29,12 +30,16 @@ public partial class SettingsTab : UserControl
 
     private void ToggleGpuAcceleration_Checked(object sender, RoutedEventArgs e)
     {
+        if (_loadingSettings)
+            return;
         SaveSettings();
         MainWindow.Instance.EnqueueSnackbarMessage("GPU acceleration enabled. Takes effect on restart.");
     }
 
     private void ToggleGpuAcceleration_Unchecked(object sender, RoutedEventArgs e)
     {
+        if (_loadingSettings)
+            return;
         SaveSettings();
         MainWindow.Instance.EnqueueSnackbarMessage("GPU acceleration disabled. Takes effect on restart.");
     }
@@ -43,12 +48,17 @@ public partial class SettingsTab : UserControl
     {
         try
         {
+            _loadingSettings = true;
             var settings = _gpuSettings.Get();
             toggleGpuAcceleration.IsChecked = settings.GpuAccelerationEnabled;
         }
         catch (Exception e)
         {
             Debug.WriteLine(e);
+        }
+        finally
+        {
+            _loadingSettings = false;
         }
     }
 
