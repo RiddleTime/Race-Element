@@ -14,7 +14,7 @@ Description = "Benches the drawing engine (System.Drawing.Managed).The benchmark
 OverlayType = OverlayType.Pitwall,
 Version = 1.00,
 Authors = ["Reinier Klarenberg"])]
-internal sealed class DrawingBenchmarkOverlay : AbstractOverlay
+internal sealed class DrawingBenchmarkOverlay : CommonAbstractOverlay
 {
     private readonly DrawingBenchmarkConfiguration _config = new();
 
@@ -43,11 +43,18 @@ internal sealed class DrawingBenchmarkOverlay : AbstractOverlay
 
     public sealed override void BeforeStop()
     {
-        if (IsPreviewing) return;
-
-        if (_config.Bench.LogResults) WriteBenchmarkResults();
-
-        _benchmarkJob?.Dispose();
+        try
+        {
+            if (!IsPreviewing && _config.Bench.LogResults)
+                WriteBenchmarkResults();
+        }
+        finally
+        {
+            _benchmarkJob?.Dispose();
+            _benchmarkJob = null;
+            _panel?.Dispose();
+            _panel = null;
+        }
     }
 
     private void WriteBenchmarkResults()

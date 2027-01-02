@@ -43,11 +43,18 @@ internal sealed class DrawingBenchmarkOverlay : AbstractOverlay
 
     public sealed override void BeforeStop()
     {
-        if (IsPreviewing) return;
-
-        if (_config.Bench.LogResults) WriteBenchmarkResults();
-
-        _benchmarkJob?.Dispose();
+        try
+        {
+            if (!IsPreviewing && _config.Bench.LogResults)
+                WriteBenchmarkResults();
+        }
+        finally
+        {
+            _benchmarkJob?.Dispose();
+            _benchmarkJob = null;
+            _panel?.Dispose();
+            _panel = null;
+        }
     }
 
     private void WriteBenchmarkResults()
