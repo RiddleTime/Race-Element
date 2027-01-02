@@ -395,23 +395,30 @@ internal sealed class GamePerformanceOverlay : CommonAbstractOverlay
     }
 
     /// <summary>
-    /// Re-renders the bar bitmap when the job pushed a bucket and blits only the filled
-    /// bars, so the drawn length is accurate.
+    /// Re-renders the bar bitmap when the job pushed a bucket and draws only the filled
+    /// bars, so the drawn length is accurate. The sprite has transparent gaps between the
+    /// bars, so it always goes through the blending DrawImage path: a raw pixel Blit would
+    /// overwrite the panel background behind the graph. The dirty flag and bar count are
+    /// read atomically under the job lock, so a bucket pushed mid-frame can't desync the
+    /// rendered bars from the drawn length.
     /// </summary>
     private void DrawBars(Graphics g, int y)
     {
         if (_pingGraph == null || _pingJob == null)
             return;
 
-        if (_pingJob.Dirty)
+        int count;
+        lock (_pingJob._lock)
         {
-            _pingJob.Dirty = false;
-            double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
-            _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+            if (_pingJob.Dirty)
+            {
+                _pingJob.Dirty = false;
+                double ping = SimDataProvider.LocalShip.Game.Debug.Network.PingMs;
+                _pingGraph.SetRenderer(g2 => RenderBars(g2, Color.FromArgb(_config.Colors.TextOpacity, PingColor(ping))));
+            }
+            count = _pingJob.Count;
         }
 
-        int count = _pingJob.Count;
-        // Source rect keeps the blit at 1:1 over exactly the filled bars.
         _pingGraph.Draw(g, new Rectangle(0, 0, count, _sparkHeight), Padding, y, count, _sparkHeight);
     }
 

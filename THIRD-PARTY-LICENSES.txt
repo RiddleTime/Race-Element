@@ -1,0 +1,57 @@
+Third-Party Licenses
+====================
+
+Race Element uses the following open-source third-party libraries.
+
+System.Drawing.Managed (SystemDrawing-NT) and SystemDrawing-NT.Gpu
+Copyright (c) Ice Tea Group
+License: MIT
+https://systemdrawing-nt.org
+https://github.com/iceteagroup/system.drawing.managed
+
+AutoMapper
+License: Reciprocal Public License 1.5 (RPL-1.5)
+https://luckypennysoftware.com/license
+
+DdsFileTypePlusHack
+Based on pdn-ddsfiletype-plus (MIT), no separate license stated for the hack itself.
+https://github.com/ptrsuder/ddsfiletype-plus-hack
+https://github.com/0xC0000054/pdn-ddsfiletype-plus
+
+InputSimulatorStandard
+License: MS-PL
+https://opensource.org/licenses/MS-PL
+
+SharpDX
+License: MIT
+http://sharpdx.org
+
+The following libraries are MIT licensed:
+- LiteDB (https://www.litedb.org)
+- MaterialDesignThemes / MaterialDesignColors (https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit)
+- obs-websocket-dotnet (https://github.com/BarRaider/obs-websocket-dotnet)
+- Octokit (https://github.com/octokit/octokit.net)
+- Riok.Mapperly (https://mapperly.riok.app)
+- ScottPlot (https://scottplot.net)
+- SharpCompress (https://github.com/adamhathcock/sharpcompress)
+- SLOBSharp (https://github.com/StephenMP/SLOBSharp)
+- Websocket.Client (https://github.com/Marfusios/websocket-client)
+- WebSocketSharp-netstandard (https://github.com/PingmanTools/websocket-sharp)
+- Newtonsoft.Json (https://www.newtonsoft.com/json)
+- EdCanHack.Unglide (https://github.com/eropple/UnglidePCL)
+- MouseKeyHook (https://github.com/gmamaladze/globalmousekeyhook)
+- NAudio (https://naudio.github.io/NAudio)
+- ProcessMemoryUtilities.Net (https://github.com/michel-pi/ProcessMemoryUtilities.Net)
+- TwitchLib.Client (https://github.com/TwitchLib/TwitchLib.Client)
+- DeepCopy (https://github.com/ReubenBond/DeepCopy)
+- ROBdk97.ScLocalTelemetry (https://github.com/ROBdk97/star-citizen-local-telemetry)
+- SimConnect.NET (https://github.com/stopbars/SimConnect.NET)
+- YamlDotNet (https://github.com/aaubry/YamlDotNet)
+- Hid.Net (https://github.com/MelbourneDeveloper/Device.Net)
+- hidlibrary (https://github.com/mikeobrien/HidLibrary)
+- Device.Net (https://github.com/MelbourneDeveloper/Device.Net)
+- System.Reactive (https://github.com/dotnet/reactive)
+
+Microsoft packages (Extensions.*, Bcl.AsyncInterfaces, CsWinRT, System.Speech) are
+MIT licensed and part of the .NET platform. Test-only tooling (xunit, coverlet,
+Microsoft.NET.Test.Sdk) is not distributed with the app.

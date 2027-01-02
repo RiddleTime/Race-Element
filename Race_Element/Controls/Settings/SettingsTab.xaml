@@ -8,7 +8,14 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Margin="3">
     <materialDesign:Card>
-        <Grid>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="3"
+                        VerticalAlignment="Center">
+                <ToggleButton x:Name="toggleGpuAcceleration" Width="50" Height="35"
+                              VerticalAlignment="Center" Cursor="Hand"
+                              ToolTip="GPU acceleration for HUD drawing (SystemDrawing-NT GPU package). Requires a Direct3D 12 GPU. Takes effect on restart."/>
+                <Label VerticalAlignment="Center">GPU acceleration for HUDs</Label>
+            </StackPanel>
             <TabControl TabStripPlacement="Left" Margin="3">
 
                 <TabItem Height="60">
@@ -116,6 +123,6 @@
 
             </TabControl>
 
-        </Grid>
+        </DockPanel>
     </materialDesign:Card>
 </UserControl>

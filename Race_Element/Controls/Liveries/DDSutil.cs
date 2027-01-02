@@ -1,4 +1,5 @@
-﻿using DdsFileTypePlus;
+﻿extern alias sdc;
+using DdsFileTypePlus;
 using PaintDotNet;
 using RaceElement.Util;
 using RaceElement.Util.Settings;
@@ -40,23 +41,19 @@ internal class DDSutil
                     }));
 
                     FileInfo pngFile = liveryPngFiles[0];
-                    FileStream actualFileStream = pngFile.OpenRead();
-
-                    Bitmap bitmap = new(actualFileStream);
-
-                    if (!accManagerSettings.Generate4kDDS && pngsToDDS.ElementAt(i).Key.Contains("_1"))
-                        bitmap = ResizeBitmap(bitmap, 2048, 2048);
-
-                    Surface surface = Surface.CopyFromBitmap(bitmap);
+                    using FileStream actualFileStream = pngFile.OpenRead();
+                    using Bitmap source = new(actualFileStream);
+                    using Bitmap? scaled = !accManagerSettings.Generate4kDDS && pngsToDDS.ElementAt(i).Key.Contains("_1")
+                        ? ResizeBitmap(source, 2048, 2048)
+                        : null;
+                    using Surface surface = ToSurface(scaled ?? source);
 
                     FileInfo targetFile = new($"{customSkinDir}\\{pngsToDDS.ElementAt(i).Key}");
                     if (targetFile.Exists)
                         targetFile.Delete();
 
-                    FileStream write = targetFile.OpenWrite();
+                    using FileStream write = targetFile.OpenWrite();
                     DdsFile.Save(write, DdsFileFormat.BC7, DdsErrorMetric.Perceptual, BC7CompressionSpeed.Fast, true, true, ResamplingAlgorithm.SuperSampling, surface, ProgressChanged);
-                    write.Close();
-                    actualFileStream.Close();
                 }
             }
         }
@@ -98,6 +95,19 @@ internal class DDSutil
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// PaintDotNet's Surface.CopyFromBitmap takes a System.Drawing.Common bitmap;
+    /// bridge the SDM bitmap through a PNG stream via the sdc alias.
+    /// </summary>
+    private static Surface ToSurface(Bitmap bmp)
+    {
+        using MemoryStream png = new();
+        bmp.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+        png.Position = 0;
+        using sdc::System.Drawing.Bitmap bridge = new(png);
+        return Surface.CopyFromBitmap(bridge);
     }
 
     private static Bitmap ResizeBitmap(Bitmap bmp, int width, int height)

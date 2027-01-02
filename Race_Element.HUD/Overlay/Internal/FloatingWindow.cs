@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using static RaceElement.HUD.Overlay.Internal.WindowStructs;
 
@@ -38,6 +39,17 @@ public class FloatingWindow : NativeWindow, IDisposable
     private Rectangle _drawingRect;
     private Point _location = new(50, 50);
 
+    /// <summary>
+    /// The off-screen bitmap the current paint frame is drawn into, set right before
+    /// <see cref="PerformPaint"/>. Overlays can use it for direct pixel blits.
+    /// </summary>
+    public Bitmap? FrameBitmap { get; private set; }
+
+    // The frame bitmap is reused across paint calls as long as the window size does not
+    // change, so every frame does not allocate (and dispose) a full-window bitmap.
+    private Bitmap? _frameBitmap;
+    private readonly Lock _paintLock = new();
+
     // Mouse state
     private int _deltaX;
     private int _deltaY;
@@ -54,7 +66,7 @@ public class FloatingWindow : NativeWindow, IDisposable
     /// Override to provide custom painting. Called on a temporary bitmap that is then
     /// presented via UpdateLayeredWindow.
     /// </summary>
-    protected virtual void PerformPaint(PaintEventArgs e) { }
+    protected virtual void PerformPaint(Graphics g) { }
 
     #endregion
 
@@ -67,49 +79,60 @@ public class FloatingWindow : NativeWindow, IDisposable
         if (_disposed || base.Handle == IntPtr.Zero)
             return;
 
-        try
+        lock (_paintLock)
         {
-            using var bitmap = new Bitmap(Size.Width, Size.Height, PixelFormat.Format32bppPArgb);
-            using var graphics = Graphics.FromImage(bitmap);
-
-            PerformPaint(new PaintEventArgs(graphics, _drawingRect));
-
-            IntPtr screenDc = User32.GetDC(IntPtr.Zero);
-            IntPtr memDc = Gdi32.CreateCompatibleDC(screenDc);
-            IntPtr hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
-            IntPtr oldBitmap = Gdi32.SelectObject(memDc, hBitmap);
-
-            var size = new SIZE { cx = Size.Width, cy = Size.Height };
-            var dstPoint = new POINT(Location.X, Location.Y);
-            var srcPoint = new POINT(0, 0);
-
-            var blend = new BLENDFUNCTION
+            try
             {
-                BlendOp = 0,
-                BlendFlags = 0,
-                SourceConstantAlpha = _alpha,
-                AlphaFormat = 1 // AC_SRC_ALPHA
-            };
+                Bitmap bitmap = _frameBitmap;
+                if (bitmap == null || bitmap.Width != Size.Width || bitmap.Height != Size.Height)
+                {
+                    bitmap?.Dispose();
+                    bitmap = _frameBitmap = new Bitmap(Size.Width, Size.Height, PixelFormat.Format32bppPArgb);
+                }
 
-            User32.UpdateLayeredWindow(
-                base.Handle,
-                screenDc,
-                ref dstPoint,
-                ref size,
-                memDc,
-                ref srcPoint,
-                0,
-                ref blend,
-                2); // ULW_ALPHA
+                using var graphics = Graphics.FromImage(bitmap);
+                graphics.Clear(Color.Transparent);
 
-            Gdi32.SelectObject(memDc, oldBitmap);
-            User32.ReleaseDC(IntPtr.Zero, screenDc);
-            Gdi32.DeleteObject(hBitmap);
-            Gdi32.DeleteDC(memDc);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine(ex);
+                FrameBitmap = bitmap;
+                PerformPaint(graphics);
+
+                IntPtr screenDc = User32.GetDC(IntPtr.Zero);
+                IntPtr memDc = Gdi32.CreateCompatibleDC(screenDc);
+                IntPtr hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+                IntPtr oldBitmap = Gdi32.SelectObject(memDc, hBitmap);
+
+                var size = new SIZE { cx = Size.Width, cy = Size.Height };
+                var dstPoint = new POINT(Location.X, Location.Y);
+                var srcPoint = new POINT(0, 0);
+
+                var blend = new BLENDFUNCTION
+                {
+                    BlendOp = 0,
+                    BlendFlags = 0,
+                    SourceConstantAlpha = _alpha,
+                    AlphaFormat = 1 // AC_SRC_ALPHA
+                };
+
+                User32.UpdateLayeredWindow(
+                    base.Handle,
+                    screenDc,
+                    ref dstPoint,
+                    ref size,
+                    memDc,
+                    ref srcPoint,
+                    0,
+                    ref blend,
+                    2); // ULW_ALPHA
+
+                Gdi32.SelectObject(memDc, oldBitmap);
+                User32.ReleaseDC(IntPtr.Zero, screenDc);
+                Gdi32.DeleteObject(hBitmap);
+                Gdi32.DeleteDC(memDc);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
         }
     }
 
@@ -309,7 +332,8 @@ public class FloatingWindow : NativeWindow, IDisposable
             using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
             using (var g = Graphics.FromImage(bitmap))
             {
-                PerformPaint(new PaintEventArgs(g, bounds));
+                FrameBitmap = bitmap;
+                PerformPaint(g);
                 graphics.DrawImageUnscaled(bitmap, 0, 0);
             }
 
@@ -612,6 +636,9 @@ public class FloatingWindow : NativeWindow, IDisposable
     {
         if (_disposed)
             return;
+
+        _frameBitmap?.Dispose();
+        _frameBitmap = null;
 
         DestroyHandle();
         _disposed = true;

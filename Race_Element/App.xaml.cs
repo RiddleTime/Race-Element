@@ -15,6 +15,7 @@ using System.Threading;
 using System.Windows;
 using RaceElement.Core.Jobs.Timer;
 using RaceElement.Data.ACC.Core.Game;
+using System.Drawing;
 
 namespace RaceElement;
 
@@ -39,12 +40,33 @@ public partial class App : Application
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Instance = this;
 
+        ApplyGpuAcceleration();
+
         var uiSettings = new UiSettings().Get();
         FileVersionInfo fileVersion = FileVersionInfo.GetVersionInfo(System.Environment.ProcessPath);
         _startScreenOverlay = new StartScreenOverlay(new System.Drawing.Rectangle(uiSettings.X, uiSettings.Y, 150, 150));
         _startScreenOverlay.Start(false);
 
         AccScheduler.RegisterJobs();
+    }
+
+    /// <summary>
+    /// Applies the process-wide GPU acceleration mode from settings. GpuMode.Off is final per
+    /// process, so this must happen once at startup; toggling in settings takes effect on restart.
+    /// Without a usable GPU, Auto is a no-op and everything stays on the CPU.
+    /// </summary>
+    private static void ApplyGpuAcceleration()
+    {
+        try
+        {
+            var settings = new GpuSettings().Get();
+            GpuAcceleration.Mode = settings.GpuAccelerationEnabled ? GpuMode.Auto : GpuMode.Off;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            LogWriter.WriteToLog(ex);
+        }
     }
 
     private void RegisterNamedPipe(bool isnotherInstanceRunning, string[] args)

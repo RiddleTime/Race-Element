@@ -262,6 +262,7 @@ public sealed class InfoPanel
     {
         _cachedBackground?.Dispose();
         _cachedLine?.Dispose();
+        _font?.Dispose();
     }
 
     private sealed class TextLine : IPanelLine
