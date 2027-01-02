@@ -199,6 +199,35 @@ public sealed class CachedBitmap : IDisposable
         }
     }
 
+    /// <summary>
+    /// Blits a region into a destination that the caller has already locked, so many blits
+    /// can share a single lock/unlock per frame. The source is locked lazily and stays
+    /// locked until <see cref="Dispose"/>. The caller must ensure the fast-path conditions
+    /// itself: opaque sprite, 1:1 scale and fully within the destination bounds.
+    /// </summary>
+    public void BlitLocked(BitmapData dest, Rectangle source, int x, int y)
+    {
+        if (dest == null || _bitmap == null)
+            return;
+
+        lock (_lockObj)
+        {
+            _sourceData ??= _bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
+
+            int bytes = source.Width * 4;
+            if (_blitBuffer.Length < bytes)
+                _blitBuffer = new byte[bytes];
+
+            for (int row = 0; row < source.Height; row++)
+            {
+                IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * 4);
+                IntPtr dRow = IntPtr.Add(dest.Scan0, (y + row) * dest.Stride + x * 4);
+                System.Runtime.InteropServices.Marshal.Copy(sRow, _blitBuffer, 0, bytes);
+                System.Runtime.InteropServices.Marshal.Copy(_blitBuffer, 0, dRow, bytes);
+            }
+        }
+    }
+
     public void Dispose()
     {
         lock (_lockObj)

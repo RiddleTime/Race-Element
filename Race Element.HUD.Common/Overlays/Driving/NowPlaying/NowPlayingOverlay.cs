@@ -6,6 +6,8 @@ using RaceElement.HUD.Overlay.Util;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using CachedBitmap = RaceElement.HUD.Overlay.OverlayUtil.CachedBitmap;
 
 namespace RaceElement.HUD.Common.Overlays.Driving.NowPlaying;
 
@@ -67,6 +69,9 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         public NowPlayingInfo? PreviewInfo;
         public long ScrollStartTimestamp;
         public int RowHeight;
+        public string CurrentText = string.Empty;
+        public int CurrentShadowOffset;
+        public CachedBitmap.Renderer? Renderer;
     }
 
     /// <summary>Pre-rendered progress track and fill sprites.</summary>
@@ -108,6 +113,20 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
             _ => FontUtil.FontSegoeMono(_config.Font.Size),
         };
         _text.RowHeight = _text.Font.Height;
+
+        // One cached renderer delegate so a track change allocates no closure; it reads
+        // the current text and shadow offset from state instead of capturing them.
+        _text.Renderer = g =>
+        {
+            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
+
+            // The shadow is baked into the same cached bitmap as the text, so every
+            // frame still blits it 1:1 without extra drawing.
+            if (_text.CurrentShadowOffset > 0)
+                g.DrawStringWithShadow(_text.CurrentText, _text.Font!, brush, WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity), PointF.Empty, _text.CurrentShadowOffset, StringFormat.GenericTypographic);
+            else
+                g.DrawString(_text.CurrentText, _text.Font!, brush, PointF.Empty, StringFormat.GenericTypographic);
+        };
 
         // The text row and the progress row are only reserved while they are shown; when
         // either is disabled those pixels are handed back to the bar area instead of
@@ -343,8 +362,8 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
 
     /// <summary>
     /// Blits the bottom part of the pre-rendered zone gradient sprite per band. When all
-    /// zone colors are fully opaque (the default), each band goes through
-    /// <see cref="CachedBitmap.Blit"/> — an opaque 1:1 pixel copy. Semi-transparent zones
+    /// zone colors are fully opaque (the default), the frame bitmap is locked once and
+    /// every band is blitted into it as an opaque 1:1 pixel copy. Semi-transparent zones
     /// fall back to the blending <see cref="Graphics.DrawImage"/> path so their look is
     /// preserved.
     /// </summary>
@@ -356,24 +375,36 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         Bitmap? frame = _spectrum.OpaqueZones ? FrameBitmap : null;
         int spriteHeight = _spectrum.BarAreaHeight;
 
-        for (int i = 0; i < levels.Length; i++)
+        BitmapData? locked = null;
+        if (frame != null && frame.PixelFormat == PixelFormat.Format32bppPArgb)
+            locked = frame.LockBits(new Rectangle(0, 0, frame.Width, frame.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppPArgb);
+
+        try
         {
-            float level = levels[i];
-            if (level <= 0.01f)
-                continue;
+            for (int i = 0; i < levels.Length; i++)
+            {
+                float level = levels[i];
+                if (level <= 0.01f)
+                    continue;
 
-            int barHeight = Math.Clamp((int)Math.Round(level * spriteHeight), 1, spriteHeight);
-            int barWidth = _spectrum.BarWidths[i];
-            int x = _spectrum.BarX[i];
-            int y = Padding + spriteHeight - barHeight;
+                int barHeight = Math.Clamp((int)Math.Round(level * spriteHeight), 1, spriteHeight);
+                int barWidth = _spectrum.BarWidths[i];
+                int x = _spectrum.BarX[i];
+                int y = Padding + spriteHeight - barHeight;
 
-            Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
-            CachedBitmap sprite = _spectrum.ZoneSprites[_spectrum.BarZones[i]];
+                Rectangle source = new(0, spriteHeight - barHeight, barWidth, barHeight);
+                CachedBitmap sprite = _spectrum.ZoneSprites[_spectrum.BarZones[i]];
 
-            if (frame != null)
-                sprite.Blit(frame, source, x, y, barWidth, barHeight);
-            else
-                sprite.Draw(g, source, x, y, barWidth, barHeight);
+                if (locked != null)
+                    sprite.BlitLocked(locked, source, x, y);
+                else
+                    sprite.Draw(g, source, x, y, barWidth, barHeight);
+            }
+        }
+        finally
+        {
+            if (locked != null && frame != null)
+                frame.UnlockBits(locked);
         }
     }
 
@@ -485,13 +516,12 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
     }
 
     /// <summary>
-    /// Renders the text into a cached bitmap, only called when the track changes.
+    /// Renders the text into a cached bitmap, only called when the track changes. When the
+    /// new text measures to the same pixel size, the existing bitmap is re-rendered in
+    /// place via the cached renderer delegate, so no bitmap or closure is allocated.
     /// </summary>
     private void RenderText(string text)
     {
-        _text.Bitmap?.Dispose();
-        _text.Bitmap = null;
-
         Font font = _text.Font!;
         SizeF size = FontUtil.MeasureString(font, text);
         // Room for the drop shadow offset so it is not clipped at the right and bottom edge.
@@ -499,17 +529,16 @@ internal sealed class NowPlayingOverlay(Rectangle rectangle) : CommonAbstractOve
         int width = (int)Math.Ceiling(size.Width) + 2 + shadowOffset;
         int height = font.Height + shadowOffset;
 
-        _text.Bitmap = new CachedBitmap(width, height, g =>
-        {
-            using SolidBrush brush = new(WithOpacity(_config.Text.TextColor, _config.Text.TextOpacity));
+        _text.CurrentText = text;
+        _text.CurrentShadowOffset = shadowOffset;
 
-            // The shadow is baked into the same cached bitmap as the text, so every
-            // frame still blits it 1:1 without extra drawing.
-            if (shadowOffset > 0)
-                g.DrawStringWithShadow(text, font, brush, WithOpacity(_config.Text.TextShadowColor, _config.Text.TextShadowOpacity), PointF.Empty, shadowOffset, StringFormat.GenericTypographic);
-            else
-                g.DrawString(text, font, brush, PointF.Empty, StringFormat.GenericTypographic);
-        });
+        if (_text.Bitmap != null && _text.Bitmap.Width == width && _text.Bitmap.Height == height)
+            _text.Bitmap.Render();
+        else
+        {
+            _text.Bitmap?.Dispose();
+            _text.Bitmap = new CachedBitmap(width, height, _text.Renderer!);
+        }
 
         _text.ScrollStartTimestamp = TimeProvider.System.GetTimestamp();
     }
