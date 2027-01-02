@@ -20,6 +20,9 @@ public sealed class CachedBitmap : IDisposable
     private BitmapData _sourceData;
     private byte[] _blitBuffer = [];
 
+    // Bytes per pixel for the Format32bppPArgb buffers used by the blit paths.
+    private const int BytesPerPixel = 4;
+
     /// <summary>
     /// Creates a cached bitmap using the given renderer
     /// </summary>
@@ -181,13 +184,13 @@ public sealed class CachedBitmap : IDisposable
             BitmapData dst = dest.LockBits(new Rectangle(0, 0, dest.Width, dest.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppPArgb);
             try
             {
-                int bytes = source.Width * 4;
+                int bytes = source.Width * BytesPerPixel;
                 if (_blitBuffer.Length < bytes)
                     _blitBuffer = new byte[bytes];
                 for (int row = 0; row < source.Height; row++)
                 {
-                    IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * 4);
-                    IntPtr dRow = IntPtr.Add(dst.Scan0, (y + row) * dst.Stride + x * 4);
+                    IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * BytesPerPixel);
+                    IntPtr dRow = IntPtr.Add(dst.Scan0, (y + row) * dst.Stride + x * BytesPerPixel);
                     System.Runtime.InteropServices.Marshal.Copy(sRow, _blitBuffer, 0, bytes);
                     System.Runtime.InteropServices.Marshal.Copy(_blitBuffer, 0, dRow, bytes);
                 }
@@ -214,14 +217,14 @@ public sealed class CachedBitmap : IDisposable
         {
             _sourceData ??= _bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
 
-            int bytes = source.Width * 4;
+            int bytes = source.Width * BytesPerPixel;
             if (_blitBuffer.Length < bytes)
                 _blitBuffer = new byte[bytes];
 
             for (int row = 0; row < source.Height; row++)
             {
-                IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * 4);
-                IntPtr dRow = IntPtr.Add(dest.Scan0, (y + row) * dest.Stride + x * 4);
+                IntPtr sRow = IntPtr.Add(_sourceData.Scan0, (source.Y + row) * _sourceData.Stride + source.X * BytesPerPixel);
+                IntPtr dRow = IntPtr.Add(dest.Scan0, (y + row) * dest.Stride + x * BytesPerPixel);
                 System.Runtime.InteropServices.Marshal.Copy(sRow, _blitBuffer, 0, bytes);
                 System.Runtime.InteropServices.Marshal.Copy(_blitBuffer, 0, dRow, bytes);
             }
