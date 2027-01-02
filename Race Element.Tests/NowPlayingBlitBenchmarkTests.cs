@@ -15,6 +15,8 @@ namespace RaceElement.Tests;
 ///  1. current per-band source-rect DrawImage,
 ///  2. opaque 1:1 pixel copy via LockBits + Marshal.Copy,
 ///  3. solid FillRectangle per band.
+/// Also compares the shipped blit paths (per-band Blit vs batched BlitLocked with one
+/// frame lock per frame) and the frame bitmap strategy (fresh per frame vs reused).
 /// No HUD code is changed; this only measures the options.
 /// </summary>
 public class NowPlayingBlitBenchmarkTests(ITestOutputHelper output)
@@ -26,6 +28,8 @@ public class NowPlayingBlitBenchmarkTests(ITestOutputHelper output)
     private const int BarAreaHeight = 65;
     private const int Frames = 500;
     private const int Warmup = 50;
+    private const int MedianRuns = 3;
+    private const int ZoneCount = 3;
 
     private static readonly Color[] ZoneColors = [Color.FromArgb(255, 208, 66, 38), Color.FromArgb(232, 131, 57), Color.FromArgb(255, 196, 76)];
 
@@ -69,6 +73,125 @@ public class NowPlayingBlitBenchmarkTests(ITestOutputHelper output)
         output.WriteLine($"Solid FillRectangle per band:                 {fill:F4} ms/frame");
         output.WriteLine($"CachedBitmap.Blit (shipped integrated path):  {blit:F4} ms/frame");
         Assert.True(current > 0 && lockBits > 0 && fill > 0 && blit > 0);
+    }
+
+    /// <summary>
+    /// Compares the shipped per-band Blit (locks the frame once per band) with the batched
+    /// BlitLocked path (one frame lock per frame). Median of several runs.
+    /// </summary>
+    [Fact]
+    public void MeasureBatchedBlitVsPerBandBlit()
+    {
+        double perBand = MeasureMedian(MeasureCachedBitmapBlit);
+        double batched = MeasureMedian(MeasureBatchedBlitLocked);
+
+        output.WriteLine($"Per-band CachedBitmap.Blit (old path):        {perBand:F4} ms/frame");
+        output.WriteLine($"Batched BlitLocked, one lock per frame:       {batched:F4} ms/frame");
+        Assert.True(perBand > 0 && batched > 0);
+    }
+
+    /// <summary>
+    /// Compares allocating a fresh frame bitmap every frame (old FloatingWindow path) with
+    /// reusing one bitmap across frames (new path). Both keep a per-frame Graphics and
+    /// clear, so the delta isolates the bitmap alloc/dispose churn. Median of several runs.
+    /// </summary>
+    [Fact]
+    public void MeasureFrameBitmapFreshVsReused()
+    {
+        double fresh = MeasureMedian(MeasureFreshFrameBitmap);
+        double reused = MeasureMedian(MeasureReusedFrameBitmap);
+
+        output.WriteLine($"Fresh frame bitmap per frame (old path):      {fresh:F4} ms/frame");
+        output.WriteLine($"Reused frame bitmap (new path):               {reused:F4} ms/frame");
+        Assert.True(fresh > 0 && reused > 0);
+    }
+
+    private static double MeasureMedian(Func<double> measure)
+    {
+        double[] runs = new double[MedianRuns];
+        for (int i = 0; i < MedianRuns; i++)
+            runs[i] = measure();
+        Array.Sort(runs);
+        return runs[MedianRuns / 2];
+    }
+
+    private double MeasureBatchedBlitLocked()
+    {
+        CachedBitmap[] sprites = new CachedBitmap[ZoneCount];
+        for (int z = 0; z < ZoneCount; z++)
+            sprites[z] = new CachedBitmap(6, BarAreaHeight, g =>
+            {
+                using SolidBrush brush = new(ZoneColors[z]);
+                g.FillRectangle(brush, new Rectangle(0, 0, 6, BarAreaHeight));
+            });
+
+        using Bitmap frame = new(FrameWidth, FrameHeight, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(frame);
+
+        for (int f = 0; f < Warmup; f++) BatchBlitFrame(sprites, frame, g, f);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int f = 0; f < Frames; f++) BatchBlitFrame(sprites, frame, g, f);
+        sw.Stop();
+        double ms = sw.Elapsed.TotalMilliseconds / Frames;
+
+        foreach (CachedBitmap s in sprites) s.Dispose();
+        return ms;
+    }
+
+    private void BatchBlitFrame(CachedBitmap[] sprites, Bitmap frame, Graphics g, int f)
+    {
+        SetLevels(f);
+        g.Clear(Color.Transparent);
+
+        BitmapData dst = frame.LockBits(new Rectangle(0, 0, frame.Width, frame.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppPArgb);
+        try
+        {
+            for (int i = 0; i < Bands; i++)
+            {
+                int barHeight = Math.Clamp((int)Math.Round(_levels[i] * BarAreaHeight), 1, BarAreaHeight);
+                sprites[i % ZoneCount].BlitLocked(dst, new Rectangle(0, BarAreaHeight - barHeight, _barWidth[i], barHeight), _barX[i], Padding + BarAreaHeight - barHeight);
+            }
+        }
+        finally
+        {
+            frame.UnlockBits(dst);
+        }
+    }
+
+    private double MeasureFreshFrameBitmap()
+    {
+        for (int f = 0; f < Warmup; f++) FreshFrame();
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int f = 0; f < Frames; f++) FreshFrame();
+        sw.Stop();
+        return sw.Elapsed.TotalMilliseconds / Frames;
+    }
+
+    private static void FreshFrame()
+    {
+        using Bitmap bitmap = new(FrameWidth, FrameHeight, PixelFormat.Format32bppPArgb);
+        using Graphics g = Graphics.FromImage(bitmap);
+        g.Clear(Color.Transparent);
+    }
+
+    private double MeasureReusedFrameBitmap()
+    {
+        using Bitmap frame = new(FrameWidth, FrameHeight, PixelFormat.Format32bppPArgb);
+
+        for (int f = 0; f < Warmup; f++) ReusedFrame(frame);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int f = 0; f < Frames; f++) ReusedFrame(frame);
+        sw.Stop();
+        return sw.Elapsed.TotalMilliseconds / Frames;
+    }
+
+    private static void ReusedFrame(Bitmap frame)
+    {
+        using Graphics g = Graphics.FromImage(frame);
+        g.Clear(Color.Transparent);
     }
 
     private double MeasureCachedBitmapBlit()
